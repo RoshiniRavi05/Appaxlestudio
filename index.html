@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ░░ PRIMARY SEO ░░ -->
+  <title>Theappaxlestudio. – Custom Mobile App & Web Development Company India</title>
+  <meta name="description" content="Theappaxlestudio. is a top-rated custom mobile app and web development company in India. We build iOS apps, Android apps, React Native, Flutter, Next.js web platforms, UI/UX design & brand identities that drive real business growth." />
+  <meta name="keywords" content="custom mobile app development company India, iOS and Android app development services, cross-platform app development agency, React Native development company, Flutter app developers India, web application development company, full-stack web development agency, UI UX design studio India, brand identity design agency, e-commerce development India, hire mobile app developers India, offshore software development company India, MVP development services for startups, SaaS development agency, fintech app development company, Theappaxlestudio." />
+  <meta name="author" content="Theappaxlestudio." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://www.theappaxlestudio.com/" />
+
+  <!-- ░░ OPEN GRAPH ░░ -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.theappaxlestudio.com/" />
+  <meta property="og:title" content="Theappaxlestudio. – Custom Mobile App & Web Development Company India" />
+  <meta property="og:description" content="We build custom iOS apps, Android apps, web platforms & brand identities. Top-rated app development studio in India delivering real business results." />
+  <meta property="og:image" content="https://www.theappaxlestudio.com/og-image.jpg" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:site_name" content="Theappaxlestudio." />
+
+  <!-- ░░ TWITTER CARD ░░ -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Theappaxlestudio. – Mobile App & Web Development Studio India" />
+  <meta name="twitter:description" content="Custom mobile apps, web platforms & bold brand identities. Hire the best app developers in India." />
+  <meta name="twitter:image" content="https://www.theappaxlestudio.com/og-image.jpg" />
+
+  <!-- ░░ STRUCTURED DATA (JSON-LD) ░░ -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "Theappaxlestudio.",
+    "url": "https://www.theappaxlestudio.com",
+    "description": "Custom mobile app and web development company in India. We build iOS apps, Android apps, React Native, Flutter, Next.js web platforms, UI/UX design & brand identities.",
+    "areaServed": "Worldwide",
+    "address": { "@type": "PostalAddress", "addressCountry": "IN" },
+    "serviceType": ["Mobile App Development", "Web Development", "UI/UX Design", "Brand Identity", "E-Commerce Development"],
+    "sameAs": ["https://www.instagram.com/theappaxlestudio", "https://www.linkedin.com/company/theappaxlestudio"]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2.4" />
+</head>
+<body>
+  <!-- Cursor Trail Container -->
+  <div id="cursor-trail-container"></div>
+
+  <!-- ░░ NAVBAR ░░ -->
+  <header id="navbar">
+    <div class="nav-inner">
+      <a href="#hero" class="logo" id="logo-link">
+        Theappaxle<span class="logo-accent">studio.</span>
+      </a>
+      <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-menu" aria-label="Main navigation">
+        <a href="about.html" class="nav-item" id="nav-about">Our Lore</a>
+        <a href="services.html" class="nav-item" id="nav-services">Superpowers</a>
+        <a href="work.html" class="nav-item" id="nav-work">Shipped</a>
+        <a href="clients.html" class="nav-item" id="nav-clients">Survivors</a>
+        <a href="team.html" class="nav-item" id="nav-team">The Crew</a>
+        <a href="#contact" class="nav-item nav-item--cta" id="nav-contact">Slide In DMs</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ░░ HERO ░░ -->
+  <section id="hero" class="hero" aria-labelledby="hero-heading">
+    <!-- Hero Text -->
+    <div class="hero-text">
+      <p class="hero-pre">We are</p>
+      <h1 class="hero-title">
+        Digital<br />
+        <span class="hero-title--bold">
+          <span class="builders-box" id="builders-box">
+            <span class="builders-inner">Builders.</span>
+          </span>
+        </span>
+      </h1>
+      <p class="hero-sub">
+        We design websites so clean you'll forget your password<br />
+        just to stay on the login screen a little bit longer.
+      </p>
+      <div class="hero-btns">
+        <a href="#work" class="btn-black" id="hero-btn-work">See Our Work</a>
+        <a href="#contact" class="btn-outline-black" id="hero-btn-contact">Start a Project</a>
+      </div>
+    </div>
+
+    <!-- Background Overlay for hardware-accelerated transitions -->
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-dots" id="hero-dots"></div>
+
+    <!-- Right Sticker Wrapper (opacity/transform transitions happen here for GPU caching) -->
+    <div class="hero-sticker-wrap hero-sticker-wrap--right" id="sticker-wrap-right">
+      <img src="hero-portrait-trans.png" class="hero-sticker" alt="Hero Sticker" />
+    </div>
+
+    <!-- Left Sticker Wrapper -->
+    <div class="hero-sticker-wrap hero-sticker-wrap--left" id="sticker-wrap-left">
+      <img src="hero-earphones-trans.png" class="hero-sticker hero-sticker--left" alt="Hero Earphones Sticker" />
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="hero-scroll" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+    </div>
+  </section>
+
+  <!-- ░░ 3D DRUM ROLL VALUE TICKER ░░ -->
+  <section class="drum-section" aria-label="Core simplicity values">
+    <div class="drum-container">
+      
+      <!-- Left Column: Meme Header -->
+      <div class="drum-left">
+        <p class="drum-pre">What We Actually Do</p>
+        <h2 class="section-heading">Our Services<br/><span class="yellow-text">(Because Bullet Points Are Boring)</span></h2>
+        <p class="drum-desc">
+          We could've made a boring list. We didn't. You're literally watching a 3D drum spin our services because we refuse to be that "wall of text" agency. No cap.
+        </p>
+      </div>
+
+      <!-- Right Column: 3D Drum Viewport -->
+      <div class="drum-right">
+        <div class="drum-viewport">
+          <ul class="drum-list">
+            <!-- 21 slots (7 items repeated 3 times) rotated at 17.143deg increments for a seamless loop -->
+            <li class="drum-item" style="transform: rotateX(0deg) translateZ(160px);">WEBSITE</li>
+            <li class="drum-item" style="transform: rotateX(-17.143deg) translateZ(160px);">SEO</li>
+            <li class="drum-item" style="transform: rotateX(-34.286deg) translateZ(160px);">BRANDING</li>
+            <li class="drum-item" style="transform: rotateX(-51.429deg) translateZ(160px);">ADS CAMPAIGN</li>
+            <li class="drum-item" style="transform: rotateX(-68.571deg) translateZ(160px);">EDITING</li>
+            <li class="drum-item" style="transform: rotateX(-85.714deg) translateZ(160px);">CONTENT WRITING</li>
+            <li class="drum-item" style="transform: rotateX(-102.857deg) translateZ(160px);">MARKETING</li>
+            
+            <li class="drum-item" style="transform: rotateX(-120deg) translateZ(160px);">WEBSITE</li>
+            <li class="drum-item" style="transform: rotateX(-137.143deg) translateZ(160px);">SEO</li>
+            <li class="drum-item" style="transform: rotateX(-154.286deg) translateZ(160px);">BRANDING</li>
+            <li class="drum-item" style="transform: rotateX(-171.429deg) translateZ(160px);">ADS CAMPAIGN</li>
+            <li class="drum-item" style="transform: rotateX(-188.571deg) translateZ(160px);">EDITING</li>
+            <li class="drum-item" style="transform: rotateX(-205.714deg) translateZ(160px);">CONTENT WRITING</li>
+            <li class="drum-item" style="transform: rotateX(-222.857deg) translateZ(160px);">MARKETING</li>
+            
+            <li class="drum-item" style="transform: rotateX(-240deg) translateZ(160px);">WEBSITE</li>
+            <li class="drum-item" style="transform: rotateX(-257.143deg) translateZ(160px);">SEO</li>
+            <li class="drum-item" style="transform: rotateX(-274.286deg) translateZ(160px);">BRANDING</li>
+            <li class="drum-item" style="transform: rotateX(-291.429deg) translateZ(160px);">ADS CAMPAIGN</li>
+            <li class="drum-item" style="transform: rotateX(-308.571deg) translateZ(160px);">EDITING</li>
+            <li class="drum-item" style="transform: rotateX(-325.714deg) translateZ(160px);">CONTENT WRITING</li>
+            <li class="drum-item" style="transform: rotateX(-342.857deg) translateZ(160px);">MARKETING</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ░░ TILT CARDS — WORK WITH / FOR ░░ -->
+  <section class="tilt-cards-section" aria-label="Work with us or hire us">
+    <div class="tilt-cards-inner">
+
+      <!-- Card 1: For Clients -->
+      <div class="tilt-card tilt-card--client" id="tilt-card-client">
+        <div class="tilt-card-glow"></div>
+        <div class="tilt-card-marmot-wrap">
+          <img src="marmot-client.png" class="tilt-card-blend-img" alt="" aria-hidden="true" />
+        </div>
+        <div class="tilt-card-content">
+          <span class="tilt-card-tag">For Clients</span>
+          <h3 class="tilt-card-title">We Work<br/><em>For You.</em></h3>
+          <p class="tilt-card-desc">You bring the vision. We bring the code, pixels, and caffeine. Ship faster, look better, grow harder.</p>
+          <a href="#contact" class="tilt-card-btn" id="tilt-btn-client">Start a Project →</a>
+        </div>
+        <div class="tilt-card-corner">01</div>
+      </div>
+
+      <!-- Card 2: For Employment -->
+      <div class="tilt-card tilt-card--career" id="tilt-card-career">
+        <div class="tilt-card-glow"></div>
+        <div class="tilt-card-career-wrap">
+          <img src="career-duo-trans.png" class="tilt-card-career-img" alt="" aria-hidden="true" />
+        </div>
+        <div class="tilt-card-content">
+          <span class="tilt-card-tag">For Talent</span>
+          <h3 class="tilt-card-title">You Work<br/><em>With Us.</em></h3>
+          <p class="tilt-card-desc">No corporate dress code. No soul-crushing standups. Just real work with a team that actually ships things.</p>
+          <a href="team.html" class="tilt-card-btn" id="tilt-btn-career">Join the Crew →</a>
+        </div>
+        <div class="tilt-card-corner">02</div>
+      </div>
+
+    </div>
+  </section>
+
+
+
+
+
+
+
+  <!-- ░░ WORK PREVIEW ░░ -->
+  <section id="work" class="work-section">
+    <div class="work-inner">
+      <div class="work-header">
+        <div class="about-tag">Our Work</div>
+        <h2 class="section-heading">Projects we finished<br/><span class="yellow-underline">(and actually got paid for).</span></h2>
+      </div>
+      <div class="work-grid">
+
+        <article class="work-item work-item--tall" id="work-1">
+          <div class="work-thumb work-thumb--blue">
+            <div class="work-thumb-content">
+              <div class="mock-phone">
+                <div class="mock-screen"></div>
+              </div>
+            </div>
+          </div>
+          <div class="work-info">
+            <div class="work-cats"><span>Mobile App</span><span>Fintech</span></div>
+            <h3 class="work-name">PayFlow – Fintech App</h3>
+            <p class="work-year">2025</p>
+          </div>
+        </article>
+
+        <article class="work-item" id="work-2">
+          <div class="work-thumb work-thumb--dark">
+            <div class="work-thumb-content">
+              <div class="mock-browser">
+                <div class="mock-bar"></div>
+                <div class="mock-content"></div>
+              </div>
+            </div>
+          </div>
+          <div class="work-info">
+            <div class="work-cats"><span>Web Platform</span><span>SaaS</span></div>
+            <h3 class="work-name">DashIQ – Analytics SaaS</h3>
+            <p class="work-year">2024</p>
+          </div>
+        </article>
+
+        <article class="work-item" id="work-3">
+          <div class="work-thumb work-thumb--yellow">
+            <div class="work-thumb-content">
+              <div class="mock-logo-area">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none"><polygon points="30,5 38,22 56,24 43,37 46,55 30,46 14,55 17,37 4,24 22,22" stroke="black" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="work-info">
+            <div class="work-cats"><span>Branding</span><span>Identity</span></div>
+            <h3 class="work-name">Forma – Brand Identity</h3>
+            <p class="work-year">2025</p>
+          </div>
+        </article>
+
+      </div>
+      <div class="work-footer-cta">
+        <a href="work.html" class="btn-black" id="work-cta">View All Work →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ CLIENTS PREVIEW ░░ -->
+  <section id="clients" class="clients-section">
+    <div class="clients-inner">
+      <div class="about-tag">Survivors</div>
+      <h2 class="section-heading">Brands who trusted us <span class="yellow-text">(and survived).</span></h2>
+      <div class="clients-logos">
+        <div class="client-logo" id="client-1"><span>PayFlow</span></div>
+        <div class="client-logo" id="client-2"><span>DashIQ</span></div>
+        <div class="client-logo" id="client-3"><span>Forma Co.</span></div>
+      </div>
+      <div style="text-align: center; margin-top: 40px;">
+        <a href="clients.html" class="btn-outline-black" id="clients-cta">View All Partners →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ TESTIMONIALS ░░ -->
+  <section class="testi-section">
+    <div class="testi-inner">
+      <div class="about-tag about-tag--white">Client Gossip</div>
+      <h2 class="section-heading section-heading--white">Nice things clients said<br/><span class="yellow-text">(we didn't even bribe them).</span></h2>
+      <div class="testi-grid">
+
+        <div class="testi-card testi-card--featured" id="testi-1">
+          <div class="testi-stars">★★★★★ (5/5 Stars)</div>
+          <blockquote>"Theappaxlestudio. turned our chaotic idea into an app our users love. They delivered early, and the code is so clean our developers stopped crying."</blockquote>
+          <div class="testi-author">
+            <div class="testi-avatar testi-avatar--1"></div>
+            <div>
+              <strong>Rahul Sharma</strong>
+              <span>CEO, PayFlow (Relieved Client)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card" id="testi-2">
+          <div class="testi-stars">★★★★★</div>
+          <blockquote>"Our user retention jumped 40%. The design looks so premium it makes our old platform look like a MS Paint drawing."</blockquote>
+          <div class="testi-author">
+            <div class="testi-avatar testi-avatar--2"></div>
+            <div>
+              <strong>Priya Menon</strong>
+              <span>Product Lead, DashIQ</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card" id="testi-3">
+          <div class="testi-stars">★★★★★</div>
+          <blockquote>"Bold, distinctive branding — exactly what we needed to stand out in a crowded market."</blockquote>
+          <div class="testi-author">
+            <div class="testi-avatar testi-avatar--3"></div>
+            <div>
+              <strong>Arjun Kapoor</strong>
+              <span>Founder, Forma Brand Co.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ TEAM PREVIEW ░░ -->
+  <section id="team" class="team-section">
+    <div class="team-inner" style="text-align: center;">
+      <div class="about-tag">The Crew</div>
+      <h2 class="section-heading" style="margin-bottom: 24px;">The brains behind<br/><span class="yellow-text">the code & coffee.</span></h2>
+      <p class="about-body" style="max-width: 600px; margin: 0 auto 36px;">We are a team of coffee-driven designers, programmers, and strategists obsessed with crafting clean code and beautiful user interfaces.</p>
+      <a href="team.html" class="btn-black" id="team-cta">Meet the Team →</a>
+    </div>
+  </section>
+
+  <!-- ░░ CONTACT ░░ -->
+  <section id="contact" class="contact-section">
+    <div class="contact-inner">
+      <div class="contact-left">
+        <div class="about-tag about-tag--white">Say Hi</div>
+        <h2 class="section-heading section-heading--white">Have a wild idea?<br/><span class="yellow-text">Let's spill the tea.</span></h2>
+        <div class="contact-details">
+          <div class="contact-detail-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>hello@theappaxlestudio.com</span>
+          </div>
+          <div class="contact-detail-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.56a16 16 0 0 0 6 6l.83-.83a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.5 16z"/></svg>
+            <span>+91 98765 43210</span>
+          </div>
+          <div class="contact-detail-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>India · Remote-First Studio</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-right">
+        <form id="contact-form" class="contact-form" novalidate>
+          <div class="cform-row">
+            <div class="cform-group">
+              <label for="cf-name">Your Real Name *</label>
+              <input type="text" id="cf-name" name="name" placeholder="Bruce Wayne" required />
+            </div>
+            <div class="cform-group">
+              <label for="cf-email">Work Email *</label>
+              <input type="email" id="cf-email" name="email" placeholder="bruce@waynecorp.com" required />
+            </div>
+          </div>
+          <div class="cform-group">
+            <label for="cf-service">What are we building? *</label>
+            <select id="cf-service" name="service" required>
+              <option value="" disabled selected>Select a project type…</option>
+              <option>App That Doesn't Eat Battery</option>
+              <option>Website That Loads Speedily</option>
+              <option>UI/UX Competitor Jealousing</option>
+              <option>Logo My Mom Approves Of</option>
+              <option>Stores That Sell In Sleep</option>
+              <option>Multiple / Something Wild</option>
+            </select>
+          </div>
+          <div class="cform-group">
+            <label for="cf-message">The Crazy Idea *</label>
+            <textarea id="cf-message" name="message" rows="5" placeholder="Tell us what you want to build, your estimated timeline, and your absolute favorite meme..." required></textarea>
+          </div>
+          <button type="submit" class="btn-yellow btn-full" id="cf-submit">Send Message →</button>
+          <div class="form-success" id="form-success" role="alert">
+            ✓ Message sent! We'll respond within 24 hours.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ STATS STRIP ░░ -->
+  <section class="stats-strip" aria-label="Company stats">
+    <div class="stats-inner">
+      <div class="stat-block" id="stat-projects">
+        <span class="stat-num" data-target="80">0</span><span class="stat-sym">+</span>
+        <span class="stat-lbl">Bugs Fixed (And Created)</span>
+      </div>
+      <div class="stat-sep" aria-hidden="true"></div>
+      <div class="stat-block" id="stat-clients">
+        <span class="stat-num" data-target="50">0</span><span class="stat-sym">+</span>
+        <span class="stat-lbl">Clients Who Didn't Block Us</span>
+      </div>
+      <div class="stat-sep" aria-hidden="true"></div>
+      <div class="stat-block" id="stat-years">
+        <span class="stat-num" data-target="5">0</span><span class="stat-sym">+</span>
+        <span class="stat-lbl">Years Surviving on Coffee</span>
+      </div>
+      <div class="stat-sep" aria-hidden="true"></div>
+      <div class="stat-block" id="stat-countries">
+        <span class="stat-num" data-target="10">0</span><span class="stat-sym">+</span>
+        <span class="stat-lbl">Slack Channels Muted</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ FOOTER ░░ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#hero" class="logo logo--white" id="footer-logo">Theappaxle<span class="logo-accent">studio.</span></a>
+          <p>Crafting digital products<br/>that make a difference.</p>
+          <div class="footer-socials">
+            <a href="#" id="fsoc-twitter" aria-label="Twitter">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+            </a>
+            <a href="#" id="fsoc-ig" aria-label="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="#" id="fsoc-li" aria-label="LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <a href="services.html" id="fl-mob">Mobile Apps</a>
+          <a href="services.html" id="fl-web">Web Development</a>
+          <a href="services.html" id="fl-ui">UI/UX Design</a>
+          <a href="services.html" id="fl-br">Branding</a>
+          <a href="services.html" id="fl-ec">E-Commerce</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="about.html" id="fl-about">About Us</a>
+          <a href="work.html" id="fl-work">Our Work</a>
+          <a href="team.html" id="fl-team">Our Team</a>
+          <a href="clients.html" id="fl-clients">Clients</a>
+          <a href="#contact" id="fl-contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Follow Us</h4>
+          <a href="#" id="fl-tw">Twitter / X</a>
+          <a href="#" id="fl-ig">Instagram</a>
+          <a href="#" id="fl-li">LinkedIn</a>
+          <a href="#" id="fl-dr">Dribbble</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 Theappaxlestudio. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="#" id="fl-priv">Privacy Policy</a>
+          <a href="#" id="fl-terms">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
