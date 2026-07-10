@@ -108,6 +108,7 @@ const revealObserver = new IntersectionObserver(entries => {
 const revealEls = [
   { sel: '.svc-card', delays: true },
   { sel: '.work-item', delays: true },
+  { sel: '#work-cta', delays: false },
   { sel: '.testi-card', delays: true },
   { sel: '.team-card', delays: true },
   { sel: '.client-logo', delays: true },

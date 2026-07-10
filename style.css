@@ -9,6 +9,7 @@
   --yellow: #F5C518;
   --yellow-dark: #e0b10a;
   --red: #C70003;
+  --violet: #825ad2;
   --black: #0D0D0D;
   --black-2: #1a1a1a;
   --white: #ffffff;
@@ -301,8 +302,9 @@ img { display: block; max-width: 100%; }
 
 .hero-sticker-wrap--left {
   left: 0;
-  height: 78%;
-  max-height: 480px;
+  bottom: -2%;
+  height: 64%;
+  max-height: 400px;
   transform: rotate(-3deg);
   opacity: 0;
 }
@@ -339,7 +341,7 @@ img { display: block; max-width: 100%; }
 
 .hero-sticker--left {
   filter: 
-    contrast(1.1) brightness(1.08)
+    contrast(1.18) brightness(1.12) saturate(1.1)
     drop-shadow(4px 0 0 #fff) 
     drop-shadow(-4px 0 0 #fff) 
     drop-shadow(0 4px 0 #fff) 
@@ -348,7 +350,7 @@ img { display: block; max-width: 100%; }
     drop-shadow(-3px -3px 0 #fff)
     drop-shadow(3px -3px 0 #fff)
     drop-shadow(-3px 3px 0 #fff)
-    drop-shadow(-8px 12px 0px rgba(0,0,0,0.18));
+    drop-shadow(-8px 12px 0px rgba(0,0,0,0.22));
 }
 
 @media (max-width: 900px) {
@@ -715,6 +717,10 @@ img { display: block; max-width: 100%; }
   transition: transform var(--transition), box-shadow var(--transition);
 }
 
+.work-item:not(.work-item--tall) {
+  align-self: start;
+}
+
 .work-item:hover {
   transform: translateY(-6px);
   box-shadow: 6px 6px 0 var(--black);
@@ -735,9 +741,190 @@ img { display: block; max-width: 100%; }
 .work-item--tall .work-thumb { height: 100%; min-height: 280px; flex: 1; }
 
 .work-thumb--blue { background: linear-gradient(135deg, #1a1a4e, #2563eb); }
-.work-thumb--dark { background: linear-gradient(135deg, #111, #333); }
+.work-thumb--dark { background: linear-gradient(135deg, #111, #333); position: relative; }
 .work-thumb--yellow { background: var(--yellow); }
 .work-thumb--green { background: linear-gradient(135deg, #064e3b, #10b981); }
+
+/* Arcopus & Hunnybee Preview Image Styles */
+.arcopus-preview-container, .hunnybee-preview-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: block;
+}
+
+.arcopus-preview-img, .hunnybee-preview-img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  object-fit: cover;
+  object-position: center;
+}
+
+.arcopus-preview-img--hover, .hunnybee-preview-img--hover {
+  opacity: 0;
+  transition: opacity 0.4s ease-in-out;
+  z-index: 2;
+  pointer-events: none;
+  will-change: opacity;
+  transform: translate3d(0, 0, 0); /* Force GPU render layer */
+}
+
+.arcopus-preview-img--default, .hunnybee-preview-img--default {
+  z-index: 1;
+}
+
+.work-item:hover .arcopus-preview-img--hover,
+.work-item:hover .hunnybee-preview-img--hover {
+  opacity: 1;
+}
+
+/* Background matching & square aspect-ratio for Hunnybee Card */
+#work-3 .work-thumb {
+  background-color: #d3d3d3;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+/* Column Stack & CTA Card Styles */
+.work-column-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+.work-stack-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  flex: 1;
+  padding: 16px 24px !important;
+  box-sizing: border-box;
+  border-radius: var(--radius-lg) !important;
+  border: 2px solid var(--violet) !important;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), color var(--transition);
+}
+
+.work-stack-btn .btn-label {
+  position: relative;
+  z-index: 3;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.work-stack-btn .btn-hover-dog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('dog-hover.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  z-index: 1;
+  transform: scale(1.15);
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.work-stack-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  z-index: 2;
+  transition: opacity var(--transition);
+}
+
+.work-stack-btn .btn-hover-text {
+  position: absolute;
+  z-index: 3;
+  color: var(--yellow) !important;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: center;
+  padding: 10px 20px;
+  text-transform: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--transition), transform var(--transition);
+  pointer-events: none;
+}
+
+.work-stack-btn:hover {
+  background: var(--black) !important;
+  color: var(--white) !important;
+  border-color: var(--violet) !important;
+  transform: translateY(-6px) !important;
+  box-shadow: 6px 6px 0 var(--violet) !important;
+}
+
+.work-stack-btn:hover .btn-label {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.work-stack-btn:hover .btn-hover-dog {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.work-stack-btn:hover::before {
+  opacity: 1;
+}
+
+.work-stack-btn:hover .btn-hover-text {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.work-item--cta-yellow {
+  background: var(--yellow) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  align-self: stretch;
+  text-decoration: none;
+  border: 2px solid var(--black);
+}
+.work-cta-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+}
+
+.work-cta-plus {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--black);
+}
+
+.work-cta-text {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--black);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
 
 .work-thumb-content {
   padding: 20px;
