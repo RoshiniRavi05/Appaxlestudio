@@ -1,5 +1,25 @@
 'use strict';
 
+// Pre-decode hero images to prevent lag on first hover
+const preloadHeroImages = ['hero-portrait-trans.png', 'hero-builder2-trans.png'];
+preloadHeroImages.forEach(src => {
+  const img = new Image();
+  img.src = src;
+  if (img.decode) {
+    img.decode().catch(err => console.warn('Hero image pre-decode warning:', err));
+  }
+});
+
+// Pre-decode interactive about stickers to make first hovers lag-free
+const preloadStickers = ['under-ctrl.png', 'think-outside.png', 'brain-tabs.png', 'spidey-sense.png', 'mission-passed.png', 'social-megaphone.png', 'fast-code.png', 'pure-gold.png', 'the-office.png'];
+preloadStickers.forEach(src => {
+  const img = new Image();
+  img.src = src;
+  if (img.decode) {
+    img.decode().catch(err => console.warn('Sticker pre-decode warning:', err));
+  }
+});
+
 // ░░ NAVBAR SCROLL ░░
 const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
@@ -28,74 +48,18 @@ hamburger.addEventListener('click', () => {
   const open = navMenu.classList.toggle('open');
   hamburger.classList.toggle('open');
   hamburger.setAttribute('aria-expanded', open);
-  document.body.style.overflow = open ? 'hidden' : '';
 });
 
-navMenu.querySelectorAll('a').forEach(a => {
-  a.addEventListener('click', () => {
-    navMenu.classList.remove('open');
-    hamburger.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  });
-});
-
+// Close nav menu on click outside
 document.addEventListener('click', e => {
   if (navMenu.classList.contains('open') && !navMenu.contains(e.target) && !hamburger.contains(e.target)) {
     navMenu.classList.remove('open');
     hamburger.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
   }
 });
 
-// ░░ ACTIVE NAV HIGHLIGHT ░░
-const sections = document.querySelectorAll('section[id]');
-const navItems = document.querySelectorAll('.nav-item:not(.nav-item--cta)');
 
-const sectionObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      navItems.forEach(item => item.style.background = '');
-      const active = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
-      if (active) active.style.background = 'var(--yellow)';
-    }
-  });
-}, { threshold: 0.45 });
-
-sections.forEach(s => sectionObserver.observe(s));
-
-// ░░ COUNTER ANIMATION ░░
-const counters = document.querySelectorAll('.stat-num[data-target]');
-let counted = false;
-
-const runCounters = () => {
-  if (counted) return;
-  counted = true;
-  counters.forEach(el => {
-    const target = parseInt(el.getAttribute('data-target'));
-    const duration = 1600;
-    let start = null;
-    const step = ts => {
-      if (!start) start = ts;
-      const prog = Math.min((ts - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - prog, 3);
-      el.textContent = Math.floor(eased * target);
-      if (prog < 1) requestAnimationFrame(step);
-      else el.textContent = target;
-    };
-    requestAnimationFrame(step);
-  });
-};
-
-const statsStrip = document.querySelector('.stats-strip');
-if (statsStrip) {
-  new IntersectionObserver(entries => {
-    if (entries[0].isIntersecting) runCounters();
-  }, { threshold: 0.4 }).observe(statsStrip);
-}
-
-// ░░ SCROLL REVEAL ░░
+// ░░ CHROME DEVTOOLS PARALLAX REVEAL ON SCROLL ░░
 const revealObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -103,17 +67,14 @@ const revealObserver = new IntersectionObserver(entries => {
       revealObserver.unobserve(entry.target);
     }
   });
-}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+}, { threshold: 0.15 });
 
+// Register elements to reveal
 const revealEls = [
-  { sel: '.svc-card', delays: true },
-  { sel: '.work-item', delays: true },
-  { sel: '#work-cta', delays: false },
-  { sel: '.testi-card', delays: true },
-  { sel: '.team-card', delays: true },
-  { sel: '.client-logo', delays: true },
-  { sel: '.about-layout', delays: false },
   { sel: '.work-header', delays: false },
+  { sel: '.work-item', delays: true },
+  { sel: '.tilt-card', delays: true },
+  { sel: '.stats-item', delays: true },
   { sel: '.services-header', delays: false },
   { sel: '.contact-inner', delays: false },
 ];
@@ -125,6 +86,50 @@ revealEls.forEach(({ sel, delays }) => {
     revealObserver.observe(el);
   });
 });
+
+// ░░ STATS COUNTER ANIMATION ░░
+const counters = document.querySelectorAll('.stat-num[data-target]');
+const statsObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateCounters();
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.2 });
+
+const statsStrip = document.querySelector('.stats-strip');
+if (statsStrip) {
+  statsObserver.observe(statsStrip);
+}
+
+function animateCounters() {
+  counters.forEach(counter => {
+    const target = parseInt(counter.getAttribute('data-target'), 10);
+    if (isNaN(target)) return;
+    
+    const duration = 1200; // ms
+    const startTime = performance.now();
+    
+    function updateCount(timestamp) {
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      // Easing outQuad
+      const easedProgress = progress * (2 - progress);
+      const currentVal = Math.floor(easedProgress * target);
+      counter.textContent = currentVal;
+      
+      if (progress < 1) {
+        requestAnimationFrame(updateCount);
+      } else {
+        counter.textContent = target;
+      }
+    }
+    
+    requestAnimationFrame(updateCount);
+  });
+}
 
 // ░░ FORM SUBMIT ░░
 const form = document.getElementById('contact-form');
@@ -174,7 +179,10 @@ if (form) {
 // ░░ HERO STICKERS & DOTS PARALLAX ░░
 const stickerRight = document.getElementById('sticker-wrap-right');
 const stickerLeft = document.getElementById('sticker-wrap-left');
-const heroDots = document.getElementById('hero-dots');
+const imgRight = stickerRight ? stickerRight.querySelector('.hero-sticker') : null;
+const imgLeft = stickerLeft ? stickerLeft.querySelector('.hero-sticker') : null;
+const heroDotsLight = document.getElementById('hero-dots-light');
+const heroDotsDark = document.getElementById('hero-dots-dark');
 
 let lastX = 0;
 let lastY = 0;
@@ -186,12 +194,12 @@ window.addEventListener('mousemove', e => {
   const dx = (e.clientX - cx) / cx;
   const dy = (e.clientY - cy) / cy;
 
-  if (stickerRight) stickerRight.style.transform = `rotate(3deg) translate(${dx * 16}px, ${dy * 12}px)`;
-  if (stickerLeft) stickerLeft.style.transform = `rotate(-3deg) translate(${dx * 16}px, ${dy * 12}px)`;
+  if (imgRight) imgRight.style.transform = `translate(${dx * 16}px, ${dy * 12}px)`;
+  if (imgLeft) imgLeft.style.transform = `translate(${dx * 16}px, ${dy * 12}px)`;
   
-  if (heroDots) {
-    heroDots.style.backgroundPosition = `${dx * -24}px ${dy * -24}px`;
-  }
+  const dotsPosition = `${dx * -24}px ${dy * -24}px`;
+  if (heroDotsLight) heroDotsLight.style.backgroundPosition = dotsPosition;
+  if (heroDotsDark) heroDotsDark.style.backgroundPosition = dotsPosition;
 
   // Trail effect: Spawn a pixelated dot if mouse has moved more than 6px
   const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
@@ -294,3 +302,393 @@ document.querySelectorAll('.tilt-card').forEach(card => {
     card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
   });
 });
+
+// ░░ HERO MATRIX LED CANVAS BACKGROUND ░░
+const matrixCanvas = document.getElementById('hero-matrix-canvas');
+if (matrixCanvas) {
+  initMatrixEffect(matrixCanvas);
+}
+
+function initMatrixEffect(canvas) {
+  const ctx = canvas.getContext('2d');
+  const heroSection = document.getElementById('hero');
+  if (!heroSection) return;
+
+  let width = 0;
+  let height = 0;
+
+  // LED Config
+  const dotSize = 8; // Bold LED dots
+  const dotGap = 3;  // Gaps between dots
+  const cellSize = dotSize + dotGap; // 11px cells
+  let cols = 0;
+  let rows = 0;
+
+  // Transition States
+  let transitionProgress = 0; // 0 = Light (Yellow), 1 = Dark (Black)
+  let intensities = null; // Cached Float32Array to avoid garbage collection overhead
+
+  // Pixel font for "theappaxlestudio." (5x7 base glyphs)
+  const font = {
+    't': [
+      [1, 1, 1, 1, 1],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0]
+    ],
+    'h': [
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1]
+    ],
+    'e': [
+      [1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 1, 1, 1, 0],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 1, 1, 1, 1]
+    ],
+    'a': [
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1]
+    ],
+    'p': [
+      [1, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 1, 1, 1, 0],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0]
+    ],
+    'x': [
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 0, 1, 0],
+      [0, 0, 1, 0, 0],
+      [0, 1, 0, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1]
+    ],
+    'l': [
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [1, 1, 1, 1, 1]
+    ],
+    's': [
+      [0, 1, 1, 1, 1],
+      [1, 0, 0, 0, 0],
+      [1, 0, 0, 0, 0],
+      [0, 1, 1, 1, 0],
+      [0, 0, 0, 0, 1],
+      [0, 0, 0, 0, 1],
+      [1, 1, 1, 1, 0]
+    ],
+    'u': [
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0]
+    ],
+    'd': [
+      [1, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 1, 1, 1, 0]
+    ],
+    'i': [
+      [1, 1, 1, 1, 1],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0],
+      [1, 1, 1, 1, 1]
+    ],
+    'o': [
+      [0, 1, 1, 1, 0],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1],
+      [0, 1, 1, 1, 0]
+    ],
+    '.': [
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 1, 1, 0, 0],
+      [0, 1, 1, 0, 0]
+    ],
+    ' ': [
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0]
+    ]
+  };
+
+  const phrase = "theappaxlestudio.";
+  const scale = 2; // Scale text size and boldness (each pixel becomes a 2x2 grid of LED cells)
+  const baseCharWidth = 6;
+  const charWidth = baseCharWidth * scale; // 12 LED cells per character
+  const textWidth = phrase.length * charWidth - scale; // 202 LED cells total width
+  const textHeight = 7 * scale; // 14 LED cells total height
+
+  // Build the scaled text bitmap matrix (thick font strokes, large glyphs)
+  const textMatrix = Array.from({ length: textHeight }, () => Array(textWidth).fill(0));
+  for (let i = 0; i < phrase.length; i++) {
+    const char = phrase[i].toLowerCase();
+    const glyph = font[char] || font[' '];
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 5; c++) {
+        const val = glyph[r][c];
+        // Populate 2x2 blocks for bold strokes and larger text
+        for (let sy = 0; sy < scale; sy++) {
+          for (let sx = 0; sx < scale; sx++) {
+            textMatrix[r * scale + sy][i * charWidth + c * scale + sx] = val;
+          }
+        }
+      }
+    }
+  }
+
+  // Handle Resize for High-DPI screens
+  function resize() {
+    const parent = canvas.parentElement;
+    const dpr = window.devicePixelRatio || 1;
+    width = parent.clientWidth;
+    height = parent.clientHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+
+    ctx.scale(dpr, dpr);
+    cols = Math.ceil(width / cellSize);
+    rows = Math.ceil(height / cellSize);
+    intensities = new Float32Array(cols * rows); // Pre-allocate intensity buffer
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  let lastTime = 0;
+  let time = 0;
+  let active = false;
+
+  // Pause rendering when out of viewport to save CPU/GPU cycles
+  const observer = new IntersectionObserver((entries) => {
+    active = entries[0].isIntersecting;
+    if (active) {
+      lastTime = 0;
+      requestAnimationFrame(draw);
+    }
+  }, { threshold: 0.01 });
+  observer.observe(heroSection);
+
+  function draw(timestamp) {
+    if (!active) return;
+    if (!lastTime) lastTime = timestamp;
+    const rawDt = timestamp - lastTime;
+    const dt = Math.min(33, rawDt); // Clamp delta time to maximum of 33ms (30fps step) to prevent skips or jumps
+    lastTime = timestamp;
+    time += dt;
+
+    // Smooth theme transition (interpolate between light and dark modes)
+    const targetProgress = heroSection.classList.contains('hero--dark') ? 1 : 0;
+    transitionProgress += (targetProgress - transitionProgress) * 0.12;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // Compute theme colors
+    const offR = Math.round(0 + transitionProgress * 255);
+    const offG = Math.round(0 + transitionProgress * 255);
+    const offB = Math.round(0 + transitionProgress * 255);
+    const offA = 0.06 - transitionProgress * 0.02; // faint dots in background
+    const offColor = `rgba(${offR}, ${offG}, ${offB}, ${offA})`;
+
+    const onR = Math.round(0 + transitionProgress * 255);
+    const onG = Math.round(0 + transitionProgress * 211);
+    const onB = Math.round(0 + transitionProgress * 37);
+
+    // Sine wave parameters (for default trail sweeping wave)
+    const sweepSpeed = 0.002;
+    const sweepWidth = 0.07;
+
+    // Center rows vertically, adjusted down (+3) to center within visual content area (excluding top navbar)
+    const startRow = Math.floor((rows - textHeight) / 2) + 3;
+    
+    // Marquee loop moving from left to right like a sign (slightly faster speed: 0.028)
+    const marqueeRange = textWidth + cols;
+    const scrollPos = Math.floor(time * 0.028) % marqueeRange;
+    const colOffset = scrollPos - textWidth;
+
+    const offRadius = dotSize / 2 * 0.8;
+    const activeRadius = dotSize / 2 * 1.05;
+
+    // 1. Calculate and store intensities (one single loop to prevent duplicate math computations)
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+
+        // Calculate default sweeping wave intensity
+        const waveVal = Math.sin(c * sweepWidth + r * 0.03 - time * sweepSpeed);
+        const defaultIntensity = Math.max(0, waveVal - 0.75) * 4.0;
+
+        // Calculate text active state
+        let isTextActive = false;
+        const textRow = r - startRow;
+        const textCol = c - colOffset;
+
+        if (textRow >= 0 && textRow < textHeight && textCol >= 0 && textCol < textWidth) {
+          isTextActive = textMatrix[textRow][textCol] === 1;
+        }
+
+        const textIntensity = isTextActive ? 1.0 : 0.0;
+        intensities[idx] = (1 - transitionProgress) * defaultIntensity + transitionProgress * textIntensity;
+      }
+    }
+
+    // 2. Draw off pixels in a single batch (90% of canvas drawn with exactly 1 call)
+    ctx.beginPath();
+    ctx.fillStyle = offColor;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        if (intensities[idx] <= 0.05) {
+          const cx = c * cellSize + cellSize / 2;
+          const cy = r * cellSize + cellSize / 2;
+          ctx.moveTo(cx + offRadius, cy);
+          ctx.arc(cx, cy, offRadius, 0, Math.PI * 2);
+        }
+      }
+    }
+    ctx.fill();
+
+    // 3. Draw standard sweeping wave dots (fades out as transitionProgress goes to 1)
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const intensity = intensities[idx];
+        if (intensity > 0.05) {
+          let isTextActive = false;
+          const textRow = r - startRow;
+          const textCol = c - colOffset;
+
+          if (textRow >= 0 && textRow < textHeight && textCol >= 0 && textCol < textWidth) {
+            isTextActive = textMatrix[textRow][textCol] === 1;
+          }
+
+          if (transitionProgress <= 0.05 || !isTextActive) {
+            const alpha = intensity * (1 - transitionProgress);
+            if (alpha > 0.05) {
+              const cx = c * cellSize + cellSize / 2;
+              const cy = r * cellSize + cellSize / 2;
+              ctx.beginPath();
+              ctx.arc(cx, cy, activeRadius, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(0, 0, 0, ${alpha * 0.8})`;
+              ctx.fill();
+            }
+          }
+        }
+      }
+    }
+
+    // 4. Draw active "the" dots (fades in, transitions from black to white)
+    if (transitionProgress > 0.05) {
+      const rgbVal = Math.round(transitionProgress * 255);
+      const colorStr = `rgba(${rgbVal}, ${rgbVal}, ${rgbVal}, `;
+      
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const intensity = intensities[idx];
+          if (intensity > 0.05) {
+            const textRow = r - startRow;
+            const textCol = c - colOffset;
+
+            if (textRow >= 0 && textRow < textHeight && textCol >= 0 && textCol < textWidth) {
+              const isTextActive = textMatrix[textRow][textCol] === 1;
+              if (isTextActive) {
+                const isThe = Math.floor(textCol / charWidth) < 3;
+                if (isThe) {
+                  const cx = c * cellSize + cellSize / 2;
+                  const cy = r * cellSize + cellSize / 2;
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, activeRadius, 0, Math.PI * 2);
+                  ctx.fillStyle = `${colorStr}${intensity * 0.95})`;
+                  ctx.fill();
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 5. Draw active "appaxlestudio." dots (fades in, transitions from black to yellow)
+    if (transitionProgress > 0.05) {
+      const colorStr = `rgba(${onR}, ${onG}, ${onB}, `;
+      
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const intensity = intensities[idx];
+          if (intensity > 0.05) {
+            const textRow = r - startRow;
+            const textCol = c - colOffset;
+
+            if (textRow >= 0 && textRow < textHeight && textCol >= 0 && textCol < textWidth) {
+              const isTextActive = textMatrix[textRow][textCol] === 1;
+              if (isTextActive) {
+                const isThe = Math.floor(textCol / charWidth) < 3;
+                if (!isThe) {
+                  const cx = c * cellSize + cellSize / 2;
+                  const cy = r * cellSize + cellSize / 2;
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, activeRadius, 0, Math.PI * 2);
+                  ctx.fillStyle = `${colorStr}${intensity * 0.95})`;
+                  ctx.fill();
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+}

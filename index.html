@@ -45,6 +45,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" href="hero-portrait-trans.png" as="image" />
+  <link rel="preload" href="hero-builder2-trans.png" as="image" />
   <link rel="stylesheet" href="style.css?v=2.4" />
 </head>
 <body>
@@ -55,7 +57,7 @@
   <header id="navbar">
     <div class="nav-inner">
       <a href="#hero" class="logo" id="logo-link">
-        Theappaxle<span class="logo-accent">studio.</span>
+        The<span class="logo-accent">appaxlestudio.</span>
       </a>
       <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -78,11 +80,7 @@
       <p class="hero-pre">We are</p>
       <h1 class="hero-title">
         Digital<br />
-        <span class="hero-title--bold">
-          <span class="builders-box" id="builders-box">
-            <span class="builders-inner">Builders.</span>
-          </span>
-        </span>
+        <span class="hero-title--bold"><span class="builders-box" id="builders-box"><span class="builders-inner">Builders.</span></span></span>
       </h1>
       <p class="hero-sub">
         We design websites so clean you'll forget your password<br />
@@ -96,7 +94,8 @@
 
     <!-- Background Overlay for hardware-accelerated transitions -->
     <div class="hero-bg-overlay"></div>
-    <div class="hero-dots" id="hero-dots"></div>
+    <div class="hero-dots hero-dots--light" id="hero-dots-light"></div>
+    <div class="hero-dots hero-dots--dark" id="hero-dots-dark"></div>
 
     <!-- Right Sticker Wrapper (opacity/transform transitions happen here for GPU caching) -->
     <div class="hero-sticker-wrap hero-sticker-wrap--right" id="sticker-wrap-right">
@@ -166,24 +165,9 @@
   <section id="work" class="work-section">
     <div class="work-inner">
       <div class="work-header">
-        <h2 class="section-heading">Projects we finished<br/><span class="yellow-underline">(and actually got paid for).</span></h2>
+        <h2 class="section-heading"><span class="work-heading-white">Projects we finished</span><br/><span class="yellow-underline">(and actually got paid for).</span></h2>
       </div>
       <div class="work-grid">
-
-        <article class="work-item work-item--tall" id="work-1">
-          <div class="work-thumb work-thumb--blue">
-            <div class="work-thumb-content">
-              <div class="mock-phone">
-                <div class="mock-screen"></div>
-              </div>
-            </div>
-          </div>
-          <div class="work-info">
-            <div class="work-cats"><span>Mobile App</span><span>Fintech</span></div>
-            <h3 class="work-name">PayFlow – Fintech App</h3>
-            <p class="work-year">2025</p>
-          </div>
-        </article>
 
         <div class="work-column-stack">
           <article class="work-item" id="work-2">
@@ -210,23 +194,17 @@
         <article class="work-item" id="work-3">
           <div class="work-thumb">
             <div class="hunnybee-preview-container">
-              <img src="hunnybee-preview.png" class="hunnybee-preview-img hunnybee-preview-img--default" alt="Hunnybee – Adllaide" />
-              <img src="hunnybee-preview-hover.png" class="hunnybee-preview-img hunnybee-preview-img--hover" alt="Hunnybee – Adllaide Hover" />
+              <img src="hunnybee-preview.png" class="hunnybee-preview-img hunnybee-preview-img--default" alt="Hunnybee – Adellaide" />
+              <img src="hunnybee-preview-hover.png" class="hunnybee-preview-img hunnybee-preview-img--hover" alt="Hunnybee – Adellaide Hover" />
             </div>
           </div>
           <div class="work-info">
             <div class="work-cats"><span>Post Creation</span><span>Social Media</span></div>
-            <h3 class="work-name">Hunnybee – Adllaide</h3>
+            <h3 class="work-name">Hunnybee – Adellaide</h3>
             <p class="work-year">2025</p>
           </div>
         </article>
 
-        <a href="#contact" class="work-item work-item--cta-yellow work-item--wide" id="work-cta-card">
-          <div class="work-cta-content">
-            <span class="work-cta-plus">+</span>
-            <span class="work-cta-text">Start a Project</span>
-          </div>
-        </a>
 
       </div>
     </div>
@@ -269,76 +247,36 @@
     </div>
   </section>
 
-  <!-- ░░ CLIENTS PREVIEW ░░ -->
-  <section id="clients" class="clients-section">
-    <div class="clients-inner">
-      <div class="about-tag">Survivors</div>
-      <h2 class="section-heading">Brands who trusted us <span class="yellow-text">(and survived).</span></h2>
-      <div class="clients-logos">
-        <div class="client-logo" id="client-1"><span>PayFlow</span></div>
-        <div class="client-logo" id="client-2"><span>Arcopus</span></div>
-        <div class="client-logo" id="client-3"><span>Hunnybee</span></div>
-      </div>
-      <div style="text-align: center; margin-top: 40px;">
-        <a href="clients.html" class="btn-outline-black" id="clients-cta">View All Partners →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ░░ TESTIMONIALS ░░ -->
-  <section class="testi-section">
-    <div class="testi-inner">
-      <div class="about-tag about-tag--white">Client Gossip</div>
-      <h2 class="section-heading section-heading--white">Nice things clients said<br/><span class="yellow-text">(we didn't even bribe them).</span></h2>
-      <div class="testi-grid">
-
-        <div class="testi-card testi-card--featured" id="testi-1">
-          <div class="testi-stars">★★★★★ (5/5 Stars)</div>
-          <blockquote>"Theappaxlestudio. turned our chaotic idea into an app our users love. They delivered early, and the code is so clean our developers stopped crying."</blockquote>
-          <div class="testi-author">
-            <div class="testi-avatar testi-avatar--1"></div>
-            <div>
-              <strong>Rahul Sharma</strong>
-              <span>CEO, PayFlow (Relieved Client)</span>
-            </div>
-          </div>
+  <!-- ░░ STATS STRIP ░░ -->
+  <section class="stats-strip" aria-label="Company stats">
+    <div class="stats-inner">
+      <div class="stat-block" id="stat-projects">
+        <div class="stat-num-wrap">
+          <span class="stat-num" data-target="1">0</span><span class="stat-sym">+</span>
         </div>
-
-        <div class="testi-card" id="testi-2">
-          <div class="testi-stars">★★★★★</div>
-          <blockquote>"Our online sales doubled in the first month of launch. The website is so sleek and responsive, it perfectly showcases our streetwear aesthetics."</blockquote>
-          <div class="testi-author">
-            <div class="testi-avatar testi-avatar--2"></div>
-            <div>
-              <strong>Priya Menon</strong>
-              <span>Founder, Arcopus</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="testi-card" id="testi-3">
-          <div class="testi-stars">★★★★★</div>
-          <blockquote>"Their creative social posts completely revitalized our feed. Engagement shot up, and the aesthetic is top-tier."</blockquote>
-          <div class="testi-author">
-            <div class="testi-avatar testi-avatar--3"></div>
-            <div>
-              <strong>Arjun Kapoor</strong>
-              <span>Founder, Hunnybee</span>
-            </div>
-          </div>
-        </div>
-
+        <span class="stat-lbl">Perfect Websites Built</span>
       </div>
-    </div>
-  </section>
-
-  <!-- ░░ TEAM PREVIEW ░░ -->
-  <section id="team" class="team-section">
-    <div class="team-inner" style="text-align: center;">
-      <div class="about-tag">The Crew</div>
-      <h2 class="section-heading" style="margin-bottom: 24px;">The brains behind<br/><span class="yellow-text">the code & coffee.</span></h2>
-      <p class="about-body" style="max-width: 600px; margin: 0 auto 36px;">We are a team of coffee-driven designers, programmers, and strategists obsessed with crafting clean code and beautiful user interfaces.</p>
-      <a href="team.html" class="btn-black" id="team-cta">Meet the Team →</a>
+      <div class="stat-sep" aria-hidden="true"></div>
+      <div class="stat-block" id="stat-clients">
+        <div class="stat-num-wrap">
+          <span class="stat-num" data-target="2">0</span><span class="stat-sym">+</span>
+        </div>
+        <span class="stat-lbl">Clients Who Doubled Revenue</span>
+      </div>
+      <div class="stat-sep" aria-hidden="true"></div>
+      <div class="stat-block" id="stat-strategy">
+        <div class="stat-num-wrap">
+          <span class="stat-num" data-target="1">0</span><span class="stat-sym">+</span>
+        </div>
+        <span class="stat-lbl">Brand Strategy Crafted</span>
+      </div>
+      <div class="stat-sep" aria-hidden="true"></div>
+      <div class="stat-block" id="stat-tabs">
+        <div class="stat-num-wrap">
+          <span class="stat-num" data-target="75">0</span><span class="stat-sym">+</span>
+        </div>
+        <span class="stat-lbl">Chrome Tabs Left Open</span>
+      </div>
     </div>
   </section>
 
@@ -346,16 +284,15 @@
   <section id="contact" class="contact-section">
     <div class="contact-inner">
       <div class="contact-left">
-        <div class="about-tag about-tag--white">Say Hi</div>
         <h2 class="section-heading section-heading--white">Have a wild idea?<br/><span class="yellow-text">Let's spill the tea.</span></h2>
         <div class="contact-details">
           <div class="contact-detail-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            <span>hello@theappaxlestudio.com</span>
+            <span>marketing@theappaxlestudio.online</span>
           </div>
           <div class="contact-detail-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.56a16 16 0 0 0 6 6l.83-.83a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.5 16z"/></svg>
-            <span>+91 98765 43210</span>
+            <span>+91 86673 16946</span>
           </div>
           <div class="contact-detail-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -400,37 +337,12 @@
     </div>
   </section>
 
-  <!-- ░░ STATS STRIP ░░ -->
-  <section class="stats-strip" aria-label="Company stats">
-    <div class="stats-inner">
-      <div class="stat-block" id="stat-projects">
-        <span class="stat-num" data-target="80">0</span><span class="stat-sym">+</span>
-        <span class="stat-lbl">Bugs Fixed (And Created)</span>
-      </div>
-      <div class="stat-sep" aria-hidden="true"></div>
-      <div class="stat-block" id="stat-clients">
-        <span class="stat-num" data-target="50">0</span><span class="stat-sym">+</span>
-        <span class="stat-lbl">Clients Who Didn't Block Us</span>
-      </div>
-      <div class="stat-sep" aria-hidden="true"></div>
-      <div class="stat-block" id="stat-years">
-        <span class="stat-num" data-target="5">0</span><span class="stat-sym">+</span>
-        <span class="stat-lbl">Years Surviving on Coffee</span>
-      </div>
-      <div class="stat-sep" aria-hidden="true"></div>
-      <div class="stat-block" id="stat-countries">
-        <span class="stat-num" data-target="10">0</span><span class="stat-sym">+</span>
-        <span class="stat-lbl">Slack Channels Muted</span>
-      </div>
-    </div>
-  </section>
-
   <!-- ░░ FOOTER ░░ -->
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-top">
         <div class="footer-brand">
-          <a href="#hero" class="logo logo--white" id="footer-logo">Theappaxle<span class="logo-accent">studio.</span></a>
+          <a href="#hero" class="logo logo--white" id="footer-logo">The<span class="logo-accent">appaxlestudio.</span></a>
           <p>Crafting digital products<br/>that make a difference.</p>
           <div class="footer-socials">
             <a href="#" id="fsoc-twitter" aria-label="Twitter">

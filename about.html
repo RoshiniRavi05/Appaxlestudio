@@ -15,7 +15,7 @@
   <header id="navbar">
     <div class="nav-inner">
       <a href="index.html#hero" class="logo" id="logo-link">
-        Theappaxle<span class="logo-accent">studio.</span>
+        The<span class="logo-accent">appaxlestudio.</span>
       </a>
       <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -32,27 +32,84 @@
   </header>
 
   <!-- ░░ HERO / HEADER ░░ -->
-  <section class="hero" style="min-height: 50vh; padding: 140px 32px 80px;">
+  <section id="hero" class="hero hero--about" style="min-height: 50vh; padding: 140px 32px 80px;">
     <div class="hero-text">
       <p class="hero-pre">Our Story</p>
       <h1 class="hero-title" style="font-size: clamp(3rem, 7vw, 5rem);">
         Who We<br />
-        <span class="hero-title--bold">Really Are.</span>
+        <span class="hero-title--bold"><span class="builders-box" id="builders-box"><span class="builders-inner">Really Are.</span></span></span>
       </h1>
     </div>
+    <div class="hero-bg-overlay"></div>
+    <canvas id="hero-matrix-canvas" class="hero-matrix-canvas"></canvas>
   </section>
 
   <!-- ░░ ABOUT SECTION ░░ -->
   <section class="about-section">
     <div class="about-inner">
-      <div class="about-tag">About Us</div>
       <div class="about-layout">
         <div class="about-left">
-          <h2 class="section-heading">We're not your average<br/><span class="yellow-text">boring corporate agency.</span></h2>
+          <h2 class="section-heading">We're the guys your<br/><span class="yellow-text">marketing director warned you about.</span></h2>
         </div>
         <div class="about-right">
-          <p class="about-body">Theappaxlestudio. is a high-vibe creative studio based in India. We code apps, build websites, and design brand elements that make people stop scrolling. No endless meetings, no jargon, just pure functional gold.</p>
-          <p class="about-body" style="margin-top: 20px;">We write code, push pixels, and design digital solutions that people love using. We keep our overhead low and our standards high. No endless corporate meetings, just direct developer-to-client collaboration.</p>
+          <p class="about-body"><span class="i-word i-word--img" style="--bg-sticker: url('the-office.png'); --sticker-size: 130px; --sticker-aspect: 507/198; --sticker-bottom: 120%;">Theappaxlestudio.</span> is a squad of <span class="i-word i-word--img" style="--bg-sticker: url('under-ctrl.png'); --sticker-size: 95px; --sticker-bottom: 135%;">caffeinated devs</span> and <span class="i-word i-word--img" style="--bg-sticker: url('think-outside.png'); --sticker-size: 115px;">meme-fueled marketers</span> locked in a room. We build <span class="i-word i-word--img" style="--bg-sticker: url('brain-tabs.png'); --sticker-size: 110px;">snappy web apps</span>, run <span class="i-word i-word--img" style="--bg-sticker: url('spidey-sense.png'); --sticker-size: 110px;">ads that follow you everywhere</span>, rank you <span class="i-word i-word--img" style="--bg-sticker: url('mission-passed.png'); --sticker-size: 130px; --sticker-aspect: 502/164; --sticker-bottom: 120%;">#1 on Google</span>, and run <span class="i-word i-word--img" style="--bg-sticker: url('social-megaphone.png'); --sticker-size: 95px; --sticker-aspect: 763/899;">active social feeds</span>. No corporate synergy meetings, no boring fluff-just <span class="i-word i-word--img" style="--bg-sticker: url('fast-code.png'); --sticker-size: 110px; --sticker-aspect: 644/302; --sticker-bottom: 120%;">fast code</span> and <span class="i-word i-word--img" style="--bg-sticker: url('pure-gold.png'); --sticker-size: 80px; --sticker-aspect: 468/1021; --sticker-bottom: 120%;">pure conversion gold</span>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ VALUES SECTION ░░ -->
+  <section class="values-section">
+    <div class="values-inner">
+      <h2 class="section-heading" style="text-align: center; margin-bottom: 60px; color: var(--white);">Our Code of <span class="yellow-text">Conduct.</span></h2>
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-num">01</div>
+          <h3 class="value-title">Zero Bullsh*t</h3>
+          <p class="value-desc">No 9 AM standup meetings about meetings. No "let's circle back." We write clean code, launch ads that make money, and rank your site. If it doesn't bring clicks, sales, or street cred, we throw it in the trash.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">02</div>
+          <h3 class="value-title">Growth-Centric (SEO & Ads)</h3>
+          <p class="value-desc">Traffic is cool, but have you tried actually making sales? We build technical SEO that Google's algorithm falls in love with, and target ads so accurately your prospects will think we're listening to their conversations.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">03</div>
+          <h3 class="value-title">Scroll-Stopping Brainrot (Design & SMM)</h3>
+          <p class="value-desc">If your website looks like a 2012 WordPress template, we're not touching it. We craft premium UI/UX and run social feeds that stop users from doom-scrolling, saving their attention spans one post at a time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ PROCESS SECTION ░░ -->
+  <section class="process-section">
+    <div class="process-inner">
+      <div class="process-left">
+        <h2 class="section-heading">Our recipe for<br/><span class="yellow-text">world domination.</span></h2>
+        <p class="process-intro">We've optimized our workflow to have maximum output and minimum friction. Here is the exact lifecycle of how your idea turns into a cash-printing digital machine.</p>
+      </div>
+      <div class="process-right">
+        <div class="process-step">
+          <div class="step-header">
+            <span class="step-num">01</span>
+            <h3 class="step-title">The Battle Plan (SEO & Strategy)</h3>
+          </div>
+          <p class="step-desc">We stalk your competitors, extract their keywords, find out where their ads are failing, and plan a high-ROI launch strategy. It's like corporate espionage, but completely legal.</p>
+        </div>
+        <div class="process-step">
+          <div class="step-header">
+            <span class="step-num">02</span>
+            <h3 class="step-title">Building the Beast (Dev & SMM Pipeline)</h3>
+          </div>
+          <p class="step-desc">Our developers lock themselves in dark rooms writing clean code, while designers craft scroll-stopping ad creatives and social media calendars. You get a live link to watch us build in real-time—no secrets.</p>
+        </div>
+        <div class="process-step">
+          <div class="step-header">
+            <span class="step-num">03</span>
+            <h3 class="step-title">Pressing the Red Button (Launch & Scale)</h3>
+          </div>
+          <p class="step-desc">We push the site live, trigger Meta/Google ads, publish SMM content, and force Google's web crawlers to rank you. Then we monitor conversion charts and drink victory coffee. Clean and simple.</p>
         </div>
       </div>
     </div>
@@ -63,7 +120,7 @@
     <div class="footer-inner">
       <div class="footer-top">
         <div class="footer-brand">
-          <a href="index.html#hero" class="logo logo--white" id="footer-logo">Theappaxle<span class="logo-accent">studio.</span></a>
+          <a href="index.html#hero" class="logo logo--white" id="footer-logo">The<span class="logo-accent">appaxlestudio.</span></a>
           <p>Crafting digital products<br/>that make a difference.</p>
         </div>
         <div class="footer-col">
