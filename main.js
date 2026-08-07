@@ -692,3 +692,67 @@ function initMatrixEffect(canvas) {
     requestAnimationFrame(draw);
   }
 }
+
+// ░░ PROCESS SECTION HOVER EXPAND (skiper53) ░░
+const processSteps = document.querySelectorAll('.process-step');
+if (processSteps.length > 0) {
+  // Set first step as active by default
+  processSteps[0].classList.add('active');
+  
+  processSteps.forEach(step => {
+    // Hover listener for desktop
+    step.addEventListener('mouseenter', () => {
+      processSteps.forEach(s => s.classList.remove('active'));
+      step.classList.add('active');
+    });
+    
+    // Click listener for mobile/tablet touch devices
+    step.addEventListener('click', () => {
+      processSteps.forEach(s => s.classList.remove('active'));
+      step.classList.add('active');
+    });
+  });
+}
+
+// ░░ VALUE CARDS TILT & SHINE EFFECT (ui.unlumen.com/components/tilt-card) ░░
+const valueCards = document.querySelectorAll('.value-card');
+valueCards.forEach(card => {
+  // Dynamically inject the active layer containing identical card content for the yellow hover circular reveal
+  if (!card.querySelector('.value-card-active-layer')) {
+    const activeLayer = document.createElement('div');
+    activeLayer.className = 'value-card-active-layer';
+    activeLayer.innerHTML = card.innerHTML;
+    card.appendChild(activeLayer);
+  }
+
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    // Set mouse coordinates for radial gradient background spotlight
+    card.style.setProperty('--mouse-x', `${x}px`);
+    card.style.setProperty('--mouse-y', `${y}px`);
+    
+    // Compute normalized coordinates (range: -0.5 to 0.5)
+    const px = x / rect.width - 0.5;
+    const py = y / rect.height - 0.5;
+    
+    // Compute 3D rotation angles (rotationFactor = 11)
+    const rotationFactor = 11;
+    const rotateX = -py * rotationFactor;
+    const rotateY = px * rotationFactor;
+    
+    // Instantly apply translation/rotation without transition lag on mousemove
+    card.style.transition = 'border-color 0.3s ease, box-shadow 0.3s ease';
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+  });
+  
+  card.addEventListener('mouseleave', () => {
+    // Restore smooth transition for card spring-back animation
+    card.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s ease, box-shadow 0.3s ease';
+    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+  });
+});
+
+
