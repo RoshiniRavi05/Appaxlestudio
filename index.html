@@ -284,55 +284,166 @@
   <section id="contact" class="contact-section">
     <div class="contact-inner">
       <div class="contact-left">
-        <h2 class="section-heading section-heading--white">Have a wild idea?<br/><span class="yellow-text">Let's spill the tea.</span></h2>
+        <h2 class="section-heading section-heading--white">Have a wild idea?<br/><span class="contact-pointer-highlight" id="contact-pointer-highlight"><span class="yellow-text contact-pointer-text">Let's spill the tea.</span><span class="contact-pointer-rect" aria-hidden="true"></span><span class="contact-pointer-cursor" aria-hidden="true"><svg class="contact-pointer-sparks" width="22" height="22" viewBox="0 0 22 22" fill="none"><line x1="6" y1="2" x2="8" y2="7" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/><line x1="2" y1="8" x2="7" y2="9.5" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/><line x1="12" y1="2.5" x2="11" y2="7" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="contact-pointer-arrow" width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 3.5L23.5 13L14.5 16L11.5 24.5L5 3.5Z" fill="#F5C518" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg></span></span></h2>
         <div class="contact-details">
-          <div class="contact-detail-item">
+          <a href="mailto:marketing@theappaxlestudio.online" class="contact-detail-item" id="cd-email">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
             <span>marketing@theappaxlestudio.online</span>
-          </div>
-          <div class="contact-detail-item">
+          </a>
+          <a href="tel:+918667316946" class="contact-detail-item" id="cd-phone">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.56a16 16 0 0 0 6 6l.83-.83a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.5 16z"/></svg>
             <span>+91 86673 16946</span>
-          </div>
-          <div class="contact-detail-item">
+          </a>
+          <div class="contact-detail-item" id="cd-location">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             <span>India · Remote-First Studio</span>
           </div>
         </div>
       </div>
-      <div class="contact-right">
+
+      <div class="contact-right" id="contact-right">
         <form id="contact-form" class="contact-form" novalidate>
           <div class="cform-row">
             <div class="cform-group">
               <label for="cf-name">Your Real Name *</label>
-              <input type="text" id="cf-name" name="name" placeholder="Bruce Wayne" required />
+              <input type="text" id="cf-name" name="name" placeholder="Bruce Wayne" required autocomplete="name" />
             </div>
             <div class="cform-group">
               <label for="cf-email">Work Email *</label>
-              <input type="email" id="cf-email" name="email" placeholder="bruce@waynecorp.com" required />
+              <input type="email" id="cf-email" name="email" placeholder="bruce@waynecorp.com" required autocomplete="email" />
             </div>
           </div>
+
           <div class="cform-group">
             <label for="cf-service">What are we building? *</label>
             <select id="cf-service" name="service" required>
               <option value="" disabled selected>Select a project type…</option>
-              <option>App That Doesn't Eat Battery</option>
-              <option>Website That Loads Speedily</option>
-              <option>UI/UX Competitor Jealousing</option>
-              <option>Logo My Mom Approves Of</option>
-              <option>Stores That Sell In Sleep</option>
-              <option>Multiple / Something Wild</option>
+              <option value="Website">Website</option>
+              <option value="Branding">Branding</option>
+              <option value="Social Media">Social Media</option>
+              <option value="SEO & Ads">SEO &amp; Ads</option>
+              <option value="E-commerce">E-commerce</option>
+              <option value="Something Unhinged">Something Unhinged</option>
             </select>
           </div>
+
           <div class="cform-group">
             <label for="cf-message">The Crazy Idea *</label>
             <textarea id="cf-message" name="message" rows="5" placeholder="Tell us what you want to build, your estimated timeline, and your absolute favorite meme..." required></textarea>
           </div>
-          <button type="submit" class="btn-yellow btn-full" id="cf-submit">Send Message →</button>
+
+          <button type="submit" class="btn-yellow btn-full contact-send-btn" id="cf-submit">
+            <span class="contact-send-spinner" aria-hidden="true"></span>
+            <span class="contact-send-label" id="cf-submit-label">Send Message →</span>
+          </button>
+
           <div class="form-success" id="form-success" role="alert">
             ✓ Message sent! We'll respond within 24 hours.
           </div>
         </form>
+
+        <!-- Paper Airplane Launch Stage (Frontend Demo) -->
+        <div class="contact-launch-stage" id="contact-launch-stage" aria-live="polite" aria-hidden="true">
+          <div class="contact-flight-arena" id="contact-flight-arena">
+            <!-- Folding Paper Message Card -->
+            <div class="paper-fold-scene" id="paper-fold-scene">
+              <div class="paper-fold-rig">
+                <div class="paper-sheet">
+                  <div class="paper-sheet-head">
+                    <span class="paper-sheet-date">APPAXLE DISPATCH</span>
+                    <span class="paper-airmail-stamp">AIR MAIL ✦</span>
+                  </div>
+                  <div class="paper-sheet-body">
+                    <p class="paper-greeting">HEY, FUTURE COLLABORATOR!</p>
+                    <p>We've got a wild idea.<br/>You've got the ambition.</p>
+                    <p>This could get interesting.</p>
+                    <p class="paper-signoff">— Theappaxle Crew</p>
+                  </div>
+                  <!-- Visible 3D Folding Corner Flaps & Side Wings -->
+                  <div class="paper-fold-flap paper-fold-flap--left" aria-hidden="true"></div>
+                  <div class="paper-fold-flap paper-fold-flap--right" aria-hidden="true"></div>
+                  <div class="paper-fold-wing paper-fold-wing--left" aria-hidden="true"></div>
+                  <div class="paper-fold-wing paper-fold-wing--right" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Curved Flight Trail & 3D Paper Airplane -->
+            <svg class="flight-trail-svg" viewBox="0 0 500 360" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="flight-yellow-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#F5C518" stop-opacity="0"/>
+                  <stop offset="35%" stop-color="#F5C518" stop-opacity="0.75"/>
+                  <stop offset="100%" stop-color="#F5C518" stop-opacity="1"/>
+                </linearGradient>
+                <linearGradient id="flight-violet-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#825ad2" stop-opacity="0"/>
+                  <stop offset="50%" stop-color="#825ad2" stop-opacity="0.65"/>
+                  <stop offset="100%" stop-color="#825ad2" stop-opacity="0.9"/>
+                </linearGradient>
+              </defs>
+              <path
+                class="flight-trail-path flight-trail-path--violet"
+                d="M 250 205 C 165 235, 65 225, 78 135 C 90 55, 225 40, 315 88 C 385 125, 435 88, 525 22"
+                stroke="url(#flight-violet-grad)"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-dasharray="780"
+                stroke-dashoffset="780"
+              />
+              <path
+                class="flight-trail-path flight-trail-path--yellow"
+                d="M 250 205 C 165 235, 65 225, 78 135 C 90 55, 225 40, 315 88 C 385 125, 435 88, 525 22"
+                stroke="url(#flight-yellow-grad)"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                stroke-dasharray="780"
+                stroke-dashoffset="780"
+              />
+              <!-- Branded Yellow & Violet Sparkle Particles -->
+              <circle class="flight-particle fp-1" cx="150" cy="218" r="4" fill="#F5C518"/>
+              <circle class="flight-particle fp-2" cx="84" cy="162" r="3.5" fill="#825ad2"/>
+              <circle class="flight-particle fp-3" cx="135" cy="78" r="4.5" fill="#F5C518"/>
+              <circle class="flight-particle fp-4" cx="255" cy="64" r="3.5" fill="#825ad2"/>
+              <circle class="flight-particle fp-5" cx="372" cy="102" r="4.5" fill="#F5C518"/>
+              <circle class="flight-particle fp-6" cx="458" cy="56" r="3.5" fill="#825ad2"/>
+            </svg>
+
+            <!-- 3D-Shaded White Paper Airplane -->
+            <div class="flight-plane-wrap" aria-hidden="true">
+              <svg class="flight-plane-svg" width="76" height="62" viewBox="0 0 76 62" fill="none">
+                <!-- Outer drop glow -->
+                <path d="M72 24L4 6L24 31L18 54L34 38L72 24Z" fill="#0D0D0D" fill-opacity="0.35" transform="translate(2, 5)"/>
+                <!-- Left/Top wing -->
+                <polygon points="4,6 72,24 24,31" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Inner shaded fuselage fold -->
+                <polygon points="24,31 72,24 18,54" fill="#D8D8D8" stroke="#0D0D0D" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Lower right wing -->
+                <polygon points="34,38 72,24 46,54" fill="#F5F5F5" stroke="#0D0D0D" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Yellow nose & fold edge accent -->
+                <line x1="24" y1="31" x2="70" y2="24.5" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Stage 5: Final Neo-Brutalist Confirmation Card -->
+          <div class="contact-launch-confirm" id="contact-launch-confirm">
+            <div class="confirm-sticker-row">
+              <span class="confirm-badge">TAKEOFF COMPLETE</span>
+              <span class="confirm-starburst" aria-hidden="true">✦</span>
+            </div>
+            <h3 class="confirm-title">THAT IDEA HAS WINGS! ✈️</h3>
+            <p class="confirm-quote">
+              "Your idea has officially left the group chat.<br/>
+              Now let's build something ridiculously good."
+            </p>
+            <p class="confirm-demo-note">Interactive frontend demo — no message data was transmitted.</p>
+            <div class="confirm-actions">
+              <button type="button" class="btn-yellow confirm-btn-back" id="cf-back-btn">Back to Form</button>
+              <button type="button" class="confirm-btn-reset" id="cf-reset-btn">Write Another</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

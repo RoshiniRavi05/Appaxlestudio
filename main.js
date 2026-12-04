@@ -131,50 +131,169 @@ function animateCounters() {
   });
 }
 
-// ░░ FORM SUBMIT ░░
-const form = document.getElementById('contact-form');
-const successMsg = document.getElementById('form-success');
-const submitBtn = document.getElementById('cf-submit');
+// ░░ CONTACT FORM SUBMIT & PAPER AIRPLANE TAKEOFF ░░
+(function initContactTakeoff() {
+  const form = document.getElementById('contact-form');
+  const contactRight = document.getElementById('contact-right');
+  const submitBtn = document.getElementById('cf-submit');
+  const submitLabel = document.getElementById('cf-submit-label');
+  const launchStage = document.getElementById('contact-launch-stage');
+  const backBtn = document.getElementById('cf-back-btn');
+  const resetBtn = document.getElementById('cf-reset-btn');
 
-if (form) {
-  form.addEventListener('submit', e => {
-    e.preventDefault();
+  if (!form || !contactRight || !submitBtn || !launchStage) return;
 
-    const name = document.getElementById('cf-name').value.trim();
-    const email = document.getElementById('cf-email').value.trim();
-    const service = document.getElementById('cf-service').value;
-    const message = document.getElementById('cf-message').value.trim();
+  const DEFAULT_BTN_LABEL = submitLabel ? submitLabel.textContent : 'Send Message →';
+  let isLaunching = false;
+  let stageTimers = [];
 
-    // Highlight empty fields
-    let valid = true;
+  function clearStageTimers() {
+    stageTimers.forEach(id => clearTimeout(id));
+    stageTimers = [];
+  }
+
+  function validateContactForm() {
+    const nameEl = document.getElementById('cf-name');
+    const emailEl = document.getElementById('cf-email');
+    const serviceEl = document.getElementById('cf-service');
+    const messageEl = document.getElementById('cf-message');
+
+    const name = nameEl ? nameEl.value.trim() : '';
+    const email = emailEl ? emailEl.value.trim() : '';
+    const service = serviceEl ? serviceEl.value : '';
+    const message = messageEl ? messageEl.value.trim() : '';
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    let firstInvalid = null;
     [
-      { el: document.getElementById('cf-name'), val: name },
-      { el: document.getElementById('cf-email'), val: email },
-      { el: document.getElementById('cf-service'), val: service },
-      { el: document.getElementById('cf-message'), val: message },
-    ].forEach(({ el, val }) => {
-      if (!val) {
+      { el: nameEl, ok: Boolean(name) },
+      { el: emailEl, ok: Boolean(email && emailValid) },
+      { el: serviceEl, ok: Boolean(service) },
+      { el: messageEl, ok: Boolean(message) }
+    ].forEach(({ el, ok }) => {
+      if (el && !ok) {
+        if (!firstInvalid) firstInvalid = el;
         el.style.borderColor = '#ef4444';
-        valid = false;
-        setTimeout(() => el.style.borderColor = '', 1500);
+        setTimeout(() => { el.style.borderColor = ''; }, 1500);
       }
     });
 
-    if (!valid) return;
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return false;
+    }
+    return true;
+  }
 
-    const originalText = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending…';
+  function resetLaunchStage(clearFields) {
+    clearStageTimers();
+    isLaunching = false;
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('is-launching');
+    if (submitLabel) submitLabel.textContent = DEFAULT_BTN_LABEL;
 
-    setTimeout(() => {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
-      successMsg.classList.add('visible');
+    contactRight.classList.remove('is-stage-active');
+    launchStage.classList.remove('is-folding', 'is-flying', 'is-confirmed');
+    launchStage.setAttribute('aria-hidden', 'true');
+
+    if (clearFields) {
       form.reset();
-      setTimeout(() => successMsg.classList.remove('visible'), 5000);
-    }, 1500);
+    }
+  }
+
+  function runTakeoffAnimation() {
+    clearStageTimers();
+    isLaunching = true;
+    submitBtn.disabled = true;
+    submitBtn.classList.add('is-launching');
+    if (submitLabel) submitLabel.textContent = 'Preparing Takeoff...';
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      stageTimers.push(setTimeout(() => {
+        contactRight.classList.add('is-stage-active');
+        launchStage.setAttribute('aria-hidden', 'false');
+        launchStage.classList.add('is-confirmed');
+        isLaunching = false;
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('is-launching');
+        if (submitLabel) submitLabel.textContent = DEFAULT_BTN_LABEL;
+      }, 320));
+      return;
+    }
+
+    // Stage 2 & 3: Paper note emerges & folds into 3D airplane
+    stageTimers.push(setTimeout(() => {
+      contactRight.classList.add('is-stage-active');
+      launchStage.setAttribute('aria-hidden', 'false');
+      launchStage.classList.remove('is-flying', 'is-confirmed');
+      void launchStage.offsetWidth; // allow clean replay
+      launchStage.classList.add('is-folding');
+    }, 380));
+
+    // Stage 4: Airplane takes off diagonally with yellow/violet motion trail
+    stageTimers.push(setTimeout(() => {
+      launchStage.classList.add('is-flying');
+    }, 1820));
+
+    // Stage 5: Final neo-brutalist confirmation card
+    stageTimers.push(setTimeout(() => {
+      launchStage.classList.remove('is-folding', 'is-flying');
+      launchStage.classList.add('is-confirmed');
+      isLaunching = false;
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('is-launching');
+      if (submitLabel) submitLabel.textContent = DEFAULT_BTN_LABEL;
+    }, 3320));
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (isLaunching) return;
+    if (!validateContactForm()) return;
+
+    // Frontend-only demo: future API/email integration can run here before/alongside takeoff
+    runTakeoffAnimation();
   });
-}
+
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      resetLaunchStage(false);
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      resetLaunchStage(true);
+      const nameEl = document.getElementById('cf-name');
+      if (nameEl) nameEl.focus();
+    });
+  }
+})();
+
+// ░░ CONTACT POINTER HIGHLIGHT (Aceternity-inspired) ░░
+(function initContactPointerHighlight() {
+  const contactSection = document.getElementById('contact');
+  const highlightEl = document.getElementById('contact-pointer-highlight');
+  if (!contactSection || !highlightEl) return;
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    highlightEl.classList.add('is-highlighted');
+    return;
+  }
+
+  const pointerObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        highlightEl.classList.add('is-highlighted');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.25 });
+
+  pointerObserver.observe(contactSection);
+})();
 
 // ░░ HERO STICKERS & DOTS PARALLAX ░░
 const stickerRight = document.getElementById('sticker-wrap-right');
@@ -714,45 +833,412 @@ if (processSteps.length > 0) {
   });
 }
 
-// ░░ VALUE CARDS TILT & SHINE EFFECT (ui.unlumen.com/components/tilt-card) ░░
-const valueCards = document.querySelectorAll('.value-card');
-valueCards.forEach(card => {
-  // Dynamically inject the active layer containing identical card content for the yellow hover circular reveal
-  if (!card.querySelector('.value-card-active-layer')) {
-    const activeLayer = document.createElement('div');
-    activeLayer.className = 'value-card-active-layer';
-    activeLayer.innerHTML = card.innerHTML;
-    card.appendChild(activeLayer);
+// ░░ CODE OF CONDUCT CARDS: SUBTLE 3D TILT & SPOTLIGHT ░░
+(function initConductCards() {
+  const cards = document.querySelectorAll('.values-section .value-card');
+  if (!cards.length) return;
+
+  const isPointerFine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!isPointerFine || prefersReducedMotion) return;
+
+  const MAX_TILT = 2; // degrees
+
+  cards.forEach(card => {
+    const isEditorial = card.classList.contains('value-card--editorial');
+    let rafId = null;
+    let latestEvent = null;
+
+    function applyTiltAndSpotlight() {
+      rafId = null;
+      if (!latestEvent) return;
+
+      const rect = card.getBoundingClientRect();
+      const x = latestEvent.clientX - rect.left;
+      const y = latestEvent.clientY - rect.top;
+
+      // Update cursor-following spotlight within card bounds
+      card.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
+      card.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
+
+      // Subtle <= 2deg 3D perspective tilt
+      const nx = ((x / rect.width) - 0.5) * 2;  // -1 to 1
+      const ny = ((y / rect.height) - 0.5) * 2; // -1 to 1
+      const rotateX = (-ny * MAX_TILT).toFixed(2);
+      const rotateY = (nx * MAX_TILT).toFixed(2);
+      const extraTilt = isEditorial ? ' rotate(-1.2deg)' : '';
+
+      card.style.transition = 'border-color 0.25s ease, box-shadow 0.25s ease';
+      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)${extraTilt}`;
+    }
+
+    card.addEventListener('mousemove', e => {
+      latestEvent = e;
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyTiltAndSpotlight);
+      }
+    }, { passive: true });
+
+    card.addEventListener('mouseleave', () => {
+      latestEvent = null;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      card.style.transition = '';
+      card.style.transform = '';
+      card.style.removeProperty('--spot-x');
+      card.style.removeProperty('--spot-y');
+    });
+  });
+})();
+
+// ░░ OUR SUPERPOWERS SECTION ANIMATION ░░
+(function initSuperpowersSection() {
+  const spSection = document.getElementById('superpowers-section') || document.querySelector('.services-section');
+  if (!spSection) return;
+
+  if ('IntersectionObserver' in window) {
+    const spObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          spSection.classList.add('sp-animated');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      rootMargin: '0px 0px -40px 0px',
+      threshold: 0.12
+    });
+    spObserver.observe(spSection);
+  } else {
+    spSection.classList.add('sp-animated');
+  }
+})();
+
+// ░░ PORTFOLIO (SHIPPED) SECTION ANIMATIONS ░░
+(function initPortfolioAnimations() {
+  const portfolioHero = document.getElementById('portfolio-hero');
+  const portfolioWorkSection = document.getElementById('portfolio-work-section');
+
+  if (portfolioHero) {
+    if ('IntersectionObserver' in window) {
+      const heroObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            portfolioHero.classList.add('portfolio-animated');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1
+      });
+      heroObserver.observe(portfolioHero);
+    } else {
+      portfolioHero.classList.add('portfolio-animated');
+    }
+
+    // Background response when "Smashed." is hovered or focused
+    const smashedTrigger = document.getElementById('smashed-trigger');
+    if (smashedTrigger) {
+      smashedTrigger.addEventListener('mouseenter', () => {
+        portfolioHero.classList.add('hero-smashed-active');
+      });
+      smashedTrigger.addEventListener('mouseleave', () => {
+        portfolioHero.classList.remove('hero-smashed-active');
+      });
+      smashedTrigger.addEventListener('focus', () => {
+        portfolioHero.classList.add('hero-smashed-active');
+      });
+      smashedTrigger.addEventListener('blur', () => {
+        portfolioHero.classList.remove('hero-smashed-active');
+      });
+    }
+
+    // Subtle pointer movement reaction on the halftone burst
+    let ticking = false;
+    portfolioHero.addEventListener('mousemove', e => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const rect = portfolioHero.getBoundingClientRect();
+          const offsetX = (e.clientX - (rect.left + rect.width / 2)) * 0.035;
+          const offsetY = (e.clientY - (rect.top + rect.height / 2)) * 0.035;
+          portfolioHero.style.setProperty('--hero-px', `${offsetX.toFixed(1)}px`);
+          portfolioHero.style.setProperty('--hero-py', `${offsetY.toFixed(1)}px`);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    portfolioHero.addEventListener('mouseleave', () => {
+      portfolioHero.style.setProperty('--hero-px', '0px');
+      portfolioHero.style.setProperty('--hero-py', '0px');
+    });
   }
 
-  card.addEventListener('mousemove', e => {
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    // Set mouse coordinates for radial gradient background spotlight
-    card.style.setProperty('--mouse-x', `${x}px`);
-    card.style.setProperty('--mouse-y', `${y}px`);
-    
-    // Compute normalized coordinates (range: -0.5 to 0.5)
-    const px = x / rect.width - 0.5;
-    const py = y / rect.height - 0.5;
-    
-    // Compute 3D rotation angles (rotationFactor = 11)
-    const rotationFactor = 11;
-    const rotateX = -py * rotationFactor;
-    const rotateY = px * rotationFactor;
-    
-    // Instantly apply translation/rotation without transition lag on mousemove
-    card.style.transition = 'border-color 0.3s ease, box-shadow 0.3s ease';
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+  if (portfolioWorkSection) {
+    if ('IntersectionObserver' in window) {
+      const cardsObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            portfolioWorkSection.classList.add('portfolio-cards-animated');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        rootMargin: '0px 0px -40px 0px',
+        threshold: 0.12
+      });
+      cardsObserver.observe(portfolioWorkSection);
+    } else {
+      portfolioWorkSection.classList.add('portfolio-cards-animated');
+    }
+  }
+})();
+
+/*
+ * From Uiverse.io by eslam-hany - https://uiverse.io/eslam-hany/nasty-zebra-54
+ * MIT License, Copyright (c) eslam-hany (Eslam Hany)
+ */
+// ░░ CLIENTS HERO: "PARTNER" MATRIX TRANSFORMATION + UIVERSE CORNER EXPANSION ░░
+(function initPartnerZebraMatrix() {
+  const hero = document.getElementById('clients-hero');
+  const canvas = document.getElementById('clients-partner-canvas');
+  const partnerEl = document.getElementById('partner-zebra');
+  if (!hero || !canvas || !partnerEl) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/*+=-:#';
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchLike =
+    window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let cols = 0;
+  let rows = 0;
+  let cellW = 19;
+  let cellH = 23;
+  let cells = [];
+  let rafId = null;
+  let isInView = true;
+
+  let isActive = false;
+  let matrixMix = 0;
+  let partnerBox = { cx: 0, cy: 0 };
+
+  function randomChar() {
+    return CHARSET[(Math.random() * CHARSET.length) | 0];
+  }
+
+  function updatePartnerMetrics() {
+    const hRect = hero.getBoundingClientRect();
+    const pRect = partnerEl.getBoundingClientRect();
+    partnerBox = {
+      cx: pRect.left - hRect.left + pRect.width / 2,
+      cy: pRect.top - hRect.top + pRect.height / 2
+    };
+  }
+
+  function buildGrid() {
+    const rect = hero.getBoundingClientRect();
+    width = Math.max(1, Math.floor(rect.width));
+    height = Math.max(1, Math.floor(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const isSmall = width < 640;
+    cellW = isSmall ? 26 : 19;
+    cellH = isSmall ? 28 : 23;
+    cols = Math.ceil(width / cellW) + 1;
+    rows = Math.ceil(height / cellH) + 1;
+
+    const total = cols * rows;
+    cells = new Array(total);
+    for (let i = 0; i < total; i++) {
+      const col = i % cols;
+      cells[i] = {
+        ch: randomChar(),
+        phase: Math.random() * Math.PI * 2,
+        nextFlicker: Math.random() * 1600,
+        fallSpeed: (col % 4 === 0 ? 11 : col % 2 === 0 ? 6 : 2.5) * (0.7 + Math.random() * 0.6),
+        driftSpeed: (Math.random() - 0.5) * 3.2,
+        depth: 0.4 + Math.random() * 0.6,
+        ox: 0,
+        oy: 0
+      };
+    }
+
+    updatePartnerMetrics();
+  }
+
+  function drawFrame(now, isStatic) {
+    ctx.clearRect(0, 0, width, height);
+
+    const goalMix = isActive ? 1 : 0;
+    matrixMix = isStatic ? goalMix : matrixMix + (goalMix - matrixMix) * 0.1;
+
+    if (matrixMix <= 0.005 && !isActive) {
+      matrixMix = 0;
+      return false;
+    }
+
+    const fontSize = width < 640 ? 10 : 11;
+    ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const t = now * 0.001;
+    const gatherRadius = width < 640 ? 160 : 230;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const cell = cells[idx];
+
+        const rawY = isStatic ? r * cellH + cellH * 0.5 : (r * cellH + t * cell.fallSpeed) % (rows * cellH);
+        const rawX = isStatic
+          ? c * cellW + cellW * 0.5
+          : ((c * cellW + t * cell.driftSpeed) % (cols * cellW) + cols * cellW) % (cols * cellW);
+
+        // Shifting abstract wave clusters
+        const wave =
+          Math.sin(c * 0.2 + t * 0.75 + cell.phase * 0.2) * Math.cos(r * 0.22 - t * 0.6) +
+          Math.sin((c + r) * 0.16 - t * 0.9) * 0.4;
+        const cluster = Math.max(0, (wave + 0.5) * 0.52);
+
+        // Stage 5: Subtle matrix character gathering near the "Partner" area
+        const dx = partnerBox.cx - rawX;
+        const dy = partnerBox.cy - rawY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        let gather = 0;
+        let goalOx = 0;
+        let goalOy = 0;
+
+        if (dist < gatherRadius && dist > 10) {
+          gather = Math.pow(1 - dist / gatherRadius, 1.4) * matrixMix;
+          const pull = gather * 8;
+          goalOx = (dx / dist) * pull;
+          goalOy = (dy / dist) * pull;
+        }
+
+        cell.ox += (goalOx - cell.ox) * 0.12;
+        cell.oy += (goalOy - cell.oy) * 0.12;
+
+        if (!isStatic && now > cell.nextFlicker) {
+          cell.nextFlicker = now + (gather > 0.2 ? 140 + Math.random() * 240 : 650 + Math.random() * 1900);
+          if (cluster > 0.3 || gather > 0.15 || Math.random() < 0.2) {
+            cell.ch = randomChar();
+          }
+        }
+
+        const rawAlpha = (0.06 + cluster * 0.28 + gather * 0.34) * cell.depth * matrixMix;
+        const alpha = Math.min(0.82, rawAlpha);
+        if (alpha < 0.025) continue;
+
+        ctx.fillStyle = `rgba(245, 197, 24, ${alpha.toFixed(3)})`;
+        ctx.fillText(cell.ch, rawX + cell.ox, rawY + cell.oy);
+      }
+    }
+
+    return true;
+  }
+
+  function loop(now) {
+    if (!isInView) {
+      rafId = null;
+      return;
+    }
+    const keepRunning = drawFrame(now, false);
+    if (keepRunning) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
+    }
+  }
+
+  function startLoop() {
+    if (prefersReducedMotion) {
+      drawFrame(0, true);
+      return;
+    }
+    if (!rafId && isInView) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function setMatrixActive(next) {
+    if (isActive === next) return;
+    isActive = next;
+    hero.classList.toggle('is-matrix-active', next);
+    partnerEl.classList.toggle('is-revealed', next);
+    updatePartnerMetrics();
+    startLoop();
+  }
+
+  partnerEl.addEventListener('mouseenter', () => {
+    if (!isTouchLike) setMatrixActive(true);
   });
-  
-  card.addEventListener('mouseleave', () => {
-    // Restore smooth transition for card spring-back animation
-    card.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s ease, box-shadow 0.3s ease';
-    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+
+  partnerEl.addEventListener('mouseleave', () => {
+    if (!isTouchLike) setMatrixActive(false);
   });
-});
+
+  partnerEl.addEventListener('focus', () => {
+    setMatrixActive(true);
+  });
+
+  partnerEl.addEventListener('blur', () => {
+    setMatrixActive(false);
+  });
+
+  partnerEl.addEventListener('click', e => {
+    if (!isTouchLike) return;
+    e.stopPropagation();
+    setMatrixActive(!isActive);
+  });
+
+  document.addEventListener('click', e => {
+    if (isTouchLike && isActive && !partnerEl.contains(e.target)) {
+      setMatrixActive(false);
+    }
+  });
+
+  if ('IntersectionObserver' in window) {
+    const heroObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        isInView = entry.isIntersecting;
+        if (isInView && (isActive || matrixMix > 0.005)) {
+          startLoop();
+        } else if (!isInView && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      });
+    }, { threshold: 0.05 });
+    heroObserver.observe(hero);
+  }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      buildGrid();
+      if (isActive && prefersReducedMotion) drawFrame(0, true);
+    }, 120);
+  }, { passive: true });
+
+  buildGrid();
+})();
+
+
 
 

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.4" />
+  <link rel="stylesheet" href="style.css?v=2.5" />
 </head>
 <body>
 
@@ -32,58 +32,125 @@
   </header>
 
   <!-- ░░ HERO / HEADER ░░ -->
-  <section class="hero" style="min-height: 50vh; padding: 140px 32px 80px;">
-    <div class="hero-text">
-      <p class="hero-pre">Portfolio</p>
-      <h1 class="hero-title" style="font-size: clamp(3rem, 7vw, 5rem);">
-        Cases We<br />
-        <span class="hero-title--bold">Smashed.</span>
+  <section class="hero portfolio-hero" id="portfolio-hero" style="min-height: 50vh; padding: 140px 32px 80px;">
+    <!-- Charcoal Grain Texture Layer -->
+    <div class="portfolio-bg-grain" aria-hidden="true"></div>
+
+    <!-- Large Low-Opacity Yellow Halftone Radial Burst (Tracks pointer) -->
+    <div class="portfolio-bg-burst" id="portfolio-bg-burst" aria-hidden="true"></div>
+
+    <!-- Asymmetrical Editorial & Comic Graphic Marks -->
+    <div class="portfolio-deco-mark deco-crosshair deco-1" aria-hidden="true">+</div>
+    <div class="portfolio-deco-mark deco-star deco-2" aria-hidden="true">✦</div>
+    <div class="portfolio-deco-mark deco-dots deco-3" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="hero-text portfolio-hero-text">
+      <p class="hero-pre portfolio-eyebrow">PORTFOLIO</p>
+      <h1 class="hero-title portfolio-hero-title" style="font-size: clamp(3rem, 7vw, 5rem);">
+        <span class="portfolio-line-wrap">
+          <span class="portfolio-line portfolio-line-1" id="cases-we-trigger" tabindex="0" role="button" aria-label="Cases We">
+            <span class="kw-char" style="--i:0">C</span><span class="kw-char" style="--i:1">a</span><span class="kw-char" style="--i:2">s</span><span class="kw-char" style="--i:3">e</span><span class="kw-char" style="--i:4">s</span><span class="kw-space">&nbsp;</span><span class="kw-char" style="--i:5">W</span><span class="kw-char" style="--i:6">e</span>
+          </span>
+        </span><br />
+        <span class="hero-title--bold portfolio-line-wrap">
+          <span class="portfolio-line portfolio-line-2">
+            <span class="portfolio-smashed-trigger" id="smashed-trigger" tabindex="0" role="button" aria-label="Smashed.">
+              <span class="portfolio-impact-word">Smashed.</span>
+
+              <!-- Small Yellow Comic Impact Marks -->
+              <span class="smashed-impact-cluster" aria-hidden="true">
+                <span class="impact-mark mark-tl">✦</span>
+                <span class="impact-mark mark-tr">★</span>
+                <span class="impact-mark mark-r"></span>
+                <span class="impact-mark mark-br">✦</span>
+              </span>
+            </span>
+          </span>
+        </span>
       </h1>
     </div>
   </section>
 
   <!-- ░░ WORK LIST ░░ -->
-  <section class="work-section" style="padding: 100px 32px;">
+  <section class="work-section portfolio-work-section" id="portfolio-work-section" style="padding: 100px 32px;">
     <div class="work-inner" style="max-width: 1200px; margin: 0 auto;">
-      <h2 class="section-heading" style="margin-bottom: 48px; text-align: center;">Proof is in the <span class="yellow-underline">products.</span></h2>
+      <h2 class="section-heading work-section-heading" style="margin-bottom: 48px; text-align: center;">Proof is in the <span class="yellow-underline">products.</span></h2>
       
-      <div class="work-grid">
+      <div class="work-grid portfolio-work-grid">
 
-        <article class="work-item" id="work-2">
+        <article class="work-item portfolio-card" id="work-2" tabindex="0">
           <div class="work-thumb work-thumb--dark">
             <div class="arcopus-preview-container">
               <img src="arcopus-preview.png" class="arcopus-preview-img arcopus-preview-img--default" alt="Arcopus – Clothing Brand" />
               <img src="arcopus-preview-hover.png" class="arcopus-preview-img arcopus-preview-img--hover" alt="Arcopus – Clothing Brand Hover" />
             </div>
+            <!-- PROOF VERIFIED Stamp & Comic Detail -->
+            <div class="proof-verified-stamp" aria-hidden="true">
+              <span class="proof-stamp-badge">PROOF VERIFIED ✓</span>
+              <span class="proof-impact-marks">
+                <span class="p-mark p-mark-1">✦</span>
+                <span class="p-mark p-mark-2">★</span>
+                <span class="p-mark p-mark-3"></span>
+              </span>
+            </div>
           </div>
           <div class="work-info">
             <div class="work-cats"><span>E-Commerce</span><span>Fashion</span></div>
-            <h3 class="work-name">Arcopus – Custom Clothing Brand</h3>
+            <div class="work-title-wrap">
+              <h3 class="work-name">Arcopus – Custom Clothing Brand</h3>
+              <span class="work-arrow" aria-hidden="true">→</span>
+            </div>
             <p class="work-year">2025</p>
           </div>
         </article>
 
-        <article class="work-item" id="work-3">
+        <article class="work-item portfolio-card" id="work-3" tabindex="0">
           <div class="work-thumb">
             <div class="hunnybee-preview-container">
               <img src="hunnybee-preview.png" class="hunnybee-preview-img hunnybee-preview-img--default" alt="Hunnybee – Adellaide" />
               <img src="hunnybee-preview-hover.png" class="hunnybee-preview-img hunnybee-preview-img--hover" alt="Hunnybee – Adellaide Hover" />
             </div>
+            <!-- PROOF VERIFIED Stamp & Comic Detail -->
+            <div class="proof-verified-stamp" aria-hidden="true">
+              <span class="proof-stamp-badge">PROOF VERIFIED ✓</span>
+              <span class="proof-impact-marks">
+                <span class="p-mark p-mark-1">✦</span>
+                <span class="p-mark p-mark-2">★</span>
+                <span class="p-mark p-mark-3"></span>
+              </span>
+            </div>
           </div>
           <div class="work-info">
             <div class="work-cats"><span>Post Creation</span><span>Social Media</span></div>
-            <h3 class="work-name">Hunnybee – Adellaide</h3>
+            <div class="work-title-wrap">
+              <h3 class="work-name">Hunnybee – Adellaide</h3>
+              <span class="work-arrow" aria-hidden="true">→</span>
+            </div>
             <p class="work-year">2025</p>
           </div>
         </article>
 
-        <article class="work-item work-item--wide" id="work-4">
+        <article class="work-item work-item--wide portfolio-card" id="work-4" tabindex="0">
           <div class="work-thumb work-thumb--green">
             <div class="work-thumb-content"><div class="mock-browser"><div class="mock-bar"></div><div class="mock-content"></div></div></div>
+            <!-- PROOF VERIFIED Stamp & Comic Detail -->
+            <div class="proof-verified-stamp" aria-hidden="true">
+              <span class="proof-stamp-badge">PROOF VERIFIED ✓</span>
+              <span class="proof-impact-marks">
+                <span class="p-mark p-mark-1">✦</span>
+                <span class="p-mark p-mark-2">★</span>
+                <span class="p-mark p-mark-3"></span>
+              </span>
+            </div>
           </div>
           <div class="work-info">
             <div class="work-cats"><span>E-Commerce</span><span>Web</span></div>
-            <h3 class="work-name">Luxe Store – E-Commerce Platform</h3>
+            <div class="work-title-wrap">
+              <h3 class="work-name">Luxe Store – E-Commerce Platform</h3>
+              <span class="work-arrow" aria-hidden="true">→</span>
+            </div>
             <p class="work-year">2025</p>
           </div>
         </article>
@@ -91,7 +158,7 @@
       </div>
 
       <!-- Placeholder box for content -->
-      <div style="border: 2px dashed var(--black); padding: 40px; border-radius: var(--radius-lg); margin-top: 56px; text-align: center; background: var(--white);">
+      <div class="portfolio-placeholder-card" style="border: 2px dashed var(--black); padding: 40px; border-radius: var(--radius-lg); margin-top: 56px; text-align: center; background: var(--white);">
         <h3 style="font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; margin-bottom: 12px;">[Your Portfolio Cases Here]</h3>
         <p style="font-size: 0.9rem; color: var(--text-muted);">Provide your app screenshots, descriptions, case study links, and results, and we'll compile them here!</p>
       </div>

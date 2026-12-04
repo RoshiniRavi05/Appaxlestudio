@@ -32,12 +32,16 @@
   </header>
 
   <!-- ░░ HERO / HEADER ░░ -->
-  <section class="hero" style="min-height: 50vh; padding: 140px 32px 80px;">
+  <section class="hero clients-matrix-hero" id="clients-hero" style="min-height: 50vh; padding: 140px 32px 80px;">
+    <div class="clients-hero-dark-layer" aria-hidden="true"></div>
+    <canvas id="clients-partner-canvas" class="clients-partner-canvas" aria-hidden="true"></canvas>
     <div class="hero-text">
       <p class="hero-pre">Our Clients</p>
       <h1 class="hero-title" style="font-size: clamp(3rem, 7vw, 5rem);">
         Brands We<br />
-        <span class="hero-title--bold">Partner With.</span>
+        <!-- From Uiverse.io by eslam-hany - https://uiverse.io/eslam-hany/nasty-zebra-54
+             MIT License, Copyright (c) eslam-hany (Eslam Hany) -->
+        <span class="hero-title--bold"><span class="partner-zebra-wrap" id="partner-zebra" tabindex="0" aria-label="Partner — hover or tap to enter collaboration mode"><span class="partner-zebra-word">Partner</span><span class="partner-zebra-stage" aria-hidden="true"><span class="partner-zebra-overlay"><span class="partner-zebra-msg">DON'T BE SHY.<br/>SLIDE INTO OUR NEXT CASE STUDY.</span><span class="partner-zebra-sub">YOUR NEXT BIG IDEA LOOKS GOOD ON US.</span></span><span class="partner-zebra-status">COLLABORATION MODE // ACTIVE</span></span></span> With.</span>
       </h1>
     </div>
   </section>
