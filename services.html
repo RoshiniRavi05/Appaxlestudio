@@ -46,49 +46,387 @@
     </div>
   </section>
 
-  <!-- ░░ SERVICES LIST ░░ -->
-  <!-- ░░ SERVICES LIST ░░ -->
-  <section class="services-section" id="superpowers-section" style="background: var(--yellow); padding: 100px 32px;">
-    <div class="services-inner">
+  <!-- ░░ SERVICES LIST — OUR SUPERPOWERS ░░ -->
+  <section class="services-section sp-interactive-section" id="superpowers-section">
+    <!-- Subtle Cursor-Reactive Halftone Dot-Grid Background -->
+    <div class="sp-dot-grid" aria-hidden="true"></div>
+
+    <!-- Contextual Desktop Cursor Badge (BUILD / EXPLORE / SAY HI) -->
+    <div class="sp-cursor-badge" id="sp-cursor-badge" aria-hidden="true">
+      <span class="sp-cursor-label" id="sp-cursor-label">BUILD</span>
+    </div>
+
+    <div class="services-inner sp-inner">
       <div class="services-header sp-header">
-        <div class="about-tag sp-about-tag" style="color: var(--black); border-color: var(--black); margin: 0 auto 12px; width: fit-content;">Our Superpowers</div>
-        <h2 class="section-heading sp-heading" style="text-align: center; color: var(--black);">
-          <span class="sp-headline-line sp-line-1">Stuff we actually do</span><br/>
-          <span class="sp-headline-line sp-line-2" style="color: rgba(0,0,0,0.65);">(while crying over bugs).</span>
+        <div class="about-tag sp-about-tag" id="sp-scramble-tag" data-text="OUR SUPERPOWERS">OUR SUPERPOWERS</div>
+        <h2 class="section-heading sp-heading">
+          <span class="sp-mask-line"><span class="sp-headline-line sp-line-1">Stuff we actually do</span></span>
+          <span class="sp-mask-line">
+            <span class="sp-headline-line sp-line-2">
+              (<span class="sp-bugs-zone" id="sp-bugs-zone" tabindex="0">while crying over bugs<span class="sp-bugs-swarm" aria-hidden="false">
+                <button type="button" class="sp-bug sp-bug--1" aria-label="Squash cartoon bug 1">
+                  <svg viewBox="0 0 28 24" width="24" height="20" fill="none" aria-hidden="true">
+                    <path d="M9 6L6 2M19 6L22 2" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M6 12H2M26 12H22M7 17L3 20M21 17L25 20M7 9L3 7M21 9L25 7" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round"/>
+                    <ellipse cx="14" cy="13" rx="7.5" ry="6.5" fill="#0D0D0D" stroke="#0D0D0D" stroke-width="2"/>
+                    <path d="M14 7V19" stroke="#F5C518" stroke-width="1.6"/>
+                    <circle cx="11" cy="11" r="1.5" fill="#F5C518"/>
+                    <circle cx="17" cy="11" r="1.5" fill="#F5C518"/>
+                  </svg>
+                  <span class="sp-bug-burst" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+                <button type="button" class="sp-bug sp-bug--2" aria-label="Squash cartoon bug 2">
+                  <svg viewBox="0 0 28 24" width="22" height="18" fill="none" aria-hidden="true">
+                    <path d="M10 6L7 2M18 6L21 2" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M6 12H2M26 12H22M7 17L4 20M21 17L24 20" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round"/>
+                    <ellipse cx="14" cy="13" rx="7" ry="6" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2.2"/>
+                    <circle cx="11.5" cy="12" r="1.4" fill="#0D0D0D"/>
+                    <circle cx="16.5" cy="12" r="1.4" fill="#0D0D0D"/>
+                    <path d="M11 16H17" stroke="#0D0D0D" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                  <span class="sp-bug-burst" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+                <button type="button" class="sp-bug sp-bug--3" aria-label="Squash cartoon bug 3">
+                  <svg viewBox="0 0 28 24" width="20" height="17" fill="none" aria-hidden="true">
+                    <path d="M10 6L8 2M18 6L20 2" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M6 13H2M26 13H22M8 18L5 21M20 18L23 21" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round"/>
+                    <ellipse cx="14" cy="13" rx="6.8" ry="5.8" fill="#0D0D0D" stroke="#0D0D0D" stroke-width="2"/>
+                    <circle cx="11.5" cy="11.5" r="1.3" fill="#FFFFFF"/>
+                    <circle cx="16.5" cy="11.5" r="1.3" fill="#FFFFFF"/>
+                    <rect x="11" y="15" width="6" height="2" rx="1" fill="#F5C518"/>
+                  </svg>
+                  <span class="sp-bug-burst" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </button>
+              </span></span>).
+            </span>
+          </span>
         </h2>
+        <div class="sp-bug-toast" id="sp-bug-toast" role="status" aria-live="polite"></div>
       </div>
-      <div class="services-grid sp-grid" style="border: 2px solid var(--black); background: var(--black); box-shadow: 6px 6px 0 var(--black); gap: 2px;">
 
-        <div class="svc-card sp-card" id="svc-mobile" tabindex="0">
-          <div class="svc-num">01</div>
-          <div class="svc-icon sp-phone-icon" aria-hidden="true">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"/></svg>
-          </div>
-          <h3 class="svc-title">Apps That Don't Eat Battery</h3>
-          <p class="svc-desc">Native-feeling iOS & Android apps built with React Native & Flutter. Fast, smooth, and won't turn your phone into a pocket heater.</p>
-          <div class="svc-tags">
-            <span>React Native</span><span>Flutter</span><span>No Pocket Heaters</span>
-          </div>
-        </div>
+      <div class="sp-rows-wrap">
+      <div class="services-grid sp-grid sp-accordion" id="sp-accordion">
 
-        <div class="svc-card sp-card" id="svc-web" tabindex="0">
-          <div class="svc-num">02</div>
-          <div class="svc-icon sp-web-icon" aria-hidden="true">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect class="sp-web-window" x="3" y="3" width="18" height="18" rx="2"/><line class="sp-web-line" x1="3" y1="9" x2="21" y2="9"/><line class="sp-web-line" x1="9" y1="21" x2="9" y2="9"/></svg>
+        <!-- CARD 01: APP DEVELOPMENT -->
+        <article class="svc-card sp-card sp-card--dark" id="svc-mobile" data-cursor="BUILD" tabindex="0">
+          <div class="sp-card-content">
+            <div class="sp-card-top">
+              <div class="svc-num">01</div>
+              <span class="sp-mobile-hint" aria-hidden="true">TAP TO PREVIEW</span>
+            </div>
+            <div class="svc-icon sp-phone-icon" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"/></svg>
+            </div>
+            <h3 class="svc-title">Apps That Don't Eat Battery</h3>
+            <p class="svc-desc">Native-feeling iOS &amp; Android apps built with React Native &amp; Flutter. Fast, smooth, and won't turn your phone into a pocket heater.</p>
+            <div class="svc-tags">
+              <span>React Native</span><span>Flutter</span><span>No Pocket Heaters</span>
+            </div>
           </div>
-          <h3 class="svc-title">Websites That Load Faster Than a Refund</h3>
-          <p class="svc-desc">High-performance websites and web platforms. Absolutely no cheap WordPress templates. SEO-optimized and built to convert window shoppers.</p>
-          <div class="svc-tags">
-            <span>React</span><span>Next.js</span><span>Speedy Pages</span>
+
+          <!-- Miniature Interactive Smartphone Demo -->
+          <div class="sp-demo-stage sp-demo-stage--phone" aria-hidden="true">
+            <div class="sp-phone-device">
+              <div class="sp-phone-notch"></div>
+              <div class="sp-phone-screen">
+                <div class="sp-phone-statusbar">
+                  <span class="sp-phone-time">9:41</span>
+                  <div class="sp-battery-wrap">
+                    <div class="sp-battery-shell">
+                      <div class="sp-battery-fill"></div>
+                    </div>
+                    <span class="sp-battery-pct">100%</span>
+                  </div>
+                </div>
+                <div class="sp-phone-apps">
+                  <span class="sp-app-tile sp-app-tile--1"></span>
+                  <span class="sp-app-tile sp-app-tile--2"></span>
+                  <span class="sp-app-tile sp-app-tile--3"></span>
+                  <span class="sp-app-tile sp-app-tile--4"></span>
+                  <span class="sp-app-tile sp-app-tile--5"></span>
+                  <span class="sp-app-tile sp-app-tile--6"></span>
+                </div>
+                <div class="sp-phone-badge">Battery approved</div>
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
 
-        <div class="svc-card sp-card" id="svc-cta" style="background: var(--white); justify-content: center;">
-          <p class="svc-cta-q" style="color: rgba(0,0,0,0.6) !important;">And a lot more...</p>
-          <h3 class="svc-cta-h" style="color: var(--black) !important;">UI/UX, Brand Identity,<br/>E-Commerce &amp; more.</h3>
-          <a href="index.html#contact" class="btn-black" id="svc-cta-btn">Slide In DMs <span class="sp-cta-arrow" aria-hidden="true">→</span></a>
-        </div>
+        <!-- CARD 02: WEBSITE DEVELOPMENT -->
+        <article class="svc-card sp-card sp-card--dark" id="svc-web" data-cursor="EXPLORE" tabindex="0">
+          <div class="sp-card-content">
+            <div class="sp-card-top">
+              <div class="svc-num">02</div>
+              <span class="sp-mobile-hint" aria-hidden="true">TAP TO PREVIEW</span>
+            </div>
+            <div class="svc-icon sp-web-icon" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect class="sp-web-window" x="3" y="3" width="18" height="18" rx="2"/><line class="sp-web-line" x1="3" y1="9" x2="21" y2="9"/><line class="sp-web-line" x1="9" y1="21" x2="9" y2="9"/></svg>
+            </div>
+            <h3 class="svc-title">Websites That Load Faster Than a Refund</h3>
+            <p class="svc-desc">High-performance websites and web platforms. Absolutely no cheap WordPress templates. SEO-optimized and built to convert window shoppers.</p>
+            <div class="svc-tags">
+              <span>React</span><span>Next.js</span><span>Speedy Pages</span>
+            </div>
+          </div>
 
+          <!-- Miniature Interactive Browser Window Demo -->
+          <div class="sp-demo-stage sp-demo-stage--browser" aria-hidden="true">
+            <div class="sp-browser-window">
+              <div class="sp-browser-chrome">
+                <span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span>
+                <span class="sp-browser-url">appaxle.studio</span>
+              </div>
+              <div class="sp-browser-loader"><span class="sp-browser-loader-bar"></span></div>
+              <div class="sp-browser-body">
+                <div class="sp-b-nav">
+                  <span class="sp-b-logo"></span>
+                  <span class="sp-b-links"><i></i><i></i></span>
+                </div>
+                <div class="sp-b-hero">
+                  <span class="sp-b-h1"></span>
+                  <span class="sp-b-h2"></span>
+                </div>
+                <div class="sp-b-grid">
+                  <div class="sp-b-img"></div>
+                  <div class="sp-b-cta-col">
+                    <span class="sp-b-line"></span>
+                    <span class="sp-b-btn"></span>
+                  </div>
+                </div>
+                <div class="sp-browser-badge">Speed optimized</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 03: OTHER SERVICES (WHITE CTA CARD) -->
+        <article class="svc-card sp-card sp-card--light" id="svc-cta" data-cursor="SAY HI" tabindex="0">
+          <div class="sp-card-content sp-card-content--cta">
+            <div class="sp-card-top">
+              <div class="svc-num svc-num--dark">03</div>
+              <span class="sp-mobile-hint sp-mobile-hint--dark" aria-hidden="true">TAP TO PREVIEW</span>
+            </div>
+            <p class="svc-cta-q">And a lot more...</p>
+            <h3 class="svc-cta-h">UI/UX, Brand Identity,<br/>E-Commerce &amp; more.</h3>
+            <a href="index.html#contact" class="btn-black sp-magnetic-cta" id="svc-cta-btn" data-cursor="SAY HI">
+              <span class="sp-cta-wipe" aria-hidden="true"></span>
+              <span class="sp-cta-inner">Slide In DMs <span class="sp-cta-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </div>
+
+          <!-- Miniature Interactive Design / Brand Playground -->
+          <div class="sp-demo-stage sp-demo-stage--design" aria-hidden="true">
+            <div class="sp-design-board">
+              <div class="sp-swatches">
+                <span class="sp-swatch sp-swatch--y" title="#F5C518">#F5C518</span>
+                <span class="sp-swatch sp-swatch--b" title="#0D0D0D">#0D0D0D</span>
+                <span class="sp-swatch sp-swatch--w" title="#FFFFFF">#FFFFFF</span>
+              </div>
+              <div class="sp-type-specimen">
+                <span class="sp-type-aa">Aa</span>
+                <span class="sp-type-meta">MONTSERRAT 900</span>
+              </div>
+              <div class="sp-vector-box">
+                <i class="sp-handle sp-handle--tl"></i>
+                <i class="sp-handle sp-handle--tr"></i>
+                <i class="sp-handle sp-handle--bl"></i>
+                <i class="sp-handle sp-handle--br"></i>
+                <svg viewBox="0 0 64 26" width="54" height="22" fill="none">
+                  <path d="M4 20 C18 4, 46 4, 60 20" stroke="#0D0D0D" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="4" cy="20" r="3" fill="#F5C518" stroke="#0D0D0D" stroke-width="1.5"/>
+                  <circle cx="60" cy="20" r="3" fill="#F5C518" stroke="#0D0D0D" stroke-width="1.5"/>
+                  <circle cx="32" cy="8" r="2.5" fill="#0D0D0D"/>
+                </svg>
+              </div>
+              <div class="sp-wireframe-mini">
+                <span class="sp-wf-bar"></span>
+                <div class="sp-wf-cols">
+                  <span></span><span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- ROW 2: CARDS 04, 05, 06 -->
+      <div class="services-grid sp-grid sp-accordion sp-accordion--row2" id="sp-accordion-row2">
+
+        <!-- CARD 04: CRM DEVELOPMENT -->
+        <article class="svc-card sp-card sp-card--dark" id="svc-crm" data-cursor="TRACK" tabindex="0">
+          <div class="sp-card-content">
+            <div class="sp-card-top">
+              <div class="svc-num">04</div>
+              <span class="sp-mobile-hint" aria-hidden="true">TAP TO PREVIEW</span>
+            </div>
+            <div class="svc-icon sp-crm-icon" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="5" height="16" rx="1.2"/>
+                <rect x="9.5" y="4" width="5" height="11" rx="1.2"/>
+                <rect x="16" y="4" width="5" height="14" rx="1.2"/>
+              </svg>
+            </div>
+            <h3 class="svc-title">Leads That Don't Ghost You.</h3>
+            <p class="svc-desc">Custom CRM systems that keep your leads, follow-ups and sales organized. Because Excel sheets and “I'll call them tomorrow” aren't a sales strategy.</p>
+            <div class="svc-tags">
+              <span>CRM Systems</span><span>Lead Tracking</span><span>Sales Pipeline</span>
+            </div>
+          </div>
+
+          <!-- Miniature Animated Sales Pipeline Demo -->
+          <div class="sp-demo-stage sp-demo-stage--crm" aria-hidden="true">
+            <div class="sp-crm-board">
+              <div class="sp-crm-notify">
+                <span class="sp-crm-dot"></span>
+                <span>+1 NEW LEAD</span>
+              </div>
+              <div class="sp-crm-cols">
+                <div class="sp-crm-col sp-crm-col--1">
+                  <span class="sp-crm-col-title">New Lead</span>
+                  <div class="sp-crm-slot"></div>
+                  <div class="sp-crm-slot sp-crm-slot--dim"></div>
+                </div>
+                <div class="sp-crm-col sp-crm-col--2">
+                  <span class="sp-crm-col-title">Follow-up</span>
+                  <div class="sp-crm-slot sp-crm-slot--followup">
+                    <span class="sp-crm-ping"></span>
+                  </div>
+                  <div class="sp-crm-slot sp-crm-slot--dim"></div>
+                </div>
+                <div class="sp-crm-col sp-crm-col--3">
+                  <span class="sp-crm-col-title">Closed</span>
+                  <div class="sp-crm-slot sp-crm-slot--closed">
+                    <span class="sp-crm-check">✓</span>
+                  </div>
+                  <div class="sp-crm-slot sp-crm-slot--dim"></div>
+                </div>
+                <!-- Traveling Lead Card -->
+                <div class="sp-crm-traveler">
+                  <span class="sp-crm-t-bar"></span>
+                  <span class="sp-crm-t-sub"></span>
+                </div>
+              </div>
+              <div class="sp-crm-badge">Pipeline synced ✓</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 05: MARKETING & AI AUTOMATION -->
+        <article class="svc-card sp-card sp-card--dark" id="svc-marketing" data-cursor="SCALE" tabindex="0">
+          <div class="sp-card-content">
+            <div class="sp-card-top">
+              <div class="svc-num">05</div>
+              <span class="sp-mobile-hint" aria-hidden="true">TAP TO PREVIEW</span>
+            </div>
+            <div class="svc-icon sp-workflow-icon" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5" cy="6" r="2"/>
+                <circle cx="19" cy="6" r="2"/>
+                <circle cx="5" cy="18" r="2"/>
+                <circle cx="19" cy="18" r="2"/>
+                <path d="M7 7 L10 10 M17 7 L14 10 M7 17 L10 14 M17 17 L14 14"/>
+                <polygon points="12.6,7.5 9.8,12.5 12,12.5 11.4,16.5 14.2,11.5 12,11.5" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <h3 class="svc-title">Marketing That Doesn't Run on Coffee.</h3>
+            <p class="svc-desc">Creative campaigns, scroll-stopping content, smart ads and AI-powered workflows. Less repetitive work. More time for the good stuff.</p>
+            <div class="svc-tags">
+              <span>Digital Marketing</span><span>AI Automation</span><span>Growth</span>
+            </div>
+          </div>
+
+          <!-- Miniature Interconnected Marketing Automation Network Demo -->
+          <div class="sp-demo-stage sp-demo-stage--workflow" aria-hidden="true">
+            <div class="sp-wf-stage">
+              <svg class="sp-wf-svg" viewBox="0 0 184 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Base Network Paths -->
+                <path class="sp-wf-wire" d="M34 26 L92 74 M150 26 L92 74 M24 74 L92 74 M160 74 L92 74 M34 122 L92 74 M150 122 L92 74"
+                  stroke="rgba(255,255,255,0.18)" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Animated Yellow Signal Pulses -->
+                <path class="sp-wf-pulse sp-wf-pulse--1" d="M34 26 L92 74" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+                <path class="sp-wf-pulse sp-wf-pulse--2" d="M150 26 L92 74" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+                <path class="sp-wf-pulse sp-wf-pulse--3" d="M24 74 L92 74" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+                <path class="sp-wf-pulse sp-wf-pulse--4" d="M160 74 L92 74" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+                <path class="sp-wf-pulse sp-wf-pulse--5" d="M34 122 L92 74" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+                <path class="sp-wf-pulse sp-wf-pulse--6" d="M150 122 L92 74" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+
+                <!-- 6 Workflow Nodes -->
+                <g class="sp-wf-node sp-wf-node--1"><circle cx="34" cy="26" r="7" fill="#181818" stroke="#F5C518" stroke-width="1.8"/><text x="34" y="13" text-anchor="middle">Content</text></g>
+                <g class="sp-wf-node sp-wf-node--2"><circle cx="150" cy="26" r="7" fill="#181818" stroke="#F5C518" stroke-width="1.8"/><text x="150" y="13" text-anchor="middle">Social</text></g>
+                <g class="sp-wf-node sp-wf-node--3"><circle cx="24" cy="74" r="7" fill="#181818" stroke="#F5C518" stroke-width="1.8"/><text x="24" y="92" text-anchor="middle">Ads</text></g>
+                <g class="sp-wf-node sp-wf-node--4"><circle cx="160" cy="74" r="7" fill="#181818" stroke="#F5C518" stroke-width="1.8"/><text x="160" y="92" text-anchor="middle">Leads</text></g>
+                <g class="sp-wf-node sp-wf-node--5"><circle cx="34" cy="122" r="7" fill="#181818" stroke="#F5C518" stroke-width="1.8"/><text x="34" y="140" text-anchor="middle">Analytics</text></g>
+                <g class="sp-wf-node sp-wf-node--6"><circle cx="150" cy="122" r="7" fill="#181818" stroke="#F5C518" stroke-width="1.8"/><text x="150" y="140" text-anchor="middle">Follow-up</text></g>
+
+                <!-- Central Lightning Hub -->
+                <g class="sp-wf-hub">
+                  <circle cx="92" cy="74" r="16" fill="#F5C518" stroke="#0D0D0D" stroke-width="2.4"/>
+                  <polygon points="94,63 85,75.5 91.5,75.5 89.5,85 99,72.5 92.5,72.5" fill="#0D0D0D"/>
+                </g>
+              </svg>
+              <div class="sp-wf-status">AUTOMATION RUNNING...</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 06: AI AGENTS & AI VOICE CALLING AGENTS (WHITE CARD MATCHING 03) -->
+        <article class="svc-card sp-card sp-card--light" id="svc-ai-agents" data-cursor="TALK AI" tabindex="0">
+          <div class="sp-card-content">
+            <div class="sp-card-top">
+              <div class="svc-num svc-num--dark">06</div>
+              <span class="sp-mobile-hint sp-mobile-hint--dark" aria-hidden="true">TAP TO PREVIEW</span>
+            </div>
+            <p class="svc-cta-q sp-ai-kicker">YOUR NEW DIGITAL WORKFORCE</p>
+            <div class="svc-icon sp-ai-icon" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="14" y1="3" x2="14" y2="7" stroke="#0D0D0D" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="14" cy="3" r="2" fill="#F5C518" stroke="#0D0D0D" stroke-width="1.6"/>
+                <rect x="4" y="7" width="20" height="16" rx="5" fill="#0D0D0D"/>
+                <rect x="7" y="10.5" width="14" height="8.5" rx="3" fill="#1E1E1E"/>
+                <circle cx="11" cy="14.8" r="2" fill="#F5C518"/>
+                <circle cx="17" cy="14.8" r="2" fill="#F5C518"/>
+                <path d="M11.5 20.6 Q14 22.2 16.5 20.6" stroke="#F5C518" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="svc-title sp-title--dark">Employees Who Don't Ask for Mondays Off.</h3>
+            <p class="svc-desc sp-desc--dark">AI agents that handle repetitive tasks, answer customer enquiries, qualify leads and manage voice conversations. No coffee breaks required.</p>
+            <div class="svc-tags svc-tags--light">
+              <span>AI Agents</span><span>Voice AI</span><span>Smart Assistants</span>
+            </div>
+          </div>
+
+          <!-- Miniature Interactive AI Voice Agent Demo -->
+          <div class="sp-demo-stage sp-demo-stage--ai" aria-hidden="true">
+            <div class="sp-ai-board">
+              <div class="sp-ai-callbar">
+                <span class="sp-ai-call-dot"></span>
+                <span class="sp-ai-call-state sp-ai-call-state--in">INCOMING CALL</span>
+                <span class="sp-ai-call-state sp-ai-call-state--live">VOICE AGENT LIVE</span>
+              </div>
+              <div class="sp-ai-head-wrap">
+                <svg class="sp-ai-bot-svg" viewBox="0 0 64 52" width="54" height="44" fill="none">
+                  <line x1="32" y1="4" x2="32" y2="11" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round"/>
+                  <circle class="sp-ai-ant" cx="32" cy="4" r="3.5" fill="#F5C518" stroke="#0D0D0D" stroke-width="2"/>
+                  <rect x="8" y="11" width="48" height="34" rx="11" fill="#0D0D0D"/>
+                  <rect x="14" y="17" width="36" height="20" rx="6" fill="#1C1C1C"/>
+                  <ellipse class="sp-ai-eye sp-ai-eye--l" cx="25" cy="27" rx="3.8" ry="4.2" fill="#F5C518"/>
+                  <ellipse class="sp-ai-eye sp-ai-eye--r" cx="39" cy="27" rx="3.8" ry="4.2" fill="#F5C518"/>
+                </svg>
+                <div class="sp-ai-wave">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="sp-ai-chat">
+                <div class="sp-ai-msg sp-ai-msg--cust">“Hey, is anyone available?”</div>
+                <div class="sp-ai-msg sp-ai-msg--bot">“Yep. How can I help?”</div>
+              </div>
+              <div class="sp-ai-done">TASK COMPLETED ✓</div>
+            </div>
+          </div>
+        </article>
+
+      </div>
       </div>
     </div>
   </section>

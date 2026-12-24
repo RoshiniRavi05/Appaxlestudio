@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Our Work – Theappaxlestudio.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=2.5" />
 </head>
+
 <body>
 
   <!-- ░░ NAVBAR ░░ -->
@@ -39,128 +43,140 @@
     <!-- Large Low-Opacity Yellow Halftone Radial Burst (Tracks pointer) -->
     <div class="portfolio-bg-burst" id="portfolio-bg-burst" aria-hidden="true"></div>
 
-    <!-- Asymmetrical Editorial & Comic Graphic Marks -->
-    <div class="portfolio-deco-mark deco-crosshair deco-1" aria-hidden="true">+</div>
-    <div class="portfolio-deco-mark deco-star deco-2" aria-hidden="true">✦</div>
-    <div class="portfolio-deco-mark deco-dots deco-3" aria-hidden="true">
-      <span></span><span></span><span></span>
-    </div>
-
     <div class="hero-text portfolio-hero-text">
-      <p class="hero-pre portfolio-eyebrow">PORTFOLIO</p>
-      <h1 class="hero-title portfolio-hero-title" style="font-size: clamp(3rem, 7vw, 5rem);">
-        <span class="portfolio-line-wrap">
-          <span class="portfolio-line portfolio-line-1" id="cases-we-trigger" tabindex="0" role="button" aria-label="Cases We">
-            <span class="kw-char" style="--i:0">C</span><span class="kw-char" style="--i:1">a</span><span class="kw-char" style="--i:2">s</span><span class="kw-char" style="--i:3">e</span><span class="kw-char" style="--i:4">s</span><span class="kw-space">&nbsp;</span><span class="kw-char" style="--i:5">W</span><span class="kw-char" style="--i:6">e</span>
-          </span>
-        </span><br />
-        <span class="hero-title--bold portfolio-line-wrap">
-          <span class="portfolio-line portfolio-line-2">
-            <span class="portfolio-smashed-trigger" id="smashed-trigger" tabindex="0" role="button" aria-label="Smashed.">
-              <span class="portfolio-impact-word">Smashed.</span>
-
-              <!-- Small Yellow Comic Impact Marks -->
-              <span class="smashed-impact-cluster" aria-hidden="true">
-                <span class="impact-mark mark-tl">✦</span>
-                <span class="impact-mark mark-tr">★</span>
-                <span class="impact-mark mark-r"></span>
-                <span class="impact-mark mark-br">✦</span>
-              </span>
+      <h1 class="hero-title portfolio-hero-title" id="portfolio-hero-title" aria-label="WE MAKE GOOD TROUBLE.">
+        <span class="portfolio-morph-sr" id="portfolio-morph-sr" aria-live="off">WE MAKE GOOD TROUBLE.</span>
+        <span class="portfolio-line-wrap portfolio-dual-morph-wrap portfolio-dual-morph-wrap--top" aria-hidden="true">
+          <span class="portfolio-line portfolio-line-1 portfolio-morph-line">
+            <span class="portfolio-morph-stage portfolio-morph-stage--top">
+              <span class="portfolio-morph-text portfolio-morph-text--top" id="portfolio-morph-line1-t1"></span>
+              <span class="portfolio-morph-text portfolio-morph-text--top" id="portfolio-morph-line1-t2">WE MAKE</span>
             </span>
           </span>
         </span>
+        <span class="hero-title--bold portfolio-line-wrap portfolio-dual-morph-wrap portfolio-dual-morph-wrap--bottom"
+          aria-hidden="true">
+          <span class="portfolio-line portfolio-line-2 portfolio-morph-line">
+            <span class="portfolio-morph-stage portfolio-morph-stage--bottom">
+              <span class="portfolio-morph-text portfolio-morph-text--bottom" id="portfolio-morph-line2-t1"></span>
+              <span class="portfolio-morph-text portfolio-morph-text--bottom" id="portfolio-morph-line2-t2">GOOD
+                TROUBLE.</span>
+            </span>
+          </span>
+        </span>
+        <svg class="portfolio-morph-svg" id="portfolio-morph-filters" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="portfolio-morph-threshold">
+              <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0
+                        0 1 0 0 0
+                        0 0 1 0 0
+                        0 0 0 255 -140" />
+            </filter>
+          </defs>
+        </svg>
       </h1>
     </div>
   </section>
 
-  <!-- ░░ WORK LIST ░░ -->
-  <section class="work-section portfolio-work-section" id="portfolio-work-section" style="padding: 100px 32px;">
-    <div class="work-inner" style="max-width: 1200px; margin: 0 auto;">
-      <h2 class="section-heading work-section-heading" style="margin-bottom: 48px; text-align: center;">Proof is in the <span class="yellow-underline">products.</span></h2>
-      
-      <div class="work-grid portfolio-work-grid">
+  <!-- ░░ SHIPPED BENTO PORTFOLIO GALLERY ░░ -->
+  <section class="work-section portfolio-work-section bento-portfolio" id="portfolio-work-section"
+    aria-label="Good stuff we shipped">
+    <!-- Custom Contextual Project Cursor (Desktop Only) -->
+    <div class="bento-cursor" id="bento-cursor" aria-hidden="true">
+      <span class="bento-cursor-text">VIEW<br />PROJECT</span>
+    </div>
 
-        <article class="work-item portfolio-card" id="work-2" tabindex="0">
-          <div class="work-thumb work-thumb--dark">
-            <div class="arcopus-preview-container">
-              <img src="arcopus-preview.png" class="arcopus-preview-img arcopus-preview-img--default" alt="Arcopus – Clothing Brand" />
-              <img src="arcopus-preview-hover.png" class="arcopus-preview-img arcopus-preview-img--hover" alt="Arcopus – Clothing Brand Hover" />
-            </div>
-            <!-- PROOF VERIFIED Stamp & Comic Detail -->
-            <div class="proof-verified-stamp" aria-hidden="true">
-              <span class="proof-stamp-badge">PROOF VERIFIED ✓</span>
-              <span class="proof-impact-marks">
-                <span class="p-mark p-mark-1">✦</span>
-                <span class="p-mark p-mark-2">★</span>
-                <span class="p-mark p-mark-3"></span>
-              </span>
-            </div>
+    <div class="bento-shell">
+      <h2 class="bento-heading">
+        <span class="bento-heading-mask">
+          <span class="bento-heading-inner">
+            Good stuff we <span class="bento-shipped-word">shipped<span class="bento-underline" aria-hidden="true"></span></span>.
+          </span>
+        </span>
+      </h2>
+
+      <div class="bento-grid" id="bento-grid">
+        <!-- 01 / ARCOPUS (Left Large Card ~58%) -->
+        <article class="bento-card bento-card--arcopus" data-project="0" role="button" tabindex="0"
+          aria-label="Open Arcopus project details — E-commerce and Fashion">
+          <div class="bento-media">
+            <img src="arcopus-preview.png" alt="Arcopus monochrome custom clothing e-commerce website"
+              class="bento-img bento-img--arcopus" loading="eager" decoding="async" />
           </div>
-          <div class="work-info">
-            <div class="work-cats"><span>E-Commerce</span><span>Fashion</span></div>
-            <div class="work-title-wrap">
-              <h3 class="work-name">Arcopus – Custom Clothing Brand</h3>
-              <span class="work-arrow" aria-hidden="true">→</span>
+          <div class="bento-scrim" aria-hidden="true"></div>
+          <div class="bento-label">
+            <div class="bento-label-top">
+              <span class="bento-label-title">01 / Arcopus</span>
+              <span class="bento-label-arrow" aria-hidden="true">↗</span>
             </div>
-            <p class="work-year">2025</p>
+            <div class="bento-label-cat-wrap">
+              <span class="bento-label-cat">E-commerce · Fashion</span>
+            </div>
           </div>
         </article>
 
-        <article class="work-item portfolio-card" id="work-3" tabindex="0">
-          <div class="work-thumb">
-            <div class="hunnybee-preview-container">
-              <img src="hunnybee-preview.png" class="hunnybee-preview-img hunnybee-preview-img--default" alt="Hunnybee – Adellaide" />
-              <img src="hunnybee-preview-hover.png" class="hunnybee-preview-img hunnybee-preview-img--hover" alt="Hunnybee – Adellaide Hover" />
-            </div>
-            <!-- PROOF VERIFIED Stamp & Comic Detail -->
-            <div class="proof-verified-stamp" aria-hidden="true">
-              <span class="proof-stamp-badge">PROOF VERIFIED ✓</span>
-              <span class="proof-impact-marks">
-                <span class="p-mark p-mark-1">✦</span>
-                <span class="p-mark p-mark-2">★</span>
-                <span class="p-mark p-mark-3"></span>
-              </span>
-            </div>
+        <!-- 02 / HUNNYBEE (Top-Right Card ~42%) -->
+        <article class="bento-card bento-card--hunnybee" data-project="1" role="button" tabindex="0"
+          aria-label="Open Hunnybee project details — Creative Content and Social Media">
+          <div class="bento-media">
+            <img src="hunnybee-bento.jpg" alt="Hunnybee artisanal cookie packaging editorial presentation"
+              class="bento-img bento-img--hunnybee" loading="eager" decoding="async" />
           </div>
-          <div class="work-info">
-            <div class="work-cats"><span>Post Creation</span><span>Social Media</span></div>
-            <div class="work-title-wrap">
-              <h3 class="work-name">Hunnybee – Adellaide</h3>
-              <span class="work-arrow" aria-hidden="true">→</span>
+          <div class="bento-scrim" aria-hidden="true"></div>
+          <div class="bento-label">
+            <div class="bento-label-top">
+              <span class="bento-label-title">02 / Hunnybee</span>
+              <span class="bento-label-arrow" aria-hidden="true">↗</span>
             </div>
-            <p class="work-year">2025</p>
+            <div class="bento-label-cat-wrap">
+              <span class="bento-label-cat">Creative Content · Social Media</span>
+            </div>
           </div>
         </article>
 
-        <article class="work-item work-item--wide portfolio-card" id="work-4" tabindex="0">
-          <div class="work-thumb work-thumb--green">
-            <div class="work-thumb-content"><div class="mock-browser"><div class="mock-bar"></div><div class="mock-content"></div></div></div>
-            <!-- PROOF VERIFIED Stamp & Comic Detail -->
-            <div class="proof-verified-stamp" aria-hidden="true">
-              <span class="proof-stamp-badge">PROOF VERIFIED ✓</span>
-              <span class="proof-impact-marks">
-                <span class="p-mark p-mark-1">✦</span>
-                <span class="p-mark p-mark-2">★</span>
-                <span class="p-mark p-mark-3"></span>
-              </span>
-            </div>
+        <!-- 03 / LUXE STORE (Bottom-Right Card ~42%) -->
+        <article class="bento-card bento-card--luxe" data-project="2" role="button" tabindex="0"
+          aria-label="Open Luxe Store project details — E-commerce and Web Development">
+          <div class="bento-media">
+            <img src="luxe-bento.jpg" alt="Luxe Store green e-commerce website conceptual presentation on laptop"
+              class="bento-img bento-img--luxe" loading="lazy" decoding="async" />
           </div>
-          <div class="work-info">
-            <div class="work-cats"><span>E-Commerce</span><span>Web</span></div>
-            <div class="work-title-wrap">
-              <h3 class="work-name">Luxe Store – E-Commerce Platform</h3>
-              <span class="work-arrow" aria-hidden="true">→</span>
+          <div class="bento-scrim" aria-hidden="true"></div>
+          <div class="bento-label">
+            <div class="bento-label-top">
+              <span class="bento-label-title">03 / Luxe Store</span>
+              <span class="bento-label-arrow" aria-hidden="true">↗</span>
             </div>
-            <p class="work-year">2025</p>
+            <div class="bento-label-cat-wrap">
+              <span class="bento-label-cat">E-commerce · Web Development</span>
+            </div>
           </div>
         </article>
-
       </div>
+    </div>
 
-      <!-- Placeholder box for content -->
-      <div class="portfolio-placeholder-card" style="border: 2px dashed var(--black); padding: 40px; border-radius: var(--radius-lg); margin-top: 56px; text-align: center; background: var(--white);">
-        <h3 style="font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; margin-bottom: 12px;">[Your Portfolio Cases Here]</h3>
-        <p style="font-size: 0.9rem; color: var(--text-muted);">Provide your app screenshots, descriptions, case study links, and results, and we'll compile them here!</p>
+    <!-- Immersive Project Detail View Modal -->
+    <div class="bento-modal" id="bento-modal" role="dialog" aria-modal="true" aria-labelledby="bento-modal-title" hidden>
+      <div class="bento-modal-backdrop" data-bento-close></div>
+      <div class="bento-modal-panel" role="document">
+        <div class="bento-modal-bar">
+          <span class="bento-modal-code" id="bento-modal-code">01 / ARCOPUS</span>
+          <button type="button" class="bento-modal-close" id="bento-modal-close" data-bento-close
+            aria-label="Close project detail view">CLOSE ×</button>
+        </div>
+        <div class="bento-modal-content">
+          <div class="bento-modal-header">
+            <div class="bento-modal-meta" id="bento-modal-meta"></div>
+            <h3 class="bento-modal-title" id="bento-modal-title"></h3>
+            <p class="bento-modal-desc" id="bento-modal-desc"></p>
+            <p class="bento-modal-note" id="bento-modal-note" hidden></p>
+          </div>
+          <div class="bento-modal-gallery" id="bento-modal-gallery"></div>
+          <div class="bento-modal-footer">
+            <button type="button" class="bento-modal-back" data-bento-close>← Back to Shipped</button>
+            <a href="index.html#contact" class="bento-modal-cta">Start a Similar Project ↗</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -170,8 +186,9 @@
     <div class="footer-inner">
       <div class="footer-top">
         <div class="footer-brand">
-          <a href="index.html#hero" class="logo logo--white" id="footer-logo">The<span class="logo-accent">appaxlestudio.</span></a>
-          <p>Crafting digital products<br/>that make a difference.</p>
+          <a href="index.html#hero" class="logo logo--white" id="footer-logo">The<span
+              class="logo-accent">appaxlestudio.</span></a>
+          <p>Crafting digital products<br />that make a difference.</p>
         </div>
         <div class="footer-col">
           <h4>Services</h4>
@@ -199,4 +216,5 @@
 
   <script src="main.js"></script>
 </body>
+
 </html>

@@ -31,41 +31,115 @@
     </div>
   </header>
 
-  <!-- ░░ HERO / HEADER ░░ -->
-  <section class="hero clients-matrix-hero" id="clients-hero" style="min-height: 50vh; padding: 140px 32px 80px;">
-    <div class="clients-hero-dark-layer" aria-hidden="true"></div>
-    <canvas id="clients-partner-canvas" class="clients-partner-canvas" aria-hidden="true"></canvas>
-    <div class="hero-text">
-      <p class="hero-pre">Our Clients</p>
-      <h1 class="hero-title" style="font-size: clamp(3rem, 7vw, 5rem);">
-        Brands We<br />
-        <!-- From Uiverse.io by eslam-hany - https://uiverse.io/eslam-hany/nasty-zebra-54
-             MIT License, Copyright (c) eslam-hany (Eslam Hany) -->
-        <span class="hero-title--bold"><span class="partner-zebra-wrap" id="partner-zebra" tabindex="0" aria-label="Partner — hover or tap to enter collaboration mode"><span class="partner-zebra-word">Partner</span><span class="partner-zebra-stage" aria-hidden="true"><span class="partner-zebra-overlay"><span class="partner-zebra-msg">DON'T BE SHY.<br/>SLIDE INTO OUR NEXT CASE STUDY.</span><span class="partner-zebra-sub">YOUR NEXT BIG IDEA LOOKS GOOD ON US.</span></span><span class="partner-zebra-status">COLLABORATION MODE // ACTIVE</span></span></span> With.</span>
+  <!-- ░░ HERO / HEADER — MAGNETIC TYPOGRAPHY + HANDSHAKE ILLUSTRATION ░░ -->
+  <section class="hero clients-handshake-hero" id="clients-hero" aria-label="Our Clients — Brands We Partner With">
+    <div class="hero-text ch-hero-text">
+      <p class="hero-pre ch-eyebrow" id="ch-eyebrow" data-text="OUR CLIENTS">OUR CLIENTS</p>
+
+      <h1 class="hero-title ch-title" aria-label="Brands We Partner With.">
+        <span class="ch-static-mask" aria-hidden="true">
+          <span class="ch-static-line">Brands We</span>
+        </span>
+        <span class="ch-partner-bounce-wrap" id="ch-partner-trigger" role="button" tabindex="0"
+          aria-label="Partner With — hover or tap to trigger handshake animation">
+          <span class="hero-title--bold ch-magnetic-line" id="ch-magnetic-line" aria-hidden="true">
+            <span class="ch-word">
+              <span class="ch-letter">P</span><span class="ch-letter">a</span><span class="ch-letter">r</span><span class="ch-letter">t</span><span class="ch-letter">n</span><span class="ch-letter">e</span><span class="ch-letter">r</span>
+            </span>
+            <span class="ch-space">&nbsp;</span>
+            <span class="ch-word">
+              <span class="ch-letter">W</span><span class="ch-letter">i</span><span class="ch-letter">t</span><span class="ch-letter">h</span><span class="ch-letter">.</span>
+            </span>
+            <svg class="ch-hand-underline" viewBox="0 0 360 18" fill="none" aria-hidden="true"
+              preserveAspectRatio="none">
+              <path class="ch-underline-path" d="M6 12 C 96 4, 252 4, 354 11" stroke="#0D0D0D" stroke-width="6"
+                stroke-linecap="round" />
+            </svg>
+          </span>
+        </span>
       </h1>
+
+      <!-- Editorial Black-and-White Adult Handshake Stage (Open Reach -> Connected Grip) -->
+      <div class="ch-rig-stage" id="ch-handshake-stage" aria-hidden="true">
+        <div class="ch-rig-unit" id="ch-rig-unit">
+          <!-- Open Reaching Hands (Idle, Approach, Release, Return) -->
+          <div class="ch-hand-layer ch-hand-layer--left" id="ch-rig-left">
+            <img src="handshake-left-open.png" alt="Left adult hand reaching for handshake"
+              class="ch-hand-img" width="672" height="372" decoding="async" />
+          </div>
+          <div class="ch-hand-layer ch-hand-layer--right" id="ch-rig-right">
+            <img src="handshake-right-open.png" alt="Right adult hand reaching for handshake"
+              class="ch-hand-img" width="672" height="372" decoding="async" />
+          </div>
+
+          <!-- Exact Connected Editorial Handshake (Grip & Handshake Pump) -->
+          <div class="ch-hand-connected" id="ch-rig-connected">
+            <img src="handshake-connected.png" alt="Adult hands shaking in partnership"
+              class="ch-hand-connected-img" width="1024" height="600" decoding="async" />
+          </div>
+        </div>
+
+        <!-- Subtle Editorial Ink Motion Lines Synchronized With Phase 3 Pumps -->
+        <svg class="ch-rig-lines-svg" viewBox="0 0 640 240" fill="none" xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true">
+          <g id="ch-rig-lines-top" style="transform-origin: 320px 110px;">
+            <path d="M320 26 L320 42" stroke="#0D0D0D" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M286 32 L292 47" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" />
+            <path d="M354 32 L348 47" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" />
+            <path d="M256 46 L266 58" stroke="#0D0D0D" stroke-width="2.8" stroke-linecap="round" />
+            <path d="M384 46 L374 58" stroke="#0D0D0D" stroke-width="2.8" stroke-linecap="round" />
+          </g>
+          <g id="ch-rig-lines-bottom" style="transform-origin: 320px 136px;">
+            <path d="M320 202 L320 218" stroke="#0D0D0D" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M284 198 L278 213" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" />
+            <path d="M356 198 L362 213" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" />
+            <path d="M252 184 L242 196" stroke="#0D0D0D" stroke-width="2.8" stroke-linecap="round" />
+            <path d="M388 184 L398 196" stroke="#0D0D0D" stroke-width="2.8" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
     </div>
   </section>
 
-  <!-- ░░ CLIENTS LIST ░░ -->
-  <section class="clients-section" style="padding: 100px 32px;">
-    <div class="clients-inner" style="max-width: 1100px; margin: 0 auto;">
-      <h2 class="section-heading" style="margin-bottom: 48px; text-align: center;">Trusted by teams <span class="yellow-text">globally.</span></h2>
-      
-      <div class="clients-logos" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 0;">
-        <div class="client-logo"><span>PayFlow</span></div>
-        <div class="client-logo"><span>Arcopus</span></div>
-        <div class="client-logo"><span>Hunnybee</span></div>
-        <div class="client-logo"><span>VitaTrack</span></div>
-        <div class="client-logo"><span>Luxe Store</span></div>
-        <div class="client-logo"><span>BrandAxis</span></div>
-        <div class="client-logo"><span>CoreTech</span></div>
-        <div class="client-logo"><span>CloudX</span></div>
-      </div>
+  <!-- ░░ INTERACTIVE BRAND POSTER EXHIBITION ░░ -->
+  <section class="brand-exhibition" id="brand-exhibition" aria-label="Different brands. Same ambition.">
+    <!-- Shared SVG Organic Ink-Diffusion & Gooey Liquid Filter -->
+    <svg class="bp-svg-defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <filter id="bp-liquid-goo" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur" />
+          <feColorMatrix in="blur" mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9" result="goo" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.016 0.02" numOctaves="3" seed="7" result="noise" />
+          <feDisplacementMap in="goo" in2="noise" scale="28" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
 
-      <!-- Placeholder box for content -->
-      <div style="border: 2px dashed var(--black); padding: 40px; border-radius: var(--radius-lg); margin-top: 56px; text-align: center; background: var(--gray);">
-        <h3 style="font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; margin-bottom: 12px;">[Your Client Profiles Here]</h3>
-        <p style="font-size: 0.9rem; color: var(--text-muted);">Send over your brand logos, client names, industries, and project scopes to add them here!</p>
+    <div class="bp-shell">
+      <h2 class="bp-heading">
+        <span class="bp-heading-mask">
+          <span class="bp-heading-inner">
+            Different brands. <span class="bp-heading-accent">Same ambition.</span>
+          </span>
+        </span>
+      </h2>
+
+      <!-- Data-driven 2-Poster Grid (Fixed 50:50 Dimensions) -->
+      <div class="bp-grid" id="bp-grid"></div>
+    </div>
+
+    <!-- Compact Full-Width Yellow Contact CTA Strip -->
+    <div class="bp-cta-strip" id="bp-cta-strip">
+      <div class="bp-cta-inner">
+        <div class="bp-cta-copy">
+          <h3 class="bp-cta-heading">Who's next? Maybe you.</h3>
+          <p class="bp-cta-sub">Let's make something worth talking about.</p>
+        </div>
+        <a href="index.html#contact" class="bp-cta-btn" id="bp-cta-btn">
+          <span>LET'S WORK TOGETHER</span>
+          <span class="bp-cta-arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   </section>

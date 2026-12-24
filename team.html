@@ -6,7 +6,7 @@
   <title>Our Team – Theappaxlestudio.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=2.4" />
 </head>
 <body>
@@ -31,14 +31,177 @@
     </div>
   </header>
 
-  <!-- ░░ HERO / HEADER ░░ -->
-  <section class="hero" style="min-height: 50vh; padding: 140px 32px 80px;">
-    <div class="hero-text">
-      <p class="hero-pre">The Crew</p>
-      <h1 class="hero-title" style="font-size: clamp(3rem, 7vw, 5rem);">
-        Meet the<br />
-        <span class="hero-title--bold">Team.</span>
+  <!-- ░░ HERO / HEADER — THE TEAM BEHIND THE TEXT ░░ -->
+  <section class="hero team-text-hero" id="team-text-hero" style="min-height: 50vh; padding: 126px 32px 72px;">
+    <!-- Shared SVG Organic Ink-Dissolution & High-Contrast B&W Editorial Filters -->
+    <svg class="tbt-svg-defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <filter id="tbt-ink-filter" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="blur" />
+          <feColorMatrix in="blur" mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -8" result="goo" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.032 0.038" numOctaves="3" seed="11" result="noise" />
+          <feDisplacementMap in="goo" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="tbt-bw-editorial">
+          <feColorMatrix type="saturate" values="0" result="gray" />
+          <feComponentTransfer in="gray">
+            <feFuncR type="linear" slope="1.22" intercept="-0.1" />
+            <feFuncG type="linear" slope="1.22" intercept="-0.1" />
+            <feFuncB type="linear" slope="1.22" intercept="-0.1" />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
+
+    <div class="hero-text tbt-hero-text">
+      <p class="hero-pre tbt-eyebrow">The Crew</p>
+
+      <h1 class="hero-title tbt-title" aria-label="Meet the Team.">
+        <span class="tbt-meet-mask" aria-hidden="true">
+          <span class="tbt-meet-line">Meet the</span>
+        </span>
+
+        <!-- Interactive Photographic Letter-Window Wordmark -->
+        <span class="tbt-word-wrap" id="tbt-word-trigger" role="group"
+          aria-label="Team — hover or tap to reveal the people behind the text">
+
+          <!-- Letter 0: T -->
+          <span class="tbt-letter-slot" data-slot="0" role="button" tabindex="0" aria-label="T — Developer">
+            <svg class="tbt-letter-svg tbt-letter-svg--T" viewBox="0 0 116 146" aria-hidden="true">
+              <defs>
+                <clipPath id="tbt-clip-0">
+                  <text class="tbt-svg-glyph" x="58" y="122" text-anchor="middle">T</text>
+                </clipPath>
+                <mask id="tbt-mask-0">
+                  <rect width="116" height="146" fill="#000000" />
+                  <g class="tbt-mask-blobs" filter="url(#tbt-ink-filter)">
+                    <circle class="tbt-blob" cx="58" cy="70" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="30" cy="36" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="88" cy="38" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="56" cy="112" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="62" cy="24" r="0" fill="#FFFFFF" />
+                  </g>
+                </mask>
+              </defs>
+              <g clip-path="url(#tbt-clip-0)">
+                <rect width="116" height="146" fill="#0D0D0D" />
+                <g mask="url(#tbt-mask-0)">
+                  <g class="tbt-portrait-mover" style="transform-origin: 58px 73px;">
+                    <image class="tbt-portrait-img" x="-14" y="-12" width="144" height="170"
+                      preserveAspectRatio="xMidYMid slice" filter="url(#tbt-bw-editorial)" />
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </span>
+
+          <!-- Letter 1: e -->
+          <span class="tbt-letter-slot" data-slot="1" role="button" tabindex="0" aria-label="e — Designer">
+            <svg class="tbt-letter-svg tbt-letter-svg--e" viewBox="0 0 106 146" aria-hidden="true">
+              <defs>
+                <clipPath id="tbt-clip-1">
+                  <text class="tbt-svg-glyph" x="53" y="122" text-anchor="middle">e</text>
+                </clipPath>
+                <mask id="tbt-mask-1">
+                  <rect width="106" height="146" fill="#000000" />
+                  <g class="tbt-mask-blobs" filter="url(#tbt-ink-filter)">
+                    <circle class="tbt-blob" cx="53" cy="84" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="28" cy="64" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="78" cy="66" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="32" cy="114" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="76" cy="112" r="0" fill="#FFFFFF" />
+                  </g>
+                </mask>
+              </defs>
+              <g clip-path="url(#tbt-clip-1)">
+                <rect width="106" height="146" fill="#0D0D0D" />
+                <g mask="url(#tbt-mask-1)">
+                  <g class="tbt-portrait-mover" style="transform-origin: 53px 73px;">
+                    <image class="tbt-portrait-img" x="-14" y="-12" width="134" height="170"
+                      preserveAspectRatio="xMidYMid slice" filter="url(#tbt-bw-editorial)" />
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </span>
+
+          <!-- Letter 2: a -->
+          <span class="tbt-letter-slot" data-slot="2" role="button" tabindex="0" aria-label="a — Marketing Strategist">
+            <svg class="tbt-letter-svg tbt-letter-svg--a" viewBox="0 0 110 146" aria-hidden="true">
+              <defs>
+                <clipPath id="tbt-clip-2">
+                  <text class="tbt-svg-glyph" x="55" y="122" text-anchor="middle">a</text>
+                </clipPath>
+                <mask id="tbt-mask-2">
+                  <rect width="110" height="146" fill="#000000" />
+                  <g class="tbt-mask-blobs" filter="url(#tbt-ink-filter)">
+                    <circle class="tbt-blob" cx="55" cy="86" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="30" cy="62" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="80" cy="68" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="28" cy="116" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="82" cy="114" r="0" fill="#FFFFFF" />
+                  </g>
+                </mask>
+              </defs>
+              <g clip-path="url(#tbt-clip-2)">
+                <rect width="110" height="146" fill="#0D0D0D" />
+                <g mask="url(#tbt-mask-2)">
+                  <g class="tbt-portrait-mover" style="transform-origin: 55px 73px;">
+                    <image class="tbt-portrait-img" x="-14" y="-12" width="138" height="170"
+                      preserveAspectRatio="xMidYMid slice" filter="url(#tbt-bw-editorial)" />
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </span>
+
+          <!-- Letter 3: m -->
+          <span class="tbt-letter-slot" data-slot="3" role="button" tabindex="0" aria-label="m — Video Editor">
+            <svg class="tbt-letter-svg tbt-letter-svg--m" viewBox="0 0 162 146" aria-hidden="true">
+              <defs>
+                <clipPath id="tbt-clip-3">
+                  <text class="tbt-svg-glyph" x="81" y="122" text-anchor="middle">m</text>
+                </clipPath>
+                <mask id="tbt-mask-3">
+                  <rect width="162" height="146" fill="#000000" />
+                  <g class="tbt-mask-blobs" filter="url(#tbt-ink-filter)">
+                    <circle class="tbt-blob" cx="81" cy="84" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="32" cy="70" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="130" cy="72" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="34" cy="116" r="0" fill="#FFFFFF" />
+                    <circle class="tbt-blob" cx="132" cy="116" r="0" fill="#FFFFFF" />
+                  </g>
+                </mask>
+              </defs>
+              <g clip-path="url(#tbt-clip-3)">
+                <rect width="162" height="146" fill="#0D0D0D" />
+                <g mask="url(#tbt-mask-3)">
+                  <g class="tbt-portrait-mover" style="transform-origin: 81px 73px;">
+                    <image class="tbt-portrait-img" x="-16" y="-12" width="194" height="170"
+                      preserveAspectRatio="xMidYMid slice" filter="url(#tbt-bw-editorial)" />
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </span>
+
+          <!-- Solid Black Period (Subtle Elastic Bounce on Reveal Complete) -->
+          <span class="tbt-period" id="tbt-period" aria-hidden="true">.</span>
+        </span>
       </h1>
+
+      <!-- Handwritten Editorial Personality Annotation (No Tooltip Box — Only One at a Time) -->
+      <div class="tbt-annotation" id="tbt-annotation" aria-live="polite">
+        <svg class="tbt-note-arrow" viewBox="0 0 38 30" fill="none" aria-hidden="true">
+          <path d="M10 26 C 14 16, 20 10, 28 4 M20 5 L 29 3 L 28 12" stroke="#0D0D0D" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="tbt-note-copy">
+          <span class="tbt-note-quote" id="tbt-note-quote">Professional bug negotiator.</span>
+          <span class="tbt-note-role" id="tbt-note-role">Developer</span>
+        </span>
+      </div>
     </div>
   </section>
 
