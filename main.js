@@ -2039,39 +2039,41 @@ if (processSteps.length > 0) {
 
   if (!line1T1 || !line1T2 || !line2T1 || !line2T2) return;
 
-  const combinations = [
-    { top: 'WE MAKE', bottom: 'GOOD TROUBLE.' },
-    { top: 'WE THINK', bottom: 'BEYOND ORDINARY.' },
-    { top: 'WE CREATE', bottom: 'THE UNEXPECTED.' }
+  const STATIC_TOP = 'WE CREATE';
+  const phrases = [
+    'GOOD TROUBLE.',
+    'BEYOND ORDINARY.',
+    'THE UNEXPECTED.'
   ];
 
-  function updateAccessibleLabel(combo) {
-    const label = `${combo.top} ${combo.bottom}`;
+  // Keep "WE CREATE" completely static on line 1
+  line1T1.textContent = '';
+  line1T1.style.opacity = '0';
+  line1T1.style.filter = 'none';
+  line1T2.textContent = STATIC_TOP;
+  line1T2.style.opacity = '1';
+  line1T2.style.filter = 'none';
+
+  function updateAccessibleLabel(bottomText) {
+    const label = `${STATIC_TOP} ${bottomText}`;
     if (srText) srText.textContent = label;
     if (heroTitle) heroTitle.setAttribute('aria-label', label);
   }
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (reducedMotionQuery.matches) {
-    const initial = combinations[0];
-    line1T1.textContent = '';
-    line1T1.style.opacity = '0';
-    line1T2.textContent = initial.top;
-    line1T2.style.opacity = '1';
-    line1T2.style.filter = 'none';
-
     line2T1.textContent = '';
     line2T1.style.opacity = '0';
-    line2T2.textContent = initial.bottom;
+    line2T2.textContent = phrases[0];
     line2T2.style.opacity = '1';
     line2T2.style.filter = 'none';
-
-    updateAccessibleLabel(initial);
+    updateAccessibleLabel(phrases[0]);
     return;
   }
 
-  const morphTime = 0.75;
-  const cooldownTime = 3.0;
+  // Exact 500ms (0.50s) total cycle per phrase: 220ms fast morph + 280ms hold
+  const morphTime = 0.22;
+  const cooldownTime = 0.28;
 
   let comboIndex = 0;
   let lastTime = performance.now();
@@ -2080,22 +2082,14 @@ if (processSteps.length > 0) {
   let rafId = null;
   let isVisible = true;
 
-  // Render Combination 1 cleanly at 100% on initial load
-  const lastCombo = combinations[combinations.length - 1];
-  const firstCombo = combinations[0];
-  line1T1.textContent = lastCombo.top;
-  line1T2.textContent = firstCombo.top;
-  line2T1.textContent = lastCombo.bottom;
-  line2T2.textContent = firstCombo.bottom;
-  line1T1.style.filter = '';
-  line1T1.style.opacity = '0%';
-  line1T2.style.filter = '';
-  line1T2.style.opacity = '100%';
+  // Render Phrase 1 cleanly at 100% on initial load
+  line2T1.textContent = phrases[phrases.length - 1];
+  line2T2.textContent = phrases[0];
   line2T1.style.filter = '';
   line2T1.style.opacity = '0%';
   line2T2.style.filter = '';
   line2T2.style.opacity = '100%';
-  updateAccessibleLabel(firstCombo);
+  updateAccessibleLabel(phrases[0]);
 
   function applyPairMorph(outEl, inEl, outText, inText, fraction) {
     const safeIn = Math.max(fraction, 0.0001);
@@ -2111,11 +2105,9 @@ if (processSteps.length > 0) {
   }
 
   function setMorphStyles(fraction) {
-    const current = combinations[comboIndex % combinations.length];
-    const next = combinations[(comboIndex + 1) % combinations.length];
-
-    applyPairMorph(line1T1, line1T2, current.top, next.top, fraction);
-    applyPairMorph(line2T1, line2T2, current.bottom, next.bottom, fraction);
+    const current = phrases[comboIndex % phrases.length];
+    const next = phrases[(comboIndex + 1) % phrases.length];
+    applyPairMorph(line2T1, line2T2, current, next, fraction);
   }
 
   function doMorph() {
@@ -2131,23 +2123,16 @@ if (processSteps.length > 0) {
     setMorphStyles(fraction);
 
     if (fraction === 1) {
-      line1T1.style.opacity = '0%';
       line2T1.style.opacity = '0%';
-      comboIndex = (comboIndex + 1) % combinations.length;
-      updateAccessibleLabel(combinations[comboIndex]);
+      comboIndex = (comboIndex + 1) % phrases.length;
+      updateAccessibleLabel(phrases[comboIndex]);
     }
   }
 
   function doCooldown() {
     morph = 0;
-    const current = combinations[comboIndex % combinations.length];
-    line1T2.textContent = current.top;
-    line1T2.style.filter = '';
-    line1T2.style.opacity = '100%';
-    line1T1.style.filter = '';
-    line1T1.style.opacity = '0%';
-
-    line2T2.textContent = current.bottom;
+    const current = phrases[comboIndex % phrases.length];
+    line2T2.textContent = current;
     line2T2.style.filter = '';
     line2T2.style.opacity = '100%';
     line2T1.style.filter = '';
