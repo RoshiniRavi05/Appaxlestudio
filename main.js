@@ -387,8 +387,9 @@ function animateCounters() {
     field.addEventListener('focus', () => {
       if (isLaunching) return;
       if (isBunnySad) setBunnySad(false);
-      setMascotState('curious');
-      setBunnyGaze(x, y, tilt);
+      // Curious head tilt when typing a message; excited & attentive on other fields
+      setMascotState(id === 'cf-message' ? 'curious' : 'excited');
+      setBunnyGaze(x, y, id === 'cf-message' ? -6 : tilt);
     });
 
     field.addEventListener('blur', () => {
@@ -2071,9 +2072,9 @@ if (processSteps.length > 0) {
     return;
   }
 
-  // Exact 500ms (0.50s) total cycle per phrase: 220ms fast morph + 280ms hold
-  const morphTime = 0.22;
-  const cooldownTime = 0.28;
+  // Exact 1250ms (1.25s) total cycle per phrase: 500ms smooth morph + 750ms hold
+  const morphTime = 0.50;
+  const cooldownTime = 0.75;
 
   let comboIndex = 0;
   let lastTime = performance.now();
@@ -2195,366 +2196,975 @@ if (processSteps.length > 0) {
   });
 })();
 
-// ░░ CLIENTS HERO: MAGNETIC TYPOGRAPHY + HANDSHAKE ILLUSTRATION (clients.html) ░░
-(function initClientsHandshakeHero() {
+// ░░ CLIENTS HERO: CANVAS 2D PIXEL-DISSOLVE + SOFT-BODY INTERACTIVE SMILEY (clients.html) ░░
+(function initClientsSmileyHero() {
   const hero = document.getElementById('clients-hero');
-  if (!hero || !hero.classList.contains('clients-handshake-hero')) return;
+  const canvas = document.getElementById('cs-pixel-canvas');
+  if (!hero || !canvas || !hero.classList.contains('clients-smiley-hero')) return;
 
-  const eyebrow = document.getElementById('ch-eyebrow');
-  const partnerTrigger = document.getElementById('ch-partner-trigger');
-  const handshakeStage = document.getElementById('ch-handshake-stage');
-  const letters = Array.from(hero.querySelectorAll('.ch-letter'));
+  const ctx = canvas.getContext('2d');
+  const partnerTrigger = document.getElementById('cs-partner-trigger');
+  const headingLayer = document.getElementById('cs-heading-layer');
+  const smileyStage = document.getElementById('cs-smiley-stage');
+  const smileyBtn = document.getElementById('cs-smiley-btn');
+  const smileySvg = document.getElementById('cs-smiley-svg');
+  const faceRig = document.getElementById('cs-face-rig');
+  const faceTilt = document.getElementById('cs-face-tilt');
+  const faceShapePath = document.getElementById('cs-face-shape');
+  const faceRimPath = document.getElementById('cs-face-rim-path');
+  const faceHighlightPath = document.getElementById('cs-face-highlight');
+  const eyesTrack = document.getElementById('cs-eyes-track');
+  const eyeLeft = document.getElementById('cs-eye-left');
+  const eyeRight = document.getElementById('cs-eye-right');
+  const eyeLeftRig = document.getElementById('cs-eye-left-rig');
+  const eyeRightRig = document.getElementById('cs-eye-right-rig');
+  const browLeft = document.getElementById('cs-brow-left');
+  const browRight = document.getElementById('cs-brow-right');
+  const browLeftRig = document.getElementById('cs-brow-left-rig');
+  const browRightRig = document.getElementById('cs-brow-right-rig');
+  const cheekLeftRig = document.getElementById('cs-cheek-left-rig');
+  const cheekRightRig = document.getElementById('cs-cheek-right-rig');
+  const dimplesRig = document.getElementById('cs-dimples-rig');
+  const mouthRig = document.getElementById('cs-mouth-rig');
+  const cheeksGroup = document.getElementById('cs-cheeks-group');
+  const smilePath = document.getElementById('cs-mouth-smile');
+  const dimples = Array.from(hero.querySelectorAll('.cs-dimple'));
+  const captionMain = document.getElementById('cs-caption-main');
 
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFinePointer =
     window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // Assign staggered entrance delays to each letter in "Partner With."
-  letters.forEach((el, i) => {
-    el.style.setProperty('--enter-delay', `${(0.24 + i * 0.028).toFixed(3)}s`);
-  });
+  const CAPTIONS = {
+    default: 'Happy clients. Happy chaos.',
+    pinch: 'Personal space? Never heard of it.',
+    stretch: 'Flexible agency. Literally.',
+    tickle: 'Okay, okay. We like you too.',
+    poke: "That's not the contact button.",
+    release: 'We bounce back. Always.',
+    idle: 'Your brand could be smiling next.'
+  };
 
-  // 1. One-shot Hero Entrance Sequence
-  function scrambleEyebrow(el) {
-    if (!el || prefersReducedMotion) return;
-    const finalText = el.getAttribute('data-text') || 'OUR CLIENTS';
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ//';
-    let frame = 0;
-    const totalFrames = 14;
-    const timer = setInterval(() => {
-      frame += 1;
-      const revealed = Math.floor((frame / totalFrames) * finalText.length);
-      el.textContent = finalText
-        .split('')
-        .map((ch, idx) => {
-          if (ch === ' ') return ' ';
-          if (idx < revealed) return ch;
-          return chars[(Math.random() * chars.length) | 0];
-        })
-        .join('');
-      if (frame >= totalFrames) {
-        clearInterval(timer);
-        el.textContent = finalText;
-      }
-    }, 28);
+  function hash2D(x, y) {
+    const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
   }
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
-  if (prefersReducedMotion) {
-    hero.classList.add('ch-entered', 'ch-magnetic-ready');
-  } else {
-    requestAnimationFrame(() => {
-      hero.classList.add('ch-entered');
-      scrambleEyebrow(eyebrow);
-      setTimeout(() => {
-        hero.classList.add('ch-magnetic-ready');
-      }, 920);
-    });
-  }
+  // ── 1. CANVAS 2D PIXEL-DISSOLVE & YELLOW PIXEL ASSEMBLY ──
+  let cw = 0, ch = 0, cellSize = 24;
+  let bgPixels = [];
+  let yellowPixels = [];
 
-  // 2. Magnetic Typography Physics on "Partner With."
-  const RADIUS = 128;
-  const MAX_DX = 12;
-  const MAX_DY = 15;
-  const MAX_ROT = 8;
-  const MAX_SCALE = 1.08;
+  function buildPixelField() {
+    const rect = hero.getBoundingClientRect();
+    cw = Math.max(1, Math.round(rect.width));
+    ch = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  const letterStates = letters.map(el => ({
-    el,
-    x: 0,
-    y: 0,
-    rot: 0,
-    scale: 1,
-    tx: 0,
-    ty: 0,
-    trot: 0,
-    tscale: 1
-  }));
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  let pointerInside = false;
-  let pointerX = 0;
-  let pointerY = 0;
-  let rafId = null;
+    cellSize = cw < 720 ? 18 : 24;
+    const cols = Math.ceil(cw / cellSize);
+    const rows = Math.ceil(ch / cellSize);
+    const originX = cw * 0.5;
+    const originY = ch * 0.58;
+    const maxDist = Math.hypot(Math.max(originX, cw - originX), Math.max(originY, ch - originY)) || 1;
 
-  function stepMagnetic() {
-    let stillMoving = false;
-    if (hero.classList.contains('ch-magnetic-ready')) {
-      for (let i = 0; i < letterStates.length; i++) {
-        const st = letterStates[i];
-        if (pointerInside) {
-          const rect = st.el.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2 - st.x;
-          const cy = rect.top + rect.height / 2 - st.y;
-          const dx = cx - pointerX;
-          const dy = cy - pointerY;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < RADIUS && dist > 0.1) {
-            const strength = Math.pow(1 - dist / RADIUS, 1.45);
-            st.tx = Math.max(-MAX_DX, Math.min(MAX_DX, (dx / dist) * MAX_DX * strength));
-            st.ty = Math.max(-MAX_DY, Math.min(MAX_DY, (dy / dist) * MAX_DY * strength));
-            st.trot = Math.max(-MAX_ROT, Math.min(MAX_ROT, (dx / RADIUS) * MAX_ROT * strength * 1.4));
-            st.tscale = 1 + (MAX_SCALE - 1) * strength;
-          } else {
-            st.tx = 0;
-            st.ty = 0;
-            st.trot = 0;
-            st.tscale = 1;
-          }
-        } else {
-          st.tx = 0;
-          st.ty = 0;
-          st.trot = 0;
-          st.tscale = 1;
-        }
-
-        const ease = 0.16;
-        st.x += (st.tx - st.x) * ease;
-        st.y += (st.ty - st.y) * ease;
-        st.rot += (st.trot - st.rot) * ease;
-        st.scale += (st.tscale - st.scale) * ease;
-
-        if (
-          Math.abs(st.tx - st.x) > 0.04 ||
-          Math.abs(st.ty - st.y) > 0.04 ||
-          Math.abs(st.trot - st.rot) > 0.04 ||
-          Math.abs(st.tscale - st.scale) > 0.002
-        ) {
-          stillMoving = true;
-        }
-
-        st.el.style.transform = `translate3d(${st.x.toFixed(2)}px, ${st.y.toFixed(2)}px, 0) rotate(${st.rot.toFixed(2)}deg) scale(${st.scale.toFixed(3)})`;
+    bgPixels = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const px = c * cellSize;
+        const py = r * cellSize;
+        const distNorm = Math.hypot(px + cellSize * 0.5 - originX, py + cellSize * 0.5 - originY) / maxDist;
+        const clusterNoise = hash2D(Math.floor(c / 2), Math.floor(r / 2));
+        const fineNoise = hash2D(c * 3 + 7, r * 3 + 11);
+        const start = clamp(distNorm * 0.44 + clusterNoise * 0.16 + fineNoise * 0.06, 0, 0.62);
+        bgPixels.push({ x: px, y: py, start });
       }
     }
 
-    if (pointerInside || stillMoving) {
-      rafId = requestAnimationFrame(stepMagnetic);
+    const faceCx = cw * 0.5;
+    const faceCy = ch * 0.45;
+    const faceR = cw < 720 ? 52 : 68;
+    yellowPixels = [];
+    const count = 48;
+
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + hash2D(i, 3) * 0.25;
+      const rad = Math.sqrt(hash2D(i, 9)) * faceR;
+      const tx = faceCx + Math.cos(a) * rad;
+      const ty = faceCy + Math.sin(a) * rad;
+      const spreadDist = faceR * (1.55 + hash2D(i, 17) * 1.45);
+      yellowPixels.push({
+        sx: faceCx + Math.cos(a + (hash2D(i, 21) - 0.5) * 0.4) * spreadDist,
+        sy: faceCy + Math.sin(a + (hash2D(i, 23) - 0.5) * 0.4) * spreadDist,
+        tx, ty,
+        size: (cw < 720 ? 8 : 11) + Math.round(hash2D(i, 31) * 7),
+        delay: hash2D(i, 37) * 0.14,
+        shade: hash2D(i, 41) > 0.65 ? '#FFE259' : '#F5C518'
+      });
+    }
+  }
+
+  // ── 2. SOFT-BODY 8-NODE SPRING RING (Localized Elastic Rubber Deformation) ──
+  const FACE_CX = 120;
+  const FACE_CY = 110;
+  const FACE_RX = 79;
+  const FACE_RY = 83;
+  const MAX_NODE_DEF = 24;
+
+  const softNodes = Array.from({ length: 8 }, (_, i) => {
+    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    // Slight warm natural asymmetry
+    const asymX = i === 2 ? 1.5 : (i === 6 ? -1.0 : 0);
+    const asymY = i === 4 ? 1.0 : 0;
+    return {
+      bx: FACE_CX + Math.cos(angle) * FACE_RX + asymX,
+      by: FACE_CY + Math.sin(angle) * FACE_RY + asymY,
+      dx: 0, dy: 0,
+      vx: 0, vy: 0,
+      tx: 0, ty: 0
+    };
+  });
+
+  // Closed Catmull-Rom -> Cubic Bezier SVG path builder
+  function buildClosedSmoothPath(pts) {
+    const n = pts.length;
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n];
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % n];
+      const p3 = pts[(i + 2) % n];
+      const c1x = p1.x + (p2.x - p0.x) / 6;
+      const c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6;
+      const c2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    return d + ' Z';
+  }
+
+  // Sample localized deformation field at any internal facial anchor (x, y)
+  function sampleSoftField(ax, ay) {
+    let sx = 0, sy = 0, wSum = 0.0001;
+    for (let i = 0; i < softNodes.length; i++) {
+      const n = softNodes[i];
+      const dist = Math.hypot(ax - n.bx, ay - n.by);
+      const w = Math.exp(-(dist * dist) / (2 * 64 * 64));
+      sx += n.dx * w;
+      sy += n.dy * w;
+      wSum += w;
+    }
+    return { x: (sx / wSum) * 0.72, y: (sy / wSum) * 0.72 };
+  }
+
+  function applyLocalizedPull(grabX, grabY, pullX, pullY) {
+    const clampedPullX = clamp(pullX, -42, 42);
+    const clampedPullY = clamp(pullY, -42, 42);
+    for (let i = 0; i < softNodes.length; i++) {
+      const n = softNodes[i];
+      const dist = Math.hypot(n.bx - grabX, n.by - grabY);
+      const w = Math.exp(-(dist * dist) / (2 * 68 * 68));
+      // Subtle volume-preserving counter-squash on opposite side
+      const opp = -0.18 * (1 - w);
+      n.tx = clamp(clampedPullX * (w + opp * 0.5), -MAX_NODE_DEF, MAX_NODE_DEF);
+      n.ty = clamp(clampedPullY * (w + opp * 0.5), -MAX_NODE_DEF, MAX_NODE_DEF);
+    }
+  }
+
+  function applyPinchField(factor) {
+    // factor < 0 compresses cheeks inward; factor > 0 stretches cheeks outward
+    const f = clamp(factor, -1, 1);
+    for (let i = 0; i < softNodes.length; i++) {
+      const n = softNodes[i];
+      const nx = (n.bx - FACE_CX) / FACE_RX;
+      const ny = (n.by - FACE_CY) / FACE_RY;
+      n.tx = clamp(nx * f * 22, -MAX_NODE_DEF, MAX_NODE_DEF);
+      n.ty = clamp(-ny * f * 12, -MAX_NODE_DEF, MAX_NODE_DEF);
+    }
+  }
+
+  function releaseSoftTargets() {
+    for (let i = 0; i < softNodes.length; i++) {
+      softNodes[i].tx = 0;
+      softNodes[i].ty = 0;
+    }
+  }
+
+  function stepSoftBody() {
+    let activeEnergy = 0;
+    const k = 0.16;     // elastic stiffness
+    const damp = 0.76;  // satisfying jelly bounce damping
+    const pts = [];
+
+    for (let i = 0; i < softNodes.length; i++) {
+      const n = softNodes[i];
+      n.vx = (n.vx + (n.tx - n.dx) * k) * damp;
+      n.vy = (n.vy + (n.ty - n.dy) * k) * damp;
+      n.dx += n.vx;
+      n.dy += n.vy;
+      if (Math.abs(n.dx) < 0.03 && Math.abs(n.vx) < 0.03 && n.tx === 0) { n.dx = 0; n.vx = 0; }
+      if (Math.abs(n.dy) < 0.03 && Math.abs(n.vy) < 0.03 && n.ty === 0) { n.dy = 0; n.vy = 0; }
+      activeEnergy += Math.abs(n.dx) + Math.abs(n.dy) + Math.abs(n.vx) + Math.abs(n.vy);
+      pts.push({ x: n.bx + n.dx, y: n.by + n.dy });
+    }
+
+    const d = buildClosedSmoothPath(pts);
+    if (faceShapePath) faceShapePath.setAttribute('d', d);
+    if (faceRimPath) faceRimPath.setAttribute('d', d);
+
+    // Move upper-left highlight & all facial features consistently with the deformed rubber mesh
+    if (faceHighlightPath) {
+      const h0 = sampleSoftField(62, 66);
+      const h1 = sampleSoftField(108, 36);
+      faceHighlightPath.setAttribute(
+        'd',
+        `M ${(62 + h0.x).toFixed(1)} ${(66 + h0.y).toFixed(1)} C ${(71 + h0.x * 0.8).toFixed(1)} ${(48 + h0.y * 0.8).toFixed(1)}, ${(89 + h1.x * 0.8).toFixed(1)} ${(38 + h1.y * 0.8).toFixed(1)}, ${(108 + h1.x).toFixed(1)} ${(36 + h1.y).toFixed(1)}`
+      );
+    }
+
+    const eL = sampleSoftField(90, 96);
+    const eR = sampleSoftField(150, 95);
+    const bL = sampleSoftField(89, 71);
+    const bR = sampleSoftField(151, 69);
+    const cL = sampleSoftField(76, 123);
+    const cR = sampleSoftField(164, 121);
+    const mo = sampleSoftField(120, 142);
+
+    if (eyeLeftRig) eyeLeftRig.setAttribute('transform', `translate(${eL.x.toFixed(2)} ${eL.y.toFixed(2)})`);
+    if (eyeRightRig) eyeRightRig.setAttribute('transform', `translate(${eR.x.toFixed(2)} ${eR.y.toFixed(2)})`);
+    if (browLeftRig) browLeftRig.setAttribute('transform', `translate(${bL.x.toFixed(2)} ${bL.y.toFixed(2)})`);
+    if (browRightRig) browRightRig.setAttribute('transform', `translate(${bR.x.toFixed(2)} ${bR.y.toFixed(2)})`);
+    if (cheekLeftRig) cheekLeftRig.setAttribute('transform', `translate(${cL.x.toFixed(2)} ${cL.y.toFixed(2)})`);
+    if (cheekRightRig) cheekRightRig.setAttribute('transform', `translate(${cR.x.toFixed(2)} ${cR.y.toFixed(2)})`);
+    if (dimplesRig) dimplesRig.setAttribute('transform', `translate(${mo.x.toFixed(2)} ${mo.y.toFixed(2)})`);
+    if (mouthRig) mouthRig.setAttribute('transform', `translate(${mo.x.toFixed(2)} ${mo.y.toFixed(2)})`);
+
+    return activeEnergy > 0.1;
+  }
+
+  function clientToSvg(clientX, clientY) {
+    const r = smileySvg.getBoundingClientRect();
+    return {
+      x: ((clientX - r.left) / (r.width || 1)) * 240,
+      y: ((clientY - r.top) / (r.height || 1)) * 220
+    };
+  }
+
+  // ── 3. CLEAR INTERACTION STATE MACHINE ──
+  let progress = 0;
+  let targetProgress = 0;
+  let isEngaged = false;
+  let isInViewport = true;
+  let lastFrameTime = performance.now();
+  let rafId = null;
+
+  // Living expression & interaction states
+  let lookTX = 0, lookTY = 0, lookX = 0, lookY = 0;
+  let tiltT = -2.5, tiltCur = -2.5;
+  let isLaughing = false;
+  let laughStart = 0;
+  let pokeStart = 0;
+  let isPoked = false;
+  let lastInteractionAt = 0;
+
+  // Pointer grab / pinch / tickle tracking
+  const activePointers = new Map();
+  let isDragging = false;
+  let dragMode = 'none'; // 'none' | 'grab' | 'stretch' | 'pinch'
+  let grabSvg = { x: 120, y: 110 };
+  let grabClient = { x: 0, y: 0 };
+  let maxDragDist = 0;
+  let pinchInitDist = 0;
+
+  let tickleEnergy = 0;
+  let lastTicklePos = null;
+  let lastTickleAt = 0;
+  let lastWinkAt = 0;
+  let lastPokeAt = 0;
+
+  // Timers
+  let blinkTimer = null;
+  let idleWinkTimer = null;
+  let idleCaptionTimer = null;
+  let farewellTimer = null;
+  let captionResetTimer = null;
+  let starsTimer = null;
+
+  function clearIdleTimers() {
+    clearTimeout(blinkTimer);
+    clearTimeout(idleWinkTimer);
+    clearTimeout(idleCaptionTimer);
+    blinkTimer = idleWinkTimer = idleCaptionTimer = null;
+  }
+
+  function swapCaption(nextText, autoResetMs) {
+    if (!captionMain) return;
+    clearTimeout(captionResetTimer);
+    if (captionMain.textContent !== nextText) {
+      captionMain.classList.add('is-swapping');
+      setTimeout(() => {
+        captionMain.textContent = nextText;
+        captionMain.classList.remove('is-swapping');
+      }, 170);
+    }
+    if (autoResetMs) {
+      captionResetTimer = setTimeout(() => {
+        if (isEngaged && !isDragging) swapCaption(CAPTIONS.default, 0);
+      }, autoResetMs);
+    }
+  }
+
+  function scheduleUntouchedCaption() {
+    clearTimeout(idleCaptionTimer);
+    if (!isEngaged || !isInViewport) return;
+    idleCaptionTimer = setTimeout(() => {
+      if (isEngaged && !isDragging && !isLaughing && !isPoked) {
+        swapCaption(CAPTIONS.idle, 0);
+      }
+    }, 6800);
+  }
+
+  function noteInteraction() {
+    lastInteractionAt = performance.now();
+    scheduleUntouchedCaption();
+  }
+
+  function clearExpressionClasses() {
+    hero.classList.remove(
+      'is-blinking',
+      'is-happy-closed',
+      'is-laughing',
+      'is-wink-left',
+      'is-wink-right',
+      'is-pinching',
+      'is-stretching',
+      'is-poked'
+    );
+  }
+
+  function triggerWink(side, durationMs) {
+    const now = performance.now();
+    if (prefersReducedMotion || isDragging || isLaughing || isPoked) return;
+    if (durationMs !== 280 && now - lastWinkAt < 3400) return;
+    lastWinkAt = now;
+    const cls = side === 'left' ? 'is-wink-left' : 'is-wink-right';
+    hero.classList.remove('is-blinking', 'is-wink-left', 'is-wink-right');
+    hero.classList.add(cls);
+    const baseTilt = tiltT;
+    tiltT = side === 'left' ? baseTilt - 4 : baseTilt + 4;
+    setTimeout(() => {
+      hero.classList.remove(cls);
+      if (!isDragging) tiltT = -2.5;
+    }, durationMs || 420);
+    ensureRaf();
+  }
+
+  function triggerTickleLaugh() {
+    const now = performance.now();
+    if (now - lastTickleAt < 2000 || isDragging) return;
+    lastTickleAt = now;
+    tickleEnergy = 0;
+    noteInteraction();
+
+    isLaughing = true;
+    laughStart = now;
+    clearExpressionClasses();
+    hero.classList.add('is-laughing');
+
+    clearTimeout(starsTimer);
+    hero.classList.add('is-stars-pop');
+    starsTimer = setTimeout(() => hero.classList.remove('is-stars-pop'), 920);
+    swapCaption(CAPTIONS.tickle, 2800);
+
+    setTimeout(() => {
+      hero.classList.remove('is-laughing');
+      isLaughing = false;
+    }, 860);
+    ensureRaf();
+  }
+
+  function triggerPokeSurprise() {
+    const now = performance.now();
+    if (now - lastPokeAt < 900) return;
+    lastPokeAt = now;
+    noteInteraction();
+
+    isPoked = true;
+    pokeStart = now;
+    clearExpressionClasses();
+    hero.classList.add('is-poked');
+
+    // Slight inward recoil impulse on the soft-body nodes
+    applyPinchField(-0.42);
+    setTimeout(releaseSoftTargets, 140);
+
+    clearTimeout(starsTimer);
+    hero.classList.add('is-stars-pop');
+    starsTimer = setTimeout(() => hero.classList.remove('is-stars-pop'), 760);
+    swapCaption(CAPTIONS.poke, 2600);
+
+    setTimeout(() => {
+      hero.classList.remove('is-poked');
+      isPoked = false;
+    }, 520);
+    ensureRaf();
+  }
+
+  function scheduleBlink() {
+    clearTimeout(blinkTimer);
+    if (!isEngaged || !isInViewport || prefersReducedMotion) return;
+    blinkTimer = setTimeout(() => {
+      if (
+        isEngaged && isInViewport && !isDragging && !isLaughing && !isPoked &&
+        !hero.classList.contains('is-wink-left') && !hero.classList.contains('is-wink-right')
+      ) {
+        hero.classList.add('is-blinking');
+        setTimeout(() => hero.classList.remove('is-blinking'), 165);
+      }
+      scheduleBlink();
+    }, 2800 + Math.random() * 2400);
+  }
+
+  function scheduleIdleWink() {
+    clearTimeout(idleWinkTimer);
+    if (!isEngaged || !isInViewport || prefersReducedMotion) return;
+    idleWinkTimer = setTimeout(() => {
+      if (isEngaged && isInViewport && !isDragging && !isLaughing && !isPoked && progress > 0.96) {
+        triggerWink(Math.random() > 0.5 ? 'right' : 'left', 430);
+      }
+      scheduleIdleWink();
+    }, 8500 + Math.random() * 4500);
+  }
+
+  // ── 4. RENDER LOOP ──
+  function drawCanvasPixels() {
+    ctx.clearRect(0, 0, cw, ch);
+    if (progress <= 0.001) return;
+
+    if (progress >= 0.86) {
+      ctx.fillStyle = '#0D0D0D';
+      ctx.fillRect(0, 0, cw, ch);
+    } else {
+      ctx.fillStyle = '#0D0D0D';
+      const cellDur = 0.18;
+      for (let i = 0; i < bgPixels.length; i++) {
+        const p = bgPixels[i];
+        const u = (progress - p.start) / cellDur;
+        if (u <= 0) continue;
+        if (u >= 1) {
+          ctx.fillRect(p.x, p.y, cellSize + 0.5, cellSize + 0.5);
+        } else {
+          const s = easeOutCubic(u);
+          const sz = cellSize * (0.28 + 0.72 * s);
+          const off = (cellSize - sz) * 0.5;
+          ctx.fillRect(p.x + off, p.y + off, sz + 0.5, sz + 0.5);
+        }
+      }
+    }
+
+    if (progress > 0.34 && progress < 0.92) {
+      const fadeOut = 1 - clamp01((progress - 0.72) / 0.18);
+      for (let i = 0; i < yellowPixels.length; i++) {
+        const yp = yellowPixels[i];
+        const moveU = clamp01((progress - (0.36 + yp.delay)) / 0.36);
+        if (moveU <= 0) continue;
+        const e = easeInOutCubic(moveU);
+        const x = yp.sx + (yp.tx - yp.sx) * e;
+        const y = yp.sy + (yp.ty - yp.sy) * e;
+        const alpha = Math.min(1, moveU * 2.2) * fadeOut;
+        if (alpha <= 0.01) continue;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = yp.shade;
+        const sz = yp.size * (0.65 + 0.35 * (1 - e * 0.4));
+        ctx.fillRect(Math.round(x - sz * 0.5), Math.round(y - sz * 0.5), sz, sz);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function renderVisuals(now) {
+    drawCanvasPixels();
+    const softMoving = stepSoftBody();
+
+    const headingFade = clamp01(1 - (progress - 0.04) / 0.38);
+    if (headingLayer) {
+      headingLayer.style.opacity = headingFade.toFixed(3);
+      headingLayer.style.transform = `scale(${(0.96 + 0.04 * headingFade).toFixed(3)})`;
+    }
+
+    const faceU = clamp01((progress - 0.60) / 0.38);
+    let sx = 0.82, sy = 0.82, ty = 8;
+
+    if (faceU > 0) {
+      if (faceU < 0.65) {
+        const k = easeOutCubic(faceU / 0.65);
+        sx = 0.82 + 0.22 * k;
+        sy = 0.82 + 0.16 * k;
+        ty = 8 * (1 - k);
+      } else {
+        const k = (faceU - 0.65) / 0.35;
+        const damp = Math.exp(-k * 4) * Math.cos(k * Math.PI * 1.6);
+        sx = 1 + 0.04 * damp;
+        sy = 1 - 0.03 * damp;
+        ty = -2 * Math.sin(k * Math.PI) * (1 - k);
+      }
+    }
+
+    if (progress > 0.92 && !prefersReducedMotion) {
+      const breath = Math.sin(now * 0.0022) * 0.014;
+      sx += breath;
+      sy -= breath * 0.65;
+
+      if (isLaughing) {
+        const lt = clamp01((now - laughStart) / 860);
+        const hop = Math.abs(Math.sin(lt * Math.PI * 2.5)) * (1 - lt * 0.35);
+        ty -= hop * 9;
+        sx += hop * 0.06;
+        sy -= hop * 0.05;
+      } else if (isPoked) {
+        const pt = clamp01((now - pokeStart) / 480);
+        const recoil = Math.sin(pt * Math.PI) * (1 - pt * 0.5);
+        sx -= recoil * 0.07;
+        sy += recoil * 0.07;
+        ty -= recoil * 4;
+      }
+    }
+
+    if (faceRig) {
+      faceRig.style.opacity = clamp01((progress - 0.64) / 0.22).toFixed(3);
+      faceRig.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    }
+
+    const openU = clamp01((progress - 0.68) / 0.18);
+    const smileU = clamp01((progress - 0.74) / 0.22);
+    const eyeScaleY = 0.18 + 0.82 * easeOutCubic(openU) - 0.06 * easeOutCubic(smileU);
+
+    if (eyeLeft) {
+      eyeLeft.style.opacity = clamp01(openU * 1.4).toFixed(3);
+      eyeLeft.style.transform = progress < 0.98 ? `scaleY(${eyeScaleY.toFixed(3)})` : '';
+    }
+    if (eyeRight) {
+      eyeRight.style.opacity = clamp01(openU * 1.4).toFixed(3);
+      eyeRight.style.transform = progress < 0.98 ? `scaleY(${eyeScaleY.toFixed(3)})` : '';
+    }
+    if (browLeft) browLeft.style.opacity = clamp01(openU * 1.3).toFixed(3);
+    if (browRight) browRight.style.opacity = clamp01(openU * 1.3).toFixed(3);
+    if (cheeksGroup) {
+      cheeksGroup.style.transform = progress < 0.98 ? `translateY(${(-3 * easeOutCubic(smileU)).toFixed(2)}px)` : '';
+    }
+    for (let i = 0; i < dimples.length; i++) {
+      dimples[i].style.opacity = (0.65 * easeOutCubic(smileU)).toFixed(3);
+    }
+    if (smilePath) {
+      smilePath.style.strokeDashoffset = (120 * (1 - easeOutCubic(smileU))).toFixed(2);
+    }
+
+    hero.classList.toggle('is-caption-visible', progress > 0.86 && targetProgress === 1);
+
+    lookX += (lookTX - lookX) * 0.13;
+    lookY += (lookTY - lookY) * 0.13;
+    tiltCur += (tiltT - tiltCur) * 0.11;
+
+    if (eyesTrack) eyesTrack.style.transform = `translate3d(${lookX.toFixed(2)}px, ${lookY.toFixed(2)}px, 0)`;
+    if (faceTilt) faceTilt.style.transform = `rotate(${tiltCur.toFixed(2)}deg)`;
+
+    return softMoving;
+  }
+
+  function step(now) {
+    const dt = Math.min(48, Math.max(8, now - lastFrameTime));
+    lastFrameTime = now;
+
+    if (progress !== targetProgress) {
+      const duration = targetProgress > progress ? 980 : 1050;
+      const delta = dt / duration;
+      progress = targetProgress > progress ? Math.min(1, progress + delta) : Math.max(0, progress - delta);
+    }
+
+    const softMoving = renderVisuals(now);
+    const keepRunning =
+      isInViewport &&
+      (progress !== targetProgress || isEngaged || progress > 0.001 || softMoving || isLaughing || isPoked || isDragging);
+
+    if (keepRunning) {
+      rafId = requestAnimationFrame(step);
     } else {
       rafId = null;
     }
   }
 
   function ensureRaf() {
-    if (!rafId && !prefersReducedMotion) {
-      rafId = requestAnimationFrame(stepMagnetic);
+    if (!rafId && isInViewport) {
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(step);
     }
   }
 
-  // 3. Editorial 5-Phase 2.25s Handshake Sequence (Approach -> Grip -> Handshake -> Release -> Return)
-  const rigUnit = document.getElementById('ch-rig-unit');
-  const rigLeft = document.getElementById('ch-rig-left');
-  const rigRight = document.getElementById('ch-rig-right');
-  const rigConnected = document.getElementById('ch-rig-connected');
-  const rigLinesTop = document.getElementById('ch-rig-lines-top');
-  const rigLinesBottom = document.getElementById('ch-rig-lines-bottom');
+  // ── 5. ENGAGE / EXIT LIFECYCLE ──
+  function activateSmiley() {
+    clearTimeout(farewellTimer);
+    if (isEngaged && targetProgress === 1) return;
 
-  function easeInOutCubic(t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  }
-  function lerp(a, b, t) {
-    return a + (b - a) * t;
-  }
+    isEngaged = true;
+    targetProgress = 1;
+    clearExpressionClasses();
+    hero.classList.add('is-engaged');
+    if (smileyStage) smileyStage.setAttribute('aria-hidden', 'false');
+    if (smileyBtn) smileyBtn.setAttribute('tabindex', '0');
 
-  function applyRigPose(p) {
-    if (!rigUnit || !rigLeft || !rigRight || !rigConnected) return;
-
-    rigUnit.style.transform = `translate3d(0, ${p.unitY.toFixed(2)}px, 0) rotate(${p.unitRot.toFixed(2)}deg) scale(${p.unitScale.toFixed(3)})`;
-
-    // Left & right open hands translate inward by % of their own width so alignment stays exact at every viewport width
-    rigLeft.style.transform = `translate3d(${p.reachPct.toFixed(2)}%, calc(-50% + ${p.handLift.toFixed(2)}px), 0) rotate(${p.leftRot.toFixed(2)}deg)`;
-    rigRight.style.transform = `translate3d(${(-p.reachPct).toFixed(2)}%, calc(-50% + ${p.handLift.toFixed(2)}px), 0) rotate(${p.rightRot.toFixed(2)}deg)`;
-    rigLeft.style.opacity = p.openOp.toFixed(3);
-    rigRight.style.opacity = p.openOp.toFixed(3);
-
-    rigConnected.style.opacity = p.connOp.toFixed(3);
-    rigConnected.style.transform = `scale(${p.connScale.toFixed(3)})`;
-
-    if (rigLinesTop) {
-      rigLinesTop.style.opacity = p.linesTopOp.toFixed(3);
-      rigLinesTop.style.transform = `translate3d(0, ${p.linesTopY.toFixed(2)}px, 0) scale(${p.linesTopScale.toFixed(3)})`;
-    }
-    if (rigLinesBottom) {
-      rigLinesBottom.style.opacity = p.linesBotOp.toFixed(3);
-      rigLinesBottom.style.transform = `translate3d(0, ${p.linesBotY.toFixed(2)}px, 0) scale(${p.linesBotScale.toFixed(3)})`;
-    }
-  }
-
-  const REST_POSE = {
-    reachPct: -4,
-    handLift: 0,
-    leftRot: -4,
-    rightRot: 4,
-    openOp: 1,
-    connOp: 0,
-    connScale: 0.96,
-    unitY: 0,
-    unitRot: 0,
-    unitScale: 1,
-    linesTopOp: 0,
-    linesTopY: 0,
-    linesTopScale: 0.92,
-    linesBotOp: 0,
-    linesBotY: 0,
-    linesBotScale: 0.92
-  };
-
-  if (prefersReducedMotion) {
-    applyRigPose({
-      ...REST_POSE,
-      openOp: 0,
-      connOp: 1,
-      connScale: 1
-    });
-  } else {
-    applyRigPose(REST_POSE);
-  }
-
-  let isShaking = false;
-  let hoverArmed = true;
-  let shakeRaf = null;
-  let contactTriggered = false;
-
-  function triggerHandshake() {
     if (prefersReducedMotion) {
-      hero.classList.toggle('is-reduced-active');
+      progress = 1;
+      renderVisuals(performance.now());
       return;
     }
-    if (isShaking) return;
-    isShaking = true;
-    contactTriggered = false;
-    const start = performance.now();
-    const TOTAL = 2250; // 500 + 250 + 750 + 250 + 500 = 2250ms
 
-    function frame(now) {
-      const elapsed = now - start;
-      const pose = { ...REST_POSE };
-
-      if (elapsed < 500) {
-        // Phase 1: Approach (0–500ms) — both hands glide smoothly toward center with natural wrist rotation
-        const u = easeInOutCubic(elapsed / 500);
-        pose.reachPct = lerp(-4, 24, u);
-        pose.handLift = Math.sin(u * Math.PI) * -5;
-        pose.leftRot = lerp(-4, 2.5, u);
-        pose.rightRot = lerp(4, -2.5, u);
-        pose.openOp = 1;
-        pose.connOp = 0;
-      } else if (elapsed < 750) {
-        // Phase 2: Grip & Palm Contact (500–750ms) — seamless blend into connected handshake + impact bounce
-        const u = (elapsed - 500) / 250;
-        const e = easeInOutCubic(u);
-        pose.reachPct = lerp(24, 30, e);
-        pose.leftRot = lerp(2.5, 0, e);
-        pose.rightRot = lerp(-2.5, 0, e);
-        pose.openOp = Math.max(0, 1 - e * 1.15);
-        pose.connOp = Math.min(1, e * 1.15);
-        pose.connScale = lerp(0.95, 1, e);
-        pose.unitY = Math.sin(u * Math.PI) * 5;
-        pose.unitScale = 1 + Math.sin(u * Math.PI) * 0.035;
-
-        if (!contactTriggered) {
-          contactTriggered = true;
-          hero.classList.add('is-contact');
-        }
-      } else if (elapsed < 1500) {
-        // Phase 3: Handshake — 2 natural damped vertical pumps (750–1500ms)
-        const u = (elapsed - 750) / 750;
-        const decay = 1 - u * 0.52;
-        const wave = Math.sin(u * Math.PI * 4);
-        pose.openOp = 0;
-        pose.connOp = 1;
-        pose.connScale = 1;
-        pose.unitY = -wave * 12 * decay;
-        pose.unitRot = -wave * 6.5 * decay;
-        pose.unitScale = 1 + Math.abs(wave) * 0.024 * decay;
-
-        const upPulse = Math.max(0, wave) * decay;
-        const downPulse = Math.max(0, -wave) * decay;
-        pose.linesTopOp = Math.min(0.95, 0.22 + upPulse * 0.85);
-        pose.linesTopY = -upPulse * 11;
-        pose.linesTopScale = 0.96 + upPulse * 0.12;
-        pose.linesBotOp = Math.min(0.95, 0.22 + downPulse * 0.85);
-        pose.linesBotY = downPulse * 11;
-        pose.linesBotScale = 0.96 + downPulse * 0.12;
-      } else if (elapsed < 1750) {
-        // Phase 4: Release (1500–1750ms) — grip loosens smoothly back into open separating hands
-        const u = easeInOutCubic((elapsed - 1500) / 250);
-        pose.reachPct = lerp(30, 18, u);
-        pose.leftRot = lerp(0, 3, u);
-        pose.rightRot = lerp(0, -3, u);
-        pose.openOp = Math.min(1, u * 1.15);
-        pose.connOp = Math.max(0, 1 - u * 1.15);
-        pose.connScale = lerp(1, 0.96, u);
-        pose.linesTopOp = lerp(0.22, 0, u);
-        pose.linesBotOp = lerp(0.22, 0, u);
-      } else if (elapsed < TOTAL) {
-        // Phase 5: Return to opposite resting sides with gentle settle (1750–2250ms)
-        const u = easeInOutCubic((elapsed - 1750) / 500);
-        pose.reachPct = lerp(18, -4, u);
-        pose.handLift = Math.sin(u * Math.PI) * 4;
-        pose.leftRot = lerp(3, -4, u);
-        pose.rightRot = lerp(-3, 4, u);
-        pose.openOp = 1;
-        pose.connOp = 0;
-        if (elapsed > 1920) {
-          hero.classList.remove('is-contact');
-        }
-      } else {
-        applyRigPose(REST_POSE);
-        hero.classList.remove('is-contact');
-        isShaking = false;
-        shakeRaf = null;
-        return;
-      }
-
-      applyRigPose(pose);
-      shakeRaf = requestAnimationFrame(frame);
-    }
-
-    if (shakeRaf) cancelAnimationFrame(shakeRaf);
-    shakeRaf = requestAnimationFrame(frame);
+    scheduleBlink();
+    scheduleIdleWink();
+    scheduleUntouchedCaption();
+    ensureRaf();
   }
 
-  if (isFinePointer && !prefersReducedMotion) {
-    hero.addEventListener('mousemove', e => {
-      pointerInside = true;
-      pointerX = e.clientX;
-      pointerY = e.clientY;
+  function deactivateSmiley(withFarewellWink) {
+    if (isDragging || activePointers.size > 0) return; // Never reverse while dragging or pinching!
+    if (!isEngaged && targetProgress === 0) return;
+
+    clearIdleTimers();
+    clearTimeout(captionResetTimer);
+    releaseSoftTargets();
+    hero.classList.remove('is-smiley-hovered', 'is-grabbing', 'is-stars-pop');
+
+    if (prefersReducedMotion) {
+      isEngaged = false;
+      targetProgress = 0;
+      progress = 0;
+      clearExpressionClasses();
+      hero.classList.remove('is-engaged', 'is-caption-visible');
+      if (smileyStage) smileyStage.setAttribute('aria-hidden', 'true');
+      if (smileyBtn) smileyBtn.setAttribute('tabindex', '-1');
+      if (captionMain) captionMain.textContent = CAPTIONS.default;
+      renderVisuals(performance.now());
+      return;
+    }
+
+    const beginReverse = () => {
+      if (isDragging || activePointers.size > 0) return;
+      isEngaged = false;
+      targetProgress = 0;
+      lookTX = 0;
+      lookTY = 0;
+      tiltT = -2.5;
+      clearExpressionClasses();
+      hero.classList.remove('is-engaged', 'is-caption-visible');
+      if (smileyStage) smileyStage.setAttribute('aria-hidden', 'true');
+      if (smileyBtn) smileyBtn.setAttribute('tabindex', '-1');
+      setTimeout(() => {
+        if (!isEngaged && captionMain) captionMain.textContent = CAPTIONS.default;
+      }, 380);
       ensureRaf();
-    });
+    };
 
-    hero.addEventListener('mouseleave', () => {
-      pointerInside = false;
-      ensureRaf();
-    });
-
-    if (partnerTrigger) {
-      partnerTrigger.addEventListener('mouseenter', () => {
-        if (hoverArmed && !isShaking) {
-          hoverArmed = false;
-          triggerHandshake();
-        }
-      });
-
-      partnerTrigger.addEventListener('mouseleave', () => {
-        hoverArmed = true;
-      });
+    // Expressive farewell wink looking toward departing cursor before pixel-dissolve reverse
+    if (withFarewellWink && progress > 0.78) {
+      triggerWink(lookTX >= 0 ? 'right' : 'left', 280);
+      clearTimeout(farewellTimer);
+      farewellTimer = setTimeout(beginReverse, 280);
+    } else {
+      beginReverse();
     }
   }
 
-  // Mobile Tap & Keyboard Accessibility
+  // ── 6. EVENT LISTENERS (Trigger, Soft-Body Grab/Pinch, Tickle, Wink, Poke) ──
   if (partnerTrigger) {
-    partnerTrigger.addEventListener('click', triggerHandshake);
+    if (isFinePointer) {
+      partnerTrigger.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'touch') return;
+        activateSmiley();
+      });
+    }
+    partnerTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      activateSmiley();
+    });
     partnerTrigger.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        triggerHandshake();
+        activateSmiley();
       }
     });
   }
 
-  if (handshakeStage) {
-    handshakeStage.addEventListener('click', triggerHandshake);
+  if (isFinePointer && !prefersReducedMotion) {
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      if (!isEngaged && targetProgress !== 1) return;
+
+      const rect = hero.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height * 0.45;
+      const nx = clamp((e.clientX - cx) / (rect.width * 0.42), -1, 1);
+      const ny = clamp((e.clientY - cy) / (rect.height * 0.45), -1, 1);
+      lookTX = nx * 7.5;
+      lookTY = ny * 5.5;
+      if (!isDragging) tiltT = -2.5 + nx * 6.5;
+    });
+
+    hero.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return;
+      if (progress > 0.12 && targetProgress === 0) activateSmiley();
+    });
+
+    hero.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'touch') return;
+      if (isDragging || activePointers.size > 0) return;
+      if (!isEngaged && progress <= 0.01) return;
+      const rect = hero.getBoundingClientRect();
+      lookTX = clamp((e.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.4), -1, 1) * 8;
+      lookTY = clamp((e.clientY - (rect.top + rect.height * 0.45)) / (rect.height * 0.45), -1, 1) * 6;
+      deactivateSmiley(true);
+    });
   }
+
+  // Soft-Body Grab, Stretch, Pinch, Poke, Tickle & Eye-Approach Wink directly on Smiley
+  if (smileyBtn && smileySvg) {
+    smileyBtn.addEventListener('pointerdown', e => {
+      if (!isEngaged) return;
+      e.stopPropagation();
+      noteInteraction();
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { smileyBtn.setPointerCapture(e.pointerId); } catch {}
+
+      if (prefersReducedMotion) {
+        triggerPokeSurprise();
+        return;
+      }
+
+      isDragging = true;
+      hero.classList.add('is-grabbing');
+      clearExpressionClasses();
+
+      if (activePointers.size === 2) {
+        // Two-finger mobile pinch start
+        const pts = Array.from(activePointers.values());
+        pinchInitDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        dragMode = 'pinch';
+        hero.classList.add('is-pinching');
+        swapCaption(CAPTIONS.pinch, 0);
+      } else {
+        grabSvg = clientToSvg(e.clientX, e.clientY);
+        grabClient = { x: e.clientX, y: e.clientY };
+        maxDragDist = 0;
+        dragMode = 'grab';
+      }
+      ensureRaf();
+    });
+
+    smileyBtn.addEventListener('pointermove', e => {
+      if (!isEngaged || prefersReducedMotion) return;
+
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          // Two-finger pinch / stretch
+          const pts = Array.from(activePointers.values());
+          const curDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const scaleDelta = (curDist - pinchInitDist) / pinchInitDist;
+          applyPinchField(scaleDelta * 1.45);
+          if (scaleDelta < -0.06) {
+            dragMode = 'pinch';
+            hero.classList.remove('is-stretching');
+            hero.classList.add('is-pinching');
+            swapCaption(CAPTIONS.pinch, 0);
+          } else if (scaleDelta > 0.06) {
+            dragMode = 'stretch';
+            hero.classList.remove('is-pinching');
+            hero.classList.add('is-stretching');
+            swapCaption(CAPTIONS.stretch, 0);
+          }
+          ensureRaf();
+          return;
+        }
+
+        // Single-pointer localized stretch or inward cheek pinch
+        const curSvg = clientToSvg(e.clientX, e.clientY);
+        const dx = curSvg.x - grabSvg.x;
+        const dy = curSvg.y - grabSvg.y;
+        const dist = Math.hypot(e.clientX - grabClient.x, e.clientY - grabClient.y);
+        if (dist > maxDragDist) maxDragDist = dist;
+
+        if (dist > 6) {
+          applyLocalizedPull(grabSvg.x, grabSvg.y, dx * 0.72, dy * 0.72);
+          const radX = grabSvg.x - FACE_CX;
+          const radY = grabSvg.y - FACE_CY;
+          const radLen = Math.hypot(radX, radY) || 1;
+          const radialDot = (dx * radX + dy * radY) / radLen;
+
+          if (radialDot < -8 && radLen > 24) {
+            if (dragMode !== 'pinch') {
+              dragMode = 'pinch';
+              hero.classList.remove('is-stretching');
+              hero.classList.add('is-pinching');
+              swapCaption(CAPTIONS.pinch, 0);
+            }
+          } else {
+            if (dragMode !== 'stretch') {
+              dragMode = 'stretch';
+              hero.classList.remove('is-pinching');
+              hero.classList.add('is-stretching');
+              swapCaption(CAPTIONS.stretch, 0);
+            }
+          }
+          tiltT = clamp(dx * 0.16, -9, 9);
+          ensureRaf();
+        }
+        return;
+      }
+
+      // Hover interactions (not dragging): Eye-approach wink + Cheek tickle detection
+      if (e.pointerType === 'touch') return;
+      const pt = clientToSvg(e.clientX, e.clientY);
+
+      // Approaching left or right eye region -> natural wink (with cooldown)
+      if (Math.hypot(pt.x - 90, pt.y - 96) < 22) {
+        triggerWink('left', 420);
+      } else if (Math.hypot(pt.x - 150, pt.y - 95) < 22) {
+        triggerWink('right', 420);
+      }
+
+      // Repeated small cursor movements over either cheek -> tickle laugh!
+      const onCheek = (Math.hypot(pt.x - 76, pt.y - 123) < 28 || Math.hypot(pt.x - 164, pt.y - 121) < 28);
+      if (onCheek) {
+        if (lastTicklePos) {
+          const stepDist = Math.hypot(pt.x - lastTicklePos.x, pt.y - lastTicklePos.y);
+          tickleEnergy += Math.min(20, stepDist);
+          if (tickleEnergy > 95) triggerTickleLaugh();
+        }
+        lastTicklePos = pt;
+      } else {
+        tickleEnergy = Math.max(0, tickleEnergy - 12);
+        lastTicklePos = null;
+      }
+    });
+
+    function finishPointer(e) {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.delete(e.pointerId);
+      try { smileyBtn.releasePointerCapture(e.pointerId); } catch {}
+
+      if (activePointers.size > 0) return;
+
+      const wasDeformed = dragMode === 'stretch' || dragMode === 'pinch';
+      isDragging = false;
+      dragMode = 'none';
+      hero.classList.remove('is-grabbing', 'is-pinching', 'is-stretching');
+      tiltT = -2.5;
+      releaseSoftTargets();
+
+      if (maxDragDist < 8) {
+        // Quick tap / click: poke near center vs tickle laugh on cheeks
+        const centerDist = Math.hypot(grabSvg.x - FACE_CX, grabSvg.y - FACE_CY);
+        if (centerDist < 48) {
+          triggerPokeSurprise();
+        } else {
+          triggerTickleLaugh();
+        }
+      } else if (wasDeformed) {
+        noteInteraction();
+        swapCaption(CAPTIONS.release, 2600);
+      }
+
+      // If pointer was released outside the hero bounds on desktop, smoothly trigger exit
+      if (isFinePointer && e.pointerType !== 'touch') {
+        const r = hero.getBoundingClientRect();
+        const outside =
+          e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        if (outside) deactivateSmiley(true);
+      }
+      ensureRaf();
+    }
+
+    smileyBtn.addEventListener('pointerup', finishPointer);
+    smileyBtn.addEventListener('pointercancel', finishPointer);
+
+    if (isFinePointer && !prefersReducedMotion) {
+      smileyBtn.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'touch' || !isEngaged) return;
+        hero.classList.add('is-smiley-hovered');
+      });
+      smileyBtn.addEventListener('pointerleave', () => {
+        hero.classList.remove('is-smiley-hovered');
+        tickleEnergy = 0;
+        lastTicklePos = null;
+      });
+    }
+
+    // Keyboard playful reactions (Enter/Space = poke/laugh, ArrowLeft/Right = wink, Escape = exit)
+    smileyBtn.addEventListener('keydown', e => {
+      if (!isEngaged) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerPokeSurprise();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        triggerWink('left', 440);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        triggerWink('right', 440);
+      } else if (e.key === 'Escape') {
+        deactivateSmiley(false);
+      }
+    });
+  }
+
+  // Mobile tap outside smiley restores original yellow hero
+  hero.addEventListener('click', e => {
+    if (!isEngaged || isDragging) return;
+    if (e.target.closest('#cs-smiley-btn') || e.target.closest('#cs-partner-trigger')) return;
+    deactivateSmiley(true);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && isEngaged && !isDragging) deactivateSmiley(false);
+  });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        isInViewport = entry.isIntersecting;
+        if (!isInViewport) {
+          clearIdleTimers();
+          if (!isFinePointer && isEngaged && !isDragging) deactivateSmiley(false);
+        } else if (isEngaged) {
+          scheduleBlink();
+          scheduleIdleWink();
+          scheduleUntouchedCaption();
+          ensureRaf();
+        }
+      });
+    }, { threshold: 0.05 });
+    io.observe(hero);
+  }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      buildPixelField();
+      renderVisuals(performance.now());
+    }, 120);
+  });
+
+  buildPixelField();
+  renderVisuals(performance.now());
 })();
 
 // ░░ INTERACTIVE BRAND POSTER EXHIBITION — LIQUID LOGO TAKEOVER (clients.html) ░░

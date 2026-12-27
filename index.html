@@ -344,155 +344,135 @@
 
       <div class="contact-right" id="contact-right">
         <div class="contact-card-tilt-rig" id="contact-card-tilt-rig">
-          <!-- Appaxle Chibi Mascot (Peeking above Your Real Name) -->
-          <div class="contact-bunny contact-chibi" id="contact-bunny" data-state="hidden" aria-hidden="true">
+          <!-- Appaxle Mini Batman Mascot (Peeking above Your Real Name) -->
+          <div class="contact-bunny contact-chibi contact-batman" id="contact-bunny" data-state="hidden" aria-hidden="true">
             <svg class="contact-bunny-svg contact-chibi-svg" viewBox="0 0 156 124" fill="none"
               xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <!-- Black, Grey & White Plaid Checked Shirt Pattern -->
-                <pattern id="chibi-plaid" width="14" height="14" patternUnits="userSpaceOnUse">
-                  <rect width="14" height="14" fill="#E8ECEF" />
-                  <rect x="0" y="0" width="7" height="14" fill="#6F7A84" opacity="0.58" />
-                  <rect x="0" y="0" width="14" height="7" fill="#23272D" opacity="0.65" />
-                  <rect x="0" y="0" width="7" height="7" fill="#121417" opacity="0.82" />
-                  <line x1="3.5" y1="0" x2="3.5" y2="14" stroke="#0D0D0D" stroke-width="0.9" opacity="0.4" />
-                  <line x1="0" y1="3.5" x2="14" y2="3.5" stroke="#0D0D0D" stroke-width="0.9" opacity="0.4" />
-                </pattern>
-                <!-- Soft Sticker Die-Cut Shadow -->
-                <filter id="chibi-sticker-shadow" x="-15%" y="-15%" width="130%" height="135%">
-                  <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.45" />
+                <filter id="batman-sticker-shadow" x="-18%" y="-18%" width="136%" height="140%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.55" />
                 </filter>
               </defs>
 
               <!-- Subtle Appaxle Yellow Celebration Stars (Pop on celebrate / excited) -->
               <g class="chibi-stars">
-                <path d="M22 24 L24.5 30 L30.5 32.5 L24.5 35 L22 41 L19.5 35 L13.5 32.5 L19.5 30 Z" fill="#F5C518"
+                <path d="M20 26 L22.5 31.5 L28 34 L22.5 36.5 L20 42 L17.5 36.5 L12 34 L17.5 31.5 Z" fill="#F5C518"
                   stroke="#0D0D0D" stroke-width="1.4" stroke-linejoin="round" />
-                <path d="M134 22 L136 27 L141 29 L136 31 L134 36 L132 31 L127 29 L132 27 Z" fill="#F5C518"
+                <path d="M136 24 L138 29 L143 31 L138 33 L136 38 L134 33 L129 31 L134 29 Z" fill="#F5C518"
                   stroke="#0D0D0D" stroke-width="1.4" stroke-linejoin="round" />
-                <circle cx="34" cy="14" r="2.8" fill="#F5C518" />
-                <circle cx="122" cy="13" r="2.4" fill="#F5C518" />
+                <circle cx="33" cy="14" r="2.6" fill="#F5C518" />
+                <circle cx="124" cy="14" r="2.2" fill="#F5C518" />
               </g>
 
-              <!-- Articulated Character Body + Head Rig (Sinks smoothly behind border when hidden/sad) -->
-              <g class="chibi-body-rig" filter="url(#chibi-sticker-shadow)">
-                <!-- Shoulders & Plaid Checked Shirt -->
-                <g class="chibi-torso">
-                  <path d="M40 112 C42 96, 56 91, 78 91 C100 91, 114 96, 116 112 Z"
-                    fill="url(#chibi-plaid)" stroke="#0D0D0D" stroke-width="3.2" stroke-linejoin="round" />
-                  <!-- Shirt Collar Flaps & Neck -->
-                  <path d="M68 88 L88 88 L86 98 L70 98 Z" fill="#ECC3A3" stroke="#0D0D0D" stroke-width="2.4" />
-                  <path d="M66 91 L74 103 L59 101 Z" fill="#D5DCE2" stroke="#0D0D0D" stroke-width="2.2"
-                    stroke-linejoin="round" />
-                  <path d="M90 91 L82 103 L97 101 Z" fill="#D5DCE2" stroke="#0D0D0D" stroke-width="2.2"
-                    stroke-linejoin="round" />
-                  <path d="M74 103 L78 112 L82 103" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round" />
+              <!-- Articulated Mini Batman Body + Head Rig -->
+              <g class="chibi-body-rig" filter="url(#batman-sticker-shadow)">
+                <!-- Subtle Animated Black Cape Draping Behind Shoulders -->
+                <g class="batman-cape">
+                  <path d="M36 92 C28 96, 23 105, 22 114 C31 112, 37 113, 44 114 L112 114 C119 113, 125 112, 134 114 C133 105, 128 96, 120 92 Z"
+                    fill="#101216" stroke="#323640" stroke-width="2" stroke-linejoin="round" />
                 </g>
 
-                <!-- Oversized Expressive Chibi Head Group -->
+                <!-- Dark Grey Batsuit Shoulders, Chest Emblem & Yellow Utility Belt -->
+                <g class="chibi-torso">
+                  <path d="M40 112 C42 94, 56 89, 78 89 C100 89, 114 94, 116 112 Z"
+                    fill="#3B4048" stroke="#0D0D0D" stroke-width="3" stroke-linejoin="round" />
+                  <!-- Subtle Suit Shoulder Shading -->
+                  <path d="M42 103 C46 95, 56 91, 78 91 C100 91, 110 95, 114 103 C106 97, 94 94, 78 94 C62 94, 50 97, 42 103 Z"
+                    fill="#4E5560" opacity="0.65" />
+                  <!-- Cape Clasp Collar -->
+                  <path d="M56 91 Q78 99 100 91" stroke="#101216" stroke-width="4.2" stroke-linecap="round" />
+                  <!-- Iconic Yellow Oval + Mini Bat Chest Emblem -->
+                  <ellipse cx="78" cy="101.5" rx="9.5" ry="5.2" fill="#F5C518" stroke="#0D0D0D" stroke-width="1.5" />
+                  <path d="M71.5 101.5 C73 99.5, 75 99.5, 76 100.8 L77 99.2 L78 100.2 L79 99.2 L80 100.8 C81 99.5, 83 99.5, 84.5 101.5 C82.5 102.6, 80.5 102.5, 78 104 C75.5 102.5, 73.5 102.6, 71.5 101.5 Z"
+                    fill="#0D0D0D" />
+                  <!-- Yellow Utility Belt Peeking Above Form Border -->
+                  <rect x="44" y="108" width="68" height="5.5" rx="2" fill="#F5C518" stroke="#0D0D0D" stroke-width="1.6" />
+                  <rect x="72" y="107.2" width="12" height="6.8" rx="1.5" fill="#F5C518" stroke="#0D0D0D" stroke-width="1.6" />
+                  <line x1="56" y1="108" x2="56" y2="113.5" stroke="#0D0D0D" stroke-width="1.4" />
+                  <line x1="100" y1="108" x2="100" y2="113.5" stroke="#0D0D0D" stroke-width="1.4" />
+                </g>
+
+                <!-- Oversized Expressive Chibi Batman Head + Iconic Cowl -->
                 <g class="chibi-head-group">
-                  <!-- Back Messy Hair Volume -->
-                  <path class="chibi-hair-back"
-                    d="M39 58 C34 42, 42 22, 60 16 C75 10, 97 12, 109 24 C120 35, 122 52, 116 66 C113 73, 108 79, 103 82 L53 82 C46 78, 41 70, 39 58 Z"
-                    fill="#14161A" stroke="#0D0D0D" stroke-width="3.2" stroke-linejoin="round" />
+                  <!-- Main Black Cowl + Pointed Bat Ears (Crisp Rim Outline for Dark BG Readability) -->
+                  <path class="batman-cowl"
+                    d="M47 46 L46 16 C46 11, 50 11, 53 15 L63 29 C67.5 27.2, 72.5 26.5, 78 26.5 C83.5 26.5, 88.5 27.2, 93 29 L103 15 C106 11, 110 11, 110 16 L109 46 C111 54, 111 66, 107 75 C102 86, 91 92, 78 92 C65 92, 54 86, 49 75 C45 66, 45 54, 47 46 Z"
+                    fill="#15181E" stroke="#3A404D" stroke-width="2.4" stroke-linejoin="round" />
+                  <!-- Subtle Specular Highlights on Cowl Crown & Ears -->
+                  <path d="M51 24 L51 35 M105 24 L105 35" stroke="#2D323E" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M62 34 C70 30.5, 86 30.5, 94 34" stroke="#2B303C" stroke-width="2.2" stroke-linecap="round" />
 
-                  <!-- Ears -->
-                  <ellipse cx="47" cy="64" rx="5.5" ry="7.2" fill="#F2C9A8" stroke="#0D0D0D" stroke-width="2.6" />
-                  <ellipse cx="109" cy="64" rx="5.5" ry="7.2" fill="#F2C9A8" stroke="#0D0D0D" stroke-width="2.6" />
+                  <!-- Exposed Lower Face / Jaw Cutout (Warm Soft Shading) -->
+                  <path d="M56 70 C59 67, 68 65.5, 78 65.5 C88 65.5, 97 67, 100 70 C98 83, 89 91, 78 91 C67 91, 58 83, 56 70 Z"
+                    fill="#F5D2B5" stroke="#0D0D0D" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M58 76 C61 85, 69 90, 78 90 C87 90, 95 85, 98 76 C94 83, 86 86.5, 78 86.5 C70 86.5, 62 83, 58 76 Z"
+                    fill="#E2B593" opacity="0.6" />
 
-                  <!-- Face Silhouette (Warm Soft Shading) -->
-                  <path d="M49 52 C49 34, 60 26, 78 26 C96 26, 107 34, 107 52 C107 74, 96 92, 78 92 C60 92, 49 74, 49 52 Z"
-                    fill="#F7D5B9" stroke="#0D0D0D" stroke-width="3.2" stroke-linejoin="round" />
-                  <!-- Subtle Warm Facial Contour Shading -->
-                  <path d="M51 64 C52 80, 62 90, 78 90 C94 90, 104 80, 105 64 C102 76, 92 84, 78 84 C64 84, 54 76, 51 64 Z"
-                    fill="#E7BC9B" opacity="0.55" />
+                  <!-- Subtle Warm Cheek Accents -->
+                  <ellipse class="chibi-cheek" cx="63" cy="74.5" rx="3.8" ry="2" fill="#F2A488" opacity="0.45" />
+                  <ellipse class="chibi-cheek" cx="93" cy="74.5" rx="3.8" ry="2" fill="#F2A488" opacity="0.45" />
 
-                  <!-- Soft Cheek Accents -->
-                  <ellipse class="chibi-cheek" cx="59" cy="70" rx="5.2" ry="2.7" fill="#F5A98C" opacity="0.48" />
-                  <ellipse class="chibi-cheek" cx="97" cy="70" rx="5.2" ry="2.7" fill="#F5A98C" opacity="0.48" />
-
-                  <!-- Neat Jawline Beard & Chin Stubble (Matching Reference) -->
-                  <path class="chibi-beard"
-                    d="M50 67 C51 79, 61 92, 78 92 C95 92, 105 79, 106 67 C103 74, 98 81, 90 83 C84 85, 72 85, 66 83 C58 81, 53 74, 50 67 Z"
-                    fill="#1C1E24" stroke="#0D0D0D" stroke-width="2" stroke-linejoin="round" />
-
-                  <!-- Expressive Eyes + Cursor-Tracking Pupils -->
+                  <!-- Large Expressive Eyes + Cursor-Tracking Pupils -->
                   <g class="chibi-eyes-group">
                     <!-- Left Eye -->
                     <g class="chibi-eye chibi-eye--left">
-                      <ellipse cx="65" cy="59" rx="6.2" ry="6.8" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2.2" />
+                      <ellipse cx="64" cy="56.5" rx="7.2" ry="7.4" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2" />
                       <g class="chibi-pupil-rig">
-                        <circle cx="65.5" cy="59.4" r="4.1" fill="#18120E" />
-                        <circle cx="63.8" cy="57.4" r="1.5" fill="#FFFFFF" />
-                        <circle cx="67.2" cy="61.2" r="0.8" fill="#FFFFFF" opacity="0.8" />
+                        <circle cx="64.6" cy="57" r="4.3" fill="#111318" />
+                        <circle cx="62.8" cy="54.8" r="1.7" fill="#FFFFFF" />
+                        <circle cx="66.4" cy="58.8" r="0.85" fill="#FFFFFF" opacity="0.85" />
                       </g>
-                      <!-- Droopy Eyelid (Revealed smoothly in sad state) -->
-                      <path class="chibi-lid chibi-lid--left" d="M58 55 Q65 57 72 52 L72 50 L58 50 Z" fill="#F7D5B9"
-                        stroke="#0D0D0D" stroke-width="2" />
+                      <!-- Droopy Cowl Eyelid (Lowers smoothly in sad state) -->
+                      <path class="chibi-lid chibi-lid--left" d="M56 52 Q64 55.5 72 49.5 L72 47 L56 47 Z"
+                        fill="#15181E" stroke="#15181E" stroke-width="1.5" />
                     </g>
 
                     <!-- Right Eye -->
                     <g class="chibi-eye chibi-eye--right">
-                      <ellipse cx="91" cy="59" rx="6.2" ry="6.8" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2.2" />
+                      <ellipse cx="92" cy="56.5" rx="7.2" ry="7.4" fill="#FFFFFF" stroke="#0D0D0D" stroke-width="2" />
                       <g class="chibi-pupil-rig">
-                        <circle cx="90.5" cy="59.4" r="4.1" fill="#18120E" />
-                        <circle cx="88.8" cy="57.4" r="1.5" fill="#FFFFFF" />
-                        <circle cx="92.2" cy="61.2" r="0.8" fill="#FFFFFF" opacity="0.8" />
+                        <circle cx="91.4" cy="57" r="4.3" fill="#111318" />
+                        <circle cx="89.6" cy="54.8" r="1.7" fill="#FFFFFF" />
+                        <circle cx="93.2" cy="58.8" r="0.85" fill="#FFFFFF" opacity="0.85" />
                       </g>
-                      <!-- Droopy Eyelid -->
-                      <path class="chibi-lid chibi-lid--right" d="M84 52 Q91 57 98 55 L98 50 L84 50 Z" fill="#F7D5B9"
-                        stroke="#0D0D0D" stroke-width="2" />
+                      <!-- Droopy Cowl Eyelid -->
+                      <path class="chibi-lid chibi-lid--right" d="M84 49.5 Q92 55.5 100 52 L100 47 L84 47 Z"
+                        fill="#15181E" stroke="#15181E" stroke-width="1.5" />
                     </g>
 
-                    <!-- Thick Expressive Eyebrows -->
-                    <path class="chibi-brow chibi-brow--left" d="M57 49.5 Q64.5 46.5 72 49" stroke="#14161A"
-                      stroke-width="3.2" stroke-linecap="round" />
-                    <path class="chibi-brow chibi-brow--right" d="M84 49 Q91.5 46.5 99 49.5" stroke="#14161A"
-                      stroke-width="3.2" stroke-linecap="round" />
+                    <!-- Expressive Cowl Brow Ridges (Subtle Light Slate so Emotions Read Clearly) -->
+                    <path class="chibi-brow chibi-brow--left" d="M56 46 Q64 43.5 72 46.5" stroke="#6E7788"
+                      stroke-width="2.6" stroke-linecap="round" />
+                    <path class="chibi-brow chibi-brow--right" d="M84 46.5 Q92 43.5 100 46" stroke="#6E7788"
+                      stroke-width="2.6" stroke-linecap="round" />
                   </g>
 
-                  <!-- Cute Minimal Nose -->
-                  <path d="M76.5 64.5 Q78 67 79.8 64.5" stroke="#B68462" stroke-width="2" stroke-linecap="round" />
-
-                  <!-- Small Neat Moustache -->
-                  <path class="chibi-moustache"
-                    d="M68.5 72.5 C71.5 69.2, 75.5 69.5, 78 71 C80.5 69.5, 84.5 69.2, 87.5 72.5 C84.5 73.2, 80.5 72.8, 78 72.4 C75.5 72.8, 71.5 73.2, 68.5 72.5 Z"
-                    fill="#1C1E24" stroke="#0D0D0D" stroke-width="1.3" stroke-linejoin="round" />
+                  <!-- Cute Pointed Cowl Nose Tip -->
+                  <path d="M75 64 L78 68.5 L81 64 Z" fill="#15181E" />
 
                   <!-- Smooth Mood Mouths -->
-                  <path class="chibi-mouth chibi-mouth--happy" d="M71.5 76.5 Q78 81.8 84.5 76.5" stroke="#0D0D0D"
+                  <path class="chibi-mouth chibi-mouth--happy" d="M71 76.5 Q78 82.2 85 76.5" stroke="#0D0D0D"
                     stroke-width="2.4" stroke-linecap="round" />
-                  <path class="chibi-mouth chibi-mouth--excited" d="M70.5 75.5 Q78 85 85.5 75.5 Z" fill="#FFFFFF"
+                  <path class="chibi-mouth chibi-mouth--excited" d="M69.5 75.5 Q78 86 86.5 75.5 Z" fill="#FFFFFF"
                     stroke="#0D0D0D" stroke-width="2.3" stroke-linejoin="round" />
-                  <path class="chibi-mouth chibi-mouth--sad" d="M73 80.5 Q78 76.2 83 80.5" stroke="#0D0D0D"
+                  <path class="chibi-mouth chibi-mouth--sad" d="M72.5 81 Q78 76.2 83.5 81" stroke="#0D0D0D"
                     stroke-width="2.4" stroke-linecap="round" />
-                  <path class="chibi-mouth chibi-mouth--concerned" d="M72.5 78.5 Q75.2 76.5 78 78.5 Q80.8 80.5 83.5 78.5"
+                  <path class="chibi-mouth chibi-mouth--concerned" d="M72 78.5 Q75 76.5 78 78.5 Q81 80.5 84 78.5"
                     stroke="#0D0D0D" stroke-width="2.3" stroke-linecap="round" />
-
-                  <!-- Thick Messy Swept Front Black Hair (Signature Silhouette) -->
-                  <g class="chibi-hair-front">
-                    <path
-                      d="M44 54 C42 36, 52 19, 73 15 C90 12, 108 20, 114 37 C116 44, 114 52, 111 56 C108 46, 103 39, 96 36 C91 41, 82 43, 73 41 C68 45, 59 46, 52 43 C49 47, 47 51, 44 54 Z"
-                      fill="#14161A" stroke="#0D0D0D" stroke-width="3" stroke-linejoin="round" />
-                    <!-- Playful Messy Top Tuft & Wavy Highlights -->
-                    <path d="M58 24 C67 19, 79 18, 90 23" stroke="#313640" stroke-width="2.4" stroke-linecap="round" />
-                    <path d="M64 31 C74 28, 86 28, 96 32" stroke="#282C35" stroke-width="2" stroke-linecap="round" />
-                    <path d="M98 20 C105 23, 110 30, 111 37" stroke="#282C35" stroke-width="2" stroke-linecap="round" />
-                  </g>
                 </g>
               </g>
 
-              <!-- Articulated Left & Right Hands (Grip top border, wave hello/goodbye, raise in celebration) -->
+              <!-- Articulated Black Gloved Hands Gripping Upper Border of Form -->
               <g class="chibi-hand chibi-hand--left">
-                <rect x="44" y="99" width="19" height="14" rx="7" fill="#F7D5B9" stroke="#0D0D0D" stroke-width="2.8" />
-                <line x1="50" y1="103" x2="50" y2="111" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" />
-                <line x1="56" y1="103" x2="56" y2="111" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" />
+                <rect x="43" y="99" width="20" height="14.5" rx="7.2" fill="#191C22" stroke="#3C4250" stroke-width="2.4" />
+                <line x1="49.5" y1="103.5" x2="49.5" y2="111" stroke="#454C5C" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="56" y1="103.5" x2="56" y2="111" stroke="#454C5C" stroke-width="1.8" stroke-linecap="round" />
               </g>
 
               <g class="chibi-hand chibi-hand--right">
-                <rect x="93" y="99" width="19" height="14" rx="7" fill="#F7D5B9" stroke="#0D0D0D" stroke-width="2.8" />
-                <line x1="99" y1="103" x2="99" y2="111" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" />
-                <line x1="105" y1="103" x2="105" y2="111" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" />
+                <rect x="93" y="99" width="20" height="14.5" rx="7.2" fill="#191C22" stroke="#3C4250" stroke-width="2.4" />
+                <line x1="99.5" y1="103.5" x2="99.5" y2="111" stroke="#454C5C" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="106" y1="103.5" x2="106" y2="111" stroke="#454C5C" stroke-width="1.8" stroke-linecap="round" />
               </g>
             </svg>
           </div>
