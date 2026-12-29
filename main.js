@@ -152,15 +152,28 @@ function animateCounters() {
 
   if (!form || !contactRight || !submitBtn || !launchStage) return;
 
+  const speechTextEl = document.getElementById('batman-speech-text');
   const DEFAULT_BTN_LABEL = submitLabel ? submitLabel.textContent : 'Send Message →';
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const BATMAN_LINES = {
+    serious: "I'm Batman. Not your marketing strategy.",
+    happy: 'Finally. Someone with good taste.',
+    curious: "Tell me everything. I'm good at keeping secrets.",
+    excited: 'Do it. Gotham can wait.',
+    proud: 'Consider the signal received.',
+    sad: 'Not even a goodbye?'
+  };
 
   let isLaunching = false;
   let hasSubmitted = false;
   let stageTimers = [];
   let stateTimer = null;
   let typingTimer = null;
+  let blinkTimer = null;
+  let clickSeqTimers = [];
+  let isClickReacting = false;
   let lastTypeReactAt = 0;
   let hasEnteredOnce = false;
   let isBunnySad = false;
@@ -170,12 +183,47 @@ function animateCounters() {
     stageTimers = [];
   }
 
-  function setMascotState(state) {
-    if (!bunnyEl) return;
-    bunnyEl.setAttribute('data-state', state);
+  function setBatmanSpeech(text) {
+    if (!speechTextEl || !text || speechTextEl.textContent === text) return;
+    speechTextEl.classList.add('is-swapping');
+    setTimeout(() => {
+      speechTextEl.textContent = text;
+      speechTextEl.classList.remove('is-swapping');
+    }, 170);
   }
 
-  function setBunnyGaze(x, y, tiltDeg) {
+  function setMascotState(state, customLine) {
+    if (!bunnyEl) return;
+    bunnyEl.setAttribute('data-state', state);
+    if (customLine) {
+      setBatmanSpeech(customLine);
+    } else if (BATMAN_LINES[state]) {
+      setBatmanSpeech(BATMAN_LINES[state]);
+    }
+  }
+
+  function scheduleBatmanBlink() {
+    clearTimeout(blinkTimer);
+    if (!bunnyEl || prefersReducedMotion) return;
+    blinkTimer = setTimeout(() => {
+      if (bunnyEl.classList.contains('is-entered') && !isClickReacting && !bunnyEl.classList.contains('is-winking')) {
+        bunnyEl.classList.add('is-blinking');
+        setTimeout(() => bunnyEl.classList.remove('is-blinking'), 155);
+      }
+      scheduleBatmanBlink();
+    }, 3200 + Math.random() * 2600);
+  }
+
+  function triggerBatmanNod() {
+    if (!bunnyEl || prefersReducedMotion) return;
+    bunnyEl.classList.remove('is-nodding');
+    void bunnyEl.offsetWidth;
+    bunnyEl.classList.add('is-nodding');
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => bunnyEl.classList.remove('is-nodding'), 540);
+  }
+
+  function setBunnyGaze(x, y, tiltDeg = 0) {
     if (!bunnyEl) return;
     const cx = Math.max(-2.6, Math.min(2.6, x));
     const cy = Math.max(-2.2, Math.min(2.6, y));
@@ -185,9 +233,9 @@ function animateCounters() {
   }
 
   function setBunnyIdle() {
-    if (!bunnyEl) return;
-    bunnyEl.classList.remove('is-concerned', 'is-nodding');
-    setMascotState(prefersReducedMotion ? 'happy' : 'idle');
+    if (!bunnyEl || isClickReacting) return;
+    bunnyEl.classList.remove('is-concerned', 'is-nodding', 'is-winking');
+    setMascotState('serious');
   }
 
   function triggerMascotWelcome() {
@@ -195,54 +243,54 @@ function animateCounters() {
     clearTimeout(stateTimer);
     isBunnySad = false;
     bunnyEl.classList.add('is-entered');
-    bunnyEl.classList.remove('is-concerned', 'is-nodding');
+    bunnyEl.classList.remove('is-concerned', 'is-nodding', 'is-winking');
     setBunnyGaze(0, 0, 0);
-    setMascotState('peeking');
+    setMascotState('happy');
+    scheduleBatmanBlink();
 
     if (prefersReducedMotion) return;
     stateTimer = setTimeout(() => {
-      if (!isBunnySad && !isLaunching && !bunnyEl.classList.contains('is-concerned')) {
+      if (!isBunnySad && !isLaunching && !isFormFocused && !isClickReacting) {
         setBunnyIdle();
       }
-    }, 1250);
+    }, 3400);
   }
 
   function triggerBunnyExcited() {
-    if (!bunnyEl) return;
+    if (!bunnyEl || isClickReacting) return;
     clearTimeout(stateTimer);
     isBunnySad = false;
     bunnyEl.classList.add('is-entered');
     bunnyEl.classList.remove('is-concerned', 'is-nodding');
-    setMascotState('excited');
+    setMascotState('happy');
 
     if (prefersReducedMotion) return;
     stateTimer = setTimeout(() => {
-      if (!isBunnySad && !isLaunching && !bunnyEl.classList.contains('is-concerned')) {
+      if (!isBunnySad && !isLaunching && !isFormFocused && !isClickReacting) {
         setBunnyIdle();
       }
-    }, 950);
+    }, 2400);
   }
 
   function setBunnySad(sad) {
     if (!bunnyEl || isBunnySad === sad) return;
-    // After successful submission, wave goodbye instead of getting sad
-    if (sad && hasSubmitted) {
-      clearTimeout(stateTimer);
-      setBunnyGaze(0, 0, 4);
-      setMascotState('goodbye');
-      return;
-    }
-
     isBunnySad = sad;
     clearTimeout(stateTimer);
 
     if (sad) {
-      bunnyEl.classList.remove('is-concerned', 'is-nodding');
+      bunnyEl.classList.remove('is-concerned', 'is-nodding', 'is-winking');
       setBunnyGaze(0, 2.2, -4);
       setMascotState('sad');
     } else {
       setBunnyGaze(0, 0, 0);
-      triggerBunnyExcited();
+      setMascotState('happy');
+      if (!prefersReducedMotion) {
+        stateTimer = setTimeout(() => {
+          if (!isBunnySad && !isLaunching && !isFormFocused && !isClickReacting) {
+            setBunnyIdle();
+          }
+        }, 2800);
+      }
     }
   }
 
@@ -250,14 +298,9 @@ function animateCounters() {
     if (!bunnyEl) return;
     clearTimeout(stateTimer);
     if (concerned) {
-      bunnyEl.classList.remove('is-nodding');
-      void bunnyEl.offsetWidth;
-      bunnyEl.classList.add('is-concerned');
-    } else {
-      bunnyEl.classList.remove('is-concerned');
-      if (!isBunnySad && !isLaunching) {
-        setBunnyIdle();
-      }
+      setMascotState('serious', 'Check the fields. Even Batman needs details.');
+    } else if (!isBunnySad && !isLaunching) {
+      setBunnyIdle();
     }
   }
 
@@ -266,9 +309,65 @@ function animateCounters() {
     hasSubmitted = true;
     clearTimeout(stateTimer);
     isBunnySad = false;
-    setBunnyGaze(0, -1.5, 0);
-    bunnyEl.classList.remove('is-concerned', 'is-nodding');
-    setMascotState('celebrating');
+    setBunnyGaze(0, -1, 0);
+    bunnyEl.classList.remove('is-concerned', 'is-blinking');
+    setMascotState('proud');
+    triggerBatmanNod();
+    if (!prefersReducedMotion) {
+      setTimeout(() => {
+        bunnyEl.classList.add('is-winking');
+        setTimeout(() => bunnyEl.classList.remove('is-winking'), 360);
+      }, 260);
+    }
+  }
+
+  // Direct Click / Tap Reaction on Batman (Surprised -> Restrained Smile -> Playful Wink -> Resting)
+  function triggerBatmanClickReaction() {
+    if (!bunnyEl || isLaunching || isClickReacting) return;
+    clickSeqTimers.forEach(clearTimeout);
+    clickSeqTimers = [];
+
+    if (prefersReducedMotion) {
+      setMascotState('happy');
+      return;
+    }
+
+    isClickReacting = true;
+    clearTimeout(stateTimer);
+    bunnyEl.classList.remove('is-blinking', 'is-winking');
+    setMascotState('surprised');
+
+    clickSeqTimers.push(setTimeout(() => {
+      setMascotState('happy');
+    }, 300));
+
+    clickSeqTimers.push(setTimeout(() => {
+      bunnyEl.classList.add('is-winking');
+    }, 640));
+
+    clickSeqTimers.push(setTimeout(() => {
+      bunnyEl.classList.remove('is-winking');
+    }, 1020));
+
+    clickSeqTimers.push(setTimeout(() => {
+      isClickReacting = false;
+      if (!isBunnySad && !isLaunching && !isFormFocused) {
+        setBunnyIdle();
+      }
+    }, 1450));
+  }
+
+  if (bunnyEl) {
+    bunnyEl.addEventListener('click', e => {
+      e.stopPropagation();
+      triggerBatmanClickReaction();
+    });
+    bunnyEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerBatmanClickReaction();
+      }
+    });
   }
 
   function hideErrorBanner() {
@@ -357,27 +456,46 @@ function animateCounters() {
         setBunnyGaze(gx, gy, tilt);
       });
     });
+    contactSection.addEventListener('mouseleave', e => {
+      if (isLaunching || !hasEnteredOnce || hasSubmitted) return;
+      const rect = bunnyEl.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width / 2);
+      const dy = e.clientY - (rect.top + rect.height / 2);
+      const dist = Math.hypot(dx, dy) || 1;
+      setBunnyGaze((dx / dist) * 2.4, (dy / dist) * 2.0, Math.max(-5, Math.min(5, dx / 90)));
+      setBunnySad(true);
+    });
+
+    contactSection.addEventListener('mouseenter', () => {
+      if (isBunnySad && !isLaunching) {
+        setBunnySad(false);
+      }
+    });
   }
 
-  // Hovering Submit Button -> Visibly Excited Anticipation
+  // Hovering Submit Button -> Excited Anticipation ("Do it. Gotham can wait.")
   if (submitBtn && bunnyEl && isFinePointer) {
     submitBtn.addEventListener('mouseenter', () => {
-      if (isLaunching || isBunnySad) return;
+      if (isLaunching || isBunnySad || isClickReacting) return;
       setBunnyGaze(0.5, 2.2, 2);
       setMascotState('excited');
     });
     submitBtn.addEventListener('mouseleave', () => {
-      if (isLaunching || isBunnySad) return;
-      setBunnyIdle();
+      if (isLaunching || isBunnySad || isClickReacting) return;
+      if (isFormFocused) {
+        setMascotState('curious');
+      } else {
+        setBunnyIdle();
+      }
     });
   }
 
   // Subtle curiosity on field focus + approving nod on typing
   const fieldLookMap = [
-    { id: 'cf-name', x: -1.6, y: 2.2, tilt: -5 },
-    { id: 'cf-email', x: 2.2, y: 2.0, tilt: 4.5 },
+    { id: 'cf-name', x: -1.6, y: 2.2, tilt: -4.5 },
+    { id: 'cf-email', x: 2.2, y: 2.0, tilt: 4 },
     { id: 'cf-service', x: 0.4, y: 2.4, tilt: 2 },
-    { id: 'cf-message', x: 0, y: 2.6, tilt: -2 }
+    { id: 'cf-message', x: 0, y: 2.6, tilt: -3.5 }
   ];
 
   fieldLookMap.forEach(({ id, x, y, tilt }) => {
@@ -387,14 +505,13 @@ function animateCounters() {
     field.addEventListener('focus', () => {
       if (isLaunching) return;
       if (isBunnySad) setBunnySad(false);
-      // Curious head tilt when typing a message; excited & attentive on other fields
-      setMascotState(id === 'cf-message' ? 'curious' : 'excited');
-      setBunnyGaze(x, y, id === 'cf-message' ? -6 : tilt);
+      setMascotState('curious');
+      setBunnyGaze(x, y, tilt);
     });
 
     field.addEventListener('blur', () => {
       setTimeout(() => {
-        if (!form.contains(document.activeElement) && !isBunnySad && !isLaunching) {
+        if (!form.contains(document.activeElement) && !isBunnySad && !isLaunching && !isClickReacting) {
           setBunnyGaze(0, 0, 0);
           setBunnyIdle();
         }
@@ -403,21 +520,15 @@ function animateCounters() {
 
     const onEngage = () => {
       hideErrorBanner();
-      if (bunnyEl && bunnyEl.classList.contains('is-concerned')) {
-        setBunnyConcerned(false);
-      }
       if (!bunnyEl || prefersReducedMotion || isLaunching || isBunnySad) return;
+      if (bunnyEl.getAttribute('data-state') !== 'curious') {
+        setMascotState('curious');
+      }
 
       const now = performance.now();
-      if (now - lastTypeReactAt > 1400) {
+      if (now - lastTypeReactAt > 1600) {
         lastTypeReactAt = now;
-        clearTimeout(typingTimer);
-        bunnyEl.classList.remove('is-nodding');
-        void bunnyEl.offsetWidth;
-        bunnyEl.classList.add('is-nodding');
-        typingTimer = setTimeout(() => {
-          bunnyEl.classList.remove('is-nodding');
-        }, 440);
+        triggerBatmanNod();
       }
     };
 
@@ -706,7 +817,7 @@ function animateCounters() {
       launchStage.classList.remove('is-flying', 'is-confirmed');
       void launchStage.offsetWidth; // allow clean replay
       launchStage.classList.add('is-folding');
-    }, 460));
+    }, 780));
 
     // Stage 4: Airplane takes off diagonally with yellow/violet motion trail
     stageTimers.push(setTimeout(() => {
@@ -756,6 +867,346 @@ function animateCounters() {
   }
 })();
 
+// ── INTERACTIVE EDITORIAL STUDIO DESK PORTFOLIO (#work on index.html) ──
+(function initWorkStudioDesk() {
+  const workSection = document.getElementById('work');
+  const board = document.getElementById('work-desk-board');
+  if (!workSection || !board) return;
+
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isFinePointer =
+    window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const shells = [
+    {
+      shell: document.getElementById('desk-shell-arcopus'),
+      card: document.getElementById('work-2'),
+      dx: 0, dy: 0, rot: 0, vx: 0, vy: 0, vrot: 0, tx: 0, ty: 0, trot: 0
+    },
+    {
+      shell: document.getElementById('desk-shell-hunnybee'),
+      card: document.getElementById('work-3'),
+      dx: 0, dy: 0, rot: 0, vx: 0, vy: 0, vrot: 0, tx: 0, ty: 0, trot: 0
+    }
+  ].filter(item => item.shell && item.card);
+
+  const polaroidWrap = document.getElementById('desk-polaroid-wrap');
+  const polaroidBtn = document.getElementById('desk-dog-polaroid');
+  const dogCaptionEl = document.getElementById('desk-dog-caption-text');
+  const eyesBtn = document.getElementById('desk-eyes-btn');
+  const pupilLeft = document.getElementById('desk-pupil-left');
+  const pupilRight = document.getElementById('desk-pupil-right');
+
+  const DOG_DEFAULT_CAPTION = 'More projects cooking...';
+  const DOG_BOOP_CAPTION = "Yes, you're interested! Here's a flower for your patience. (More projects uploading soon, we promise!)";
+
+  let springRaf = null;
+  let eyeRaf = null;
+  let dogResetTimer = null;
+  let blinkTimer = null;
+
+  // Eye tracking state (~120ms smooth interpolation)
+  let eyeTX = 0, eyeTY = 0, eyeX = 0, eyeY = 0;
+  let isEyeTargetLocked = false;
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  // 1. Damped Spring Physics for Card Drag Release & Neighbor Reaction
+  function stepCardSprings() {
+    let active = false;
+    const k = 0.14;
+    const damp = 0.76;
+
+    for (let i = 0; i < shells.length; i++) {
+      const s = shells[i];
+      s.vx = (s.vx + (s.tx - s.dx) * k) * damp;
+      s.vy = (s.vy + (s.ty - s.dy) * k) * damp;
+      s.vrot = (s.vrot + (s.trot - s.rot) * k) * damp;
+      s.dx += s.vx;
+      s.dy += s.vy;
+      s.rot += s.vrot;
+
+      if (Math.abs(s.tx - s.dx) < 0.05 && Math.abs(s.vx) < 0.05) { s.dx = s.tx; s.vx = 0; }
+      if (Math.abs(s.ty - s.dy) < 0.05 && Math.abs(s.vy) < 0.05) { s.dy = s.ty; s.vy = 0; }
+      if (Math.abs(s.trot - s.rot) < 0.02 && Math.abs(s.vrot) < 0.02) { s.rot = s.trot; s.vrot = 0; }
+
+      s.shell.style.setProperty('--drag-x', `${s.dx.toFixed(2)}px`);
+      s.shell.style.setProperty('--drag-y', `${s.dy.toFixed(2)}px`);
+      s.shell.style.setProperty('--drag-rot', `${s.rot.toFixed(2)}deg`);
+
+      if (s.vx !== 0 || s.vy !== 0 || s.vrot !== 0 || s.dx !== s.tx || s.dy !== s.ty) {
+        active = true;
+      }
+    }
+
+    if (active) {
+      springRaf = requestAnimationFrame(stepCardSprings);
+    } else {
+      springRaf = null;
+    }
+  }
+
+  function ensureSpringRaf() {
+    if (!springRaf && !prefersReducedMotion) {
+      springRaf = requestAnimationFrame(stepCardSprings);
+    }
+  }
+
+  // 2. Eye Tracking Interpolation (~120ms) + Blinking + Wink
+  function stepEyes() {
+    eyeX += (eyeTX - eyeX) * 0.15;
+    eyeY += (eyeTY - eyeY) * 0.15;
+    if (Math.abs(eyeTX - eyeX) < 0.03) eyeX = eyeTX;
+    if (Math.abs(eyeTY - eyeY) < 0.03) eyeY = eyeTY;
+
+    const t = `translate(${eyeX.toFixed(2)} ${eyeY.toFixed(2)})`;
+    if (pupilLeft) pupilLeft.setAttribute('transform', t);
+    if (pupilRight) pupilRight.setAttribute('transform', t);
+
+    if (eyeX !== eyeTX || eyeY !== eyeTY) {
+      eyeRaf = requestAnimationFrame(stepEyes);
+    } else {
+      eyeRaf = null;
+    }
+  }
+
+  function lookEyesAtClient(clientX, clientY) {
+    if (!eyesBtn || prefersReducedMotion) return;
+    const r = eyesBtn.getBoundingClientRect();
+    if (!r.width) return;
+    const dx = clientX - (r.left + r.width / 2);
+    const dy = clientY - (r.top + r.height / 2);
+    const angle = Math.atan2(dy, dx);
+    const dist = Math.min(1, Math.hypot(dx, dy) / 220);
+    eyeTX = Math.cos(angle) * 9.5 * dist;
+    eyeTY = Math.sin(angle) * 11 * dist;
+    if (!eyeRaf) eyeRaf = requestAnimationFrame(stepEyes);
+  }
+
+  function lookEyesAtElement(el) {
+    if (!el || prefersReducedMotion) return;
+    const r = el.getBoundingClientRect();
+    lookEyesAtClient(r.left + r.width / 2, r.top + r.height / 2);
+  }
+
+  function resetEyes() {
+    eyeTX = 0;
+    eyeTY = 0;
+    if (!eyeRaf && !prefersReducedMotion) eyeRaf = requestAnimationFrame(stepEyes);
+  }
+
+  function scheduleEyeBlink() {
+    clearTimeout(blinkTimer);
+    if (!eyesBtn || prefersReducedMotion) return;
+    blinkTimer = setTimeout(() => {
+      if (!eyesBtn.classList.contains('is-winking') && !eyesBtn.classList.contains('is-surprised')) {
+        eyesBtn.classList.add('is-blinking');
+        setTimeout(() => eyesBtn.classList.remove('is-blinking'), 165);
+      }
+      scheduleEyeBlink();
+    }, 3200 + Math.random() * 2400);
+  }
+  scheduleEyeBlink();
+
+  if (eyesBtn) {
+    eyesBtn.addEventListener('click', () => {
+      eyesBtn.classList.remove('is-blinking');
+      eyesBtn.classList.add('is-winking');
+      setTimeout(() => eyesBtn.classList.remove('is-winking'), 380);
+    });
+  }
+
+  if (isFinePointer && !prefersReducedMotion) {
+    workSection.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' || isEyeTargetLocked) return;
+      lookEyesAtClient(e.clientX, e.clientY);
+    });
+    workSection.addEventListener('pointerleave', () => {
+      isEyeTargetLocked = false;
+      resetEyes();
+    });
+  }
+
+  // 3. Project Cards: Perspective Tilt, Controlled Drag (±36px), Neighbor Reaction & Clean Navigation
+  shells.forEach((item, idx) => {
+    const other = shells[idx === 0 ? 1 : 0];
+    let dragging = false;
+    let startX = 0, startY = 0;
+    let movedDist = 0;
+    let tiltRaf = null;
+
+    function resetTilt() {
+      item.card.classList.remove('is-tilting');
+      item.card.style.setProperty('--tilt-rx', '0deg');
+      item.card.style.setProperty('--tilt-ry', '0deg');
+      item.card.style.setProperty('--sx', '10px');
+      item.card.style.setProperty('--sy', '10px');
+    }
+
+    if (isFinePointer && !prefersReducedMotion) {
+      item.card.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'touch') return;
+        isEyeTargetLocked = true;
+        lookEyesAtElement(item.card);
+      });
+
+      item.card.addEventListener('pointerleave', () => {
+        isEyeTargetLocked = false;
+        if (!dragging) resetTilt();
+      });
+
+      item.card.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch' || dragging || tiltRaf) return;
+        const cx = e.clientX, cy = e.clientY;
+        tiltRaf = requestAnimationFrame(() => {
+          tiltRaf = null;
+          if (dragging) return;
+          const r = item.card.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const nx = clamp(((cx - r.left) / r.width) * 2 - 1, -1, 1);
+          const ny = clamp(((cy - r.top) / r.height) * 2 - 1, -1, 1);
+          item.card.classList.add('is-tilting');
+          item.card.style.setProperty('--tilt-rx', `${(-ny * 4.2).toFixed(2)}deg`);
+          item.card.style.setProperty('--tilt-ry', `${(nx * 4.5).toFixed(2)}deg`);
+          item.card.style.setProperty('--sx', `${(14 - nx * 5).toFixed(1)}px`);
+          item.card.style.setProperty('--sy', `${(16 - ny * 5).toFixed(1)}px`);
+        });
+      });
+    }
+
+    // Controlled Drag on Desktop (Touch preserves normal scrolling + reveals color on tap)
+    item.card.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      if (e.pointerType === 'touch') {
+        item.card.classList.add('is-color-revealed');
+        return;
+      }
+      if (prefersReducedMotion) return;
+
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      movedDist = 0;
+      item.shell.classList.add('is-elevated');
+      try { item.card.setPointerCapture(e.pointerId); } catch { }
+    });
+
+    item.card.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      movedDist = Math.max(movedDist, Math.hypot(dx, dy));
+
+      if (movedDist > 7) {
+        item.card.classList.add('is-dragging');
+        const clampedX = clamp(dx * 0.62, -36, 36);
+        const clampedY = clamp(dy * 0.62, -32, 32);
+        item.tx = clampedX;
+        item.ty = clampedY;
+        item.trot = clamp(clampedX * 0.14, -5, 5);
+
+        // Subtle physical reaction on neighboring card
+        if (other) {
+          other.tx = clamp(clampedX * 0.18, -7, 7);
+          other.ty = clamp(clampedY * 0.14, -5, 5);
+          other.trot = clamp(-clampedX * 0.04, -1.5, 1.5);
+        }
+        ensureSpringRaf();
+      }
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      item.card.classList.remove('is-dragging');
+      item.shell.classList.remove('is-elevated');
+      try { item.card.releasePointerCapture(e.pointerId); } catch { }
+
+      item.tx = 0; item.ty = 0; item.trot = 0;
+      if (other) { other.tx = 0; other.ty = 0; other.trot = 0; }
+      resetTilt();
+      ensureSpringRaf();
+
+      // Distinguish normal click (< 8px) from drag gesture
+      if (movedDist < 8) {
+        const href = item.card.getAttribute('data-href');
+        if (href) window.location.href = href;
+      }
+    }
+
+    item.card.addEventListener('pointerup', endDrag);
+    item.card.addEventListener('pointercancel', endDrag);
+
+    item.card.addEventListener('click', e => {
+      // Touch tap or reduced-motion click navigation
+      if (e.pointerType === 'touch' || prefersReducedMotion) {
+        const href = item.card.getAttribute('data-href');
+        if (href) window.location.href = href;
+      }
+    });
+
+    item.card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const href = item.card.getAttribute('data-href');
+        if (href) window.location.href = href;
+      }
+    });
+  });
+
+  // 4. Dog Polaroid Interaction (Nose Boop Recoil + Flower Petals + Fixed-Height Caption Swap)
+  function swapDogCaption(text) {
+    if (!dogCaptionEl || dogCaptionEl.textContent === text) return;
+    dogCaptionEl.classList.add('is-swapping');
+    setTimeout(() => {
+      dogCaptionEl.textContent = text;
+      dogCaptionEl.classList.remove('is-swapping');
+    }, 220);
+  }
+
+  if (polaroidBtn && polaroidWrap) {
+    if (isFinePointer && !prefersReducedMotion) {
+      polaroidBtn.addEventListener('pointerenter', () => {
+        isEyeTargetLocked = true;
+        lookEyesAtElement(polaroidBtn);
+      });
+      polaroidBtn.addEventListener('pointerleave', () => {
+        isEyeTargetLocked = false;
+      });
+    }
+
+    polaroidBtn.addEventListener('click', () => {
+      polaroidBtn.classList.add('is-revealed');
+      if (!prefersReducedMotion) {
+        polaroidBtn.classList.remove('is-booped');
+        void polaroidBtn.offsetWidth;
+        polaroidBtn.classList.add('is-booped');
+        setTimeout(() => polaroidBtn.classList.remove('is-booped'), 540);
+
+        polaroidWrap.classList.remove('is-petals-active');
+        void polaroidWrap.offsetWidth;
+        polaroidWrap.classList.add('is-petals-active');
+        setTimeout(() => polaroidWrap.classList.remove('is-petals-active'), 1150);
+
+        if (eyesBtn) {
+          lookEyesAtElement(polaroidBtn);
+          eyesBtn.classList.add('is-surprised');
+          setTimeout(() => eyesBtn.classList.remove('is-surprised'), 480);
+        }
+      }
+
+      swapDogCaption(DOG_BOOP_CAPTION);
+      clearTimeout(dogResetTimer);
+      dogResetTimer = setTimeout(() => {
+        swapDogCaption(DOG_DEFAULT_CAPTION);
+        polaroidBtn.classList.remove('is-revealed');
+      }, 4200);
+    });
+  }
+})();
+
+// ── CONTACT POINTER HIGHLIGHT (Aceternity-inspired) ──
 // ░░ CONTACT POINTER HIGHLIGHT (Aceternity-inspired) ░░
 (function initContactPointerHighlight() {
   const contactSection = document.getElementById('contact');
@@ -1493,7 +1944,7 @@ if (processSteps.length > 0) {
     });
   }
 
-  // 3. Accordion, 3D Card Tilt, Mini-Demo Parallax & Mobile Tap Expansion
+  // 3. Stable Row-Level Hover Detection (With Boundary Hysteresis, 90ms Intent & 110ms Exit Tolerance)
   function resetCardTransforms(card) {
     card.classList.remove('is-tilting');
     card.style.setProperty('--sp-rx', '0deg');
@@ -1504,52 +1955,149 @@ if (processSteps.length > 0) {
     card.style.setProperty('--demo-py', '0px');
   }
 
+  let currentActiveCard = null;
+  let intentTimer = null;
+  let exitTimer = null;
+  let pendingCard = null;
+
   function setDesktopActiveCard(activeCard) {
-    const activeRow = activeCard ? activeCard.closest('.sp-accordion') : null;
+    if (currentActiveCard === activeCard) return;
+    currentActiveCard = activeCard || null;
+
+    const activeRow = currentActiveCard ? currentActiveCard.closest('.sp-accordion') : null;
     accordions.forEach(row => {
       row.classList.toggle('has-active', row === activeRow);
     });
     cards.forEach(card => {
-      const isCurrent = card === activeCard;
+      const isCurrent = card === currentActiveCard;
       card.classList.toggle('is-active', isCurrent);
       if (!isCurrent) resetCardTransforms(card);
     });
   }
 
+  function scheduleActiveCard(nextCard, delayMs) {
+    clearTimeout(exitTimer);
+    if (nextCard === currentActiveCard) {
+      clearTimeout(intentTimer);
+      pendingCard = null;
+      return;
+    }
+    if (nextCard === pendingCard) return;
+
+    clearTimeout(intentTimer);
+    pendingCard = nextCard;
+    intentTimer = setTimeout(() => {
+      pendingCard = null;
+      setDesktopActiveCard(nextCard);
+    }, delayMs);
+  }
+
+  function scheduleRowExit() {
+    clearTimeout(intentTimer);
+    pendingCard = null;
+    clearTimeout(exitTimer);
+    exitTimer = setTimeout(() => {
+      setDesktopActiveCard(null);
+    }, 110);
+  }
+
+  // Compute target card index from static row-level horizontal ratio with hysteresis buffer
+  // Prevents expanding/contracting card borders from ever oscillating under a stationary cursor
+  function resolveCardFromRowX(row, rowCards, clientX) {
+    const rect = row.getBoundingClientRect();
+    if (!rect.width || rowCards.length !== 3) return null;
+    const u = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const activeIdx = rowCards.indexOf(currentActiveCard);
+
+    if (activeIdx === 0) {
+      // Card 0 spans ~0..54%; require crossing 56% to switch to Card 1, 79% to Card 2
+      if (u < 0.56) return rowCards[0];
+      return u < 0.79 ? rowCards[1] : rowCards[2];
+    }
+    if (activeIdx === 1) {
+      // Card 1 spans ~23..77%; require crossing <21% for Card 0 or >79% for Card 2
+      if (u < 0.21) return rowCards[0];
+      if (u > 0.79) return rowCards[2];
+      return rowCards[1];
+    }
+    if (activeIdx === 2) {
+      // Card 2 spans ~46..100%; require crossing <44% to switch to Card 1, <21% to Card 0
+      if (u > 0.44) return rowCards[2];
+      return u < 0.21 ? rowCards[0] : rowCards[1];
+    }
+
+    // No active card in this row: equal static thirds
+    if (u < 1 / 3) return rowCards[0];
+    if (u < 2 / 3) return rowCards[1];
+    return rowCards[2];
+  }
+
+  accordions.forEach(row => {
+    const rowCards = Array.from(row.querySelectorAll('.sp-card'));
+    if (!isFinePointer) return;
+
+    row.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch' || window.innerWidth <= 980) return;
+      clearTimeout(exitTimer);
+      const target = resolveCardFromRowX(row, rowCards, e.clientX);
+      if (target) scheduleActiveCard(target, 85);
+    });
+
+    row.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' || window.innerWidth <= 980) return;
+      clearTimeout(exitTimer);
+      const target = resolveCardFromRowX(row, rowCards, e.clientX);
+      if (target) {
+        // First activation in a resting row or intentional switch between cards
+        scheduleActiveCard(target, currentActiveCard ? 95 : 80);
+      }
+    });
+
+    row.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'touch' || window.innerWidth <= 980) return;
+      scheduleRowExit();
+    });
+
+    row.addEventListener('focusout', () => {
+      setTimeout(() => {
+        if (!row.contains(document.activeElement) && window.innerWidth > 980) {
+          scheduleRowExit();
+        }
+      }, 40);
+    });
+  });
+
   cards.forEach(card => {
     let cardTiltRaf = null;
 
     if (isFinePointer) {
-      card.addEventListener('mouseenter', () => {
-        if (window.innerWidth > 980) {
-          setDesktopActiveCard(card);
-        }
-      });
-
       card.addEventListener('focusin', () => {
         if (window.innerWidth > 980) {
+          clearTimeout(intentTimer);
+          clearTimeout(exitTimer);
           setDesktopActiveCard(card);
         }
       });
 
       if (!prefersReducedMotion) {
-        card.addEventListener('mousemove', e => {
-          if (window.innerWidth <= 980) return;
+        card.addEventListener('pointermove', e => {
+          if (e.pointerType === 'touch' || window.innerWidth <= 980) return;
+          if (card !== currentActiveCard) return; // Only tilt the active expanded card
           const cx = e.clientX;
           const cy = e.clientY;
           if (cardTiltRaf) return;
 
           cardTiltRaf = requestAnimationFrame(() => {
             cardTiltRaf = null;
-            if (window.innerWidth <= 980) return;
+            if (window.innerWidth <= 980 || card !== currentActiveCard) return;
             const rect = card.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
 
             const nx = Math.max(-1, Math.min(1, ((cx - rect.left) / rect.width) * 2 - 1));
             const ny = Math.max(-1, Math.min(1, ((cy - rect.top) / rect.height) * 2 - 1));
 
-            const rx = (-ny * 3.0).toFixed(2);
-            const ry = (nx * 3.2).toFixed(2);
+            const rx = (-ny * 2.6).toFixed(2);
+            const ry = (nx * 2.8).toFixed(2);
             const sx = (7 - nx * 4).toFixed(1);
             const sy = (7 - ny * 4).toFixed(1);
             const dpx = (nx * 6).toFixed(1);
@@ -1566,39 +2114,725 @@ if (processSteps.length > 0) {
         });
       }
 
-      card.addEventListener('mouseleave', () => {
+      card.addEventListener('pointerleave', () => {
         resetCardTransforms(card);
       });
     }
 
-    // Mobile & Tablet Tap-to-Expand (does not hijack CTA link clicks)
+    // Mobile & Tablet Tap-to-Expand (does not hijack CTA link or internal demo control clicks)
     card.addEventListener('click', e => {
-      if (e.target.closest('a, button')) return;
+      if (e.target.closest('a, button, .sp-demo-stage--interactive')) return;
       if (window.innerWidth > 980 && isFinePointer) return;
 
       const nextExpanded = !card.classList.contains('is-expanded');
       cards.forEach(c => c.classList.remove('is-expanded'));
       if (nextExpanded) {
         card.classList.add('is-expanded');
+        onCardActivated(card);
       }
     });
   });
 
-  accordions.forEach(row => {
-    if (!isFinePointer) return;
-    row.addEventListener('mouseleave', () => {
-      if (window.innerWidth > 980) {
-        setDesktopActiveCard(null);
+  // ── 3B. INTERACTIVE ROW-2 MINIATURE PRODUCT DEMOS (Isolated From Card Hover State) ──
+  const phoneDevice = document.getElementById('sp-phone-device');
+  const phoneAppView = document.getElementById('sp-phone-appview');
+  const phoneAppTitle = document.getElementById('sp-appview-title');
+  const phoneAppBody = document.getElementById('sp-appview-body');
+  const phoneBackBtn = document.getElementById('sp-phone-back');
+  const phoneBuildBtn = document.getElementById('sp-phone-build-btn');
+  const phoneCompileStep = document.getElementById('sp-compile-step');
+  const phoneCompileBar = document.getElementById('sp-compile-bar');
+  const phoneBatFill = document.getElementById('sp-phone-battery-fill');
+  const phoneBatPct = document.getElementById('sp-phone-battery-pct');
+
+  const MINI_APPS = {
+    camera: {
+      title: 'Camera',
+      html: '<div class="sp-mini-cam"><span class="sp-mini-cam-dot"></span></div>'
+    },
+    messages: {
+      title: 'Messages',
+      html: '<span class="sp-mini-bubble sp-mini-bubble--in">Ship it today?</span><span class="sp-mini-bubble sp-mini-bubble--out">Already live.</span>'
+    },
+    gallery: {
+      title: 'Gallery',
+      html: '<div class="sp-mini-gallery"><span></span><span></span><span></span><span></span></div>'
+    },
+    music: {
+      title: 'Music',
+      html: '<div class="sp-mini-eq"><i></i><i></i><i></i><i></i></div>'
+    },
+    settings: {
+      title: 'Settings',
+      html: '<div class="sp-mini-row"><span>Dark Mode</span><span class="sp-mini-toggle"></span></div><div class="sp-mini-row"><span>Zero Lag</span><span class="sp-mini-toggle"></span></div>'
+    },
+    notes: {
+      title: 'Notes',
+      html: '<div class="sp-mini-row"><span>✓ Smooth 60fps</span></div><div class="sp-mini-row"><span>✓ Battery happy</span></div>'
+    }
+  };
+
+  let phoneCompileTimers = [];
+  let isPhoneCompiling = false;
+
+  function clearPhoneCompile() {
+    phoneCompileTimers.forEach(clearTimeout);
+    phoneCompileTimers = [];
+    isPhoneCompiling = false;
+  }
+
+  function closePhoneApp() {
+    if (!phoneDevice) return;
+    phoneDevice.classList.remove('has-open-app');
+    if (phoneAppView) phoneAppView.setAttribute('aria-hidden', 'true');
+  }
+
+  function openPhoneApp(appKey) {
+    if (!phoneDevice || !MINI_APPS[appKey]) return;
+    clearPhoneCompile();
+    phoneDevice.classList.remove('is-compiling');
+    if (phoneAppTitle) phoneAppTitle.textContent = MINI_APPS[appKey].title;
+    if (phoneAppBody) phoneAppBody.innerHTML = MINI_APPS[appKey].html;
+    phoneDevice.classList.add('has-open-app');
+    if (phoneAppView) phoneAppView.setAttribute('aria-hidden', 'false');
+  }
+
+  function runPhoneBuild() {
+    if (!phoneDevice || isPhoneCompiling) return;
+    closePhoneApp();
+    isPhoneCompiling = true;
+    phoneDevice.classList.add('is-compiling');
+    if (phoneBatFill) phoneBatFill.style.width = '28%';
+    if (phoneBatPct) phoneBatPct.textContent = '28%';
+    if (phoneBuildBtn) phoneBuildBtn.textContent = 'COMPILING...';
+    if (phoneCompileStep) phoneCompileStep.textContent = 'COMPILING...';
+    if (phoneCompileBar) phoneCompileBar.style.width = '34%';
+
+    phoneCompileTimers.push(setTimeout(() => {
+      if (phoneBuildBtn) phoneBuildBtn.textContent = 'OPTIMIZING...';
+      if (phoneCompileStep) phoneCompileStep.textContent = 'OPTIMIZING...';
+      if (phoneCompileBar) phoneCompileBar.style.width = '78%';
+      if (phoneBatFill) phoneBatFill.style.width = '76%';
+      if (phoneBatPct) phoneBatPct.textContent = '76%';
+    }, 420));
+
+    phoneCompileTimers.push(setTimeout(() => {
+      if (phoneCompileStep) phoneCompileStep.textContent = 'BUILD SUCCESSFUL';
+      if (phoneCompileBar) phoneCompileBar.style.width = '100%';
+      if (phoneBatFill) phoneBatFill.style.width = '100%';
+      if (phoneBatPct) phoneBatPct.textContent = '100%';
+    }, 860));
+
+    phoneCompileTimers.push(setTimeout(() => {
+      phoneDevice.classList.remove('is-compiling');
+      if (phoneBuildBtn) phoneBuildBtn.textContent = 'BATTERY APPROVED';
+      isPhoneCompiling = false;
+    }, 1300));
+  }
+
+  if (phoneDevice) {
+    phoneDevice.querySelectorAll('.sp-app-tile').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        openPhoneApp(btn.getAttribute('data-app'));
+      });
+    });
+    if (phoneBackBtn) {
+      phoneBackBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        closePhoneApp();
+      });
+    }
+    if (phoneBuildBtn) {
+      phoneBuildBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        runPhoneBuild();
+      });
+    }
+  }
+
+  // Card 05: Responsive Browser Demo
+  const browserDemo = document.getElementById('sp-browser-demo');
+  const browserStatus = document.getElementById('sp-browser-status');
+  const browserLoader = document.getElementById('sp-browser-loader-bar');
+  const deviceBtns = browserDemo ? Array.from(browserDemo.querySelectorAll('.sp-dev-btn')) : [];
+  let webIntroTimers = [];
+  let webManual = false;
+
+  function setBrowserDevice(dev) {
+    if (!browserDemo) return;
+    browserDemo.setAttribute('data-device', dev);
+    deviceBtns.forEach(b => b.classList.toggle('is-selected', b.getAttribute('data-device') === dev));
+  }
+
+  function runWebIntro() {
+    if (!browserDemo || webManual) return;
+    webIntroTimers.forEach(clearTimeout);
+    webIntroTimers = [];
+    setBrowserDevice('desktop');
+    if (browserStatus) browserStatus.textContent = 'Building...';
+    if (browserLoader) {
+      browserLoader.style.transition = 'none';
+      browserLoader.style.transform = 'scaleX(0.15)';
+      void browserLoader.offsetWidth;
+      browserLoader.style.transition = 'transform 0.42s ease';
+      browserLoader.style.transform = 'scaleX(0.55)';
+    }
+
+    webIntroTimers.push(setTimeout(() => {
+      if (webManual) return;
+      if (browserStatus) browserStatus.textContent = 'Optimizing...';
+      if (browserLoader) browserLoader.style.transform = 'scaleX(0.85)';
+      setBrowserDevice('tablet');
+    }, 460));
+
+    webIntroTimers.push(setTimeout(() => {
+      if (webManual) return;
+      if (browserStatus) browserStatus.textContent = 'Looking good.';
+      if (browserLoader) browserLoader.style.transform = 'scaleX(1)';
+      setBrowserDevice('mobile');
+    }, 960));
+
+    webIntroTimers.push(setTimeout(() => {
+      if (webManual) return;
+      if (browserStatus) browserStatus.textContent = 'Shipped.';
+      setBrowserDevice('desktop');
+    }, 1500));
+  }
+
+  deviceBtns.forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      webManual = true;
+      webIntroTimers.forEach(clearTimeout);
+      const dev = btn.getAttribute('data-device');
+      setBrowserDevice(dev);
+      if (browserStatus) {
+        browserStatus.textContent = dev === 'mobile' ? 'Mobile ready.' : (dev === 'tablet' ? 'Tablet smooth.' : 'Shipped.');
       }
     });
-    row.addEventListener('focusout', () => {
-      setTimeout(() => {
-        if (!row.contains(document.activeElement) && window.innerWidth > 980) {
-          setDesktopActiveCard(null);
-        }
-      }, 30);
+  });
+
+  // Card 06: Interactive 3-Stage UI/UX Design Workspace
+  const uxWorkspace = document.getElementById('sp-ux-workspace');
+  const uxCursor = document.getElementById('sp-ux-cursor');
+  const uxTabs = uxWorkspace ? Array.from(uxWorkspace.querySelectorAll('.sp-ux-tab')) : [];
+  let uxIntroTimers = [];
+  let uxManual = false;
+
+  function moveUxCursor(x, y, visible) {
+    if (!uxCursor || prefersReducedMotion) return;
+    uxCursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    uxCursor.classList.toggle('is-visible', Boolean(visible));
+  }
+
+  function setUxStage(stage, animateCursor) {
+    if (!uxWorkspace) return;
+    uxWorkspace.setAttribute('data-stage', stage);
+    uxTabs.forEach(t => t.classList.toggle('is-selected', t.getAttribute('data-stage') === stage));
+    if (animateCursor && !prefersReducedMotion) {
+      const coords = stage === 'prototype' ? [132, 68] : (stage === 'final' ? [48, 86] : [96, 46]);
+      moveUxCursor(coords[0], coords[1], true);
+      setTimeout(() => moveUxCursor(coords[0], coords[1], false), 540);
+    }
+  }
+
+  function runUxIntro() {
+    if (!uxWorkspace || uxManual) return;
+    uxIntroTimers.forEach(clearTimeout);
+    uxIntroTimers = [];
+    setUxStage('wireframe', false);
+    if (prefersReducedMotion) return;
+
+    uxIntroTimers.push(setTimeout(() => {
+      if (!uxManual) setUxStage('prototype', true);
+    }, 520));
+
+    uxIntroTimers.push(setTimeout(() => {
+      if (!uxManual) setUxStage('final', true);
+    }, 1180));
+  }
+
+  uxTabs.forEach(tab => {
+    tab.addEventListener('click', e => {
+      e.stopPropagation();
+      uxManual = true;
+      uxIntroTimers.forEach(clearTimeout);
+      setUxStage(tab.getAttribute('data-stage'), true);
     });
   });
+
+  // Trigger brief intro animation once when a Row-2 card becomes active
+  const introPlayed = new Set();
+  function onCardActivated(card) {
+    if (!card) return;
+    if (card.id === 'svc-mobile' && !introPlayed.has('svc-mobile')) {
+      introPlayed.add('svc-mobile');
+      runPhoneBuild();
+    } else if (card.id === 'svc-web' && !introPlayed.has('svc-web')) {
+      introPlayed.add('svc-web');
+      runWebIntro();
+    } else if (card.id === 'svc-cta' && !introPlayed.has('svc-cta')) {
+      introPlayed.add('svc-cta');
+      runUxIntro();
+    }
+  }
+
+  // Hook desktop card activation cleanly into onCardActivated without changing hover state logic
+  const _origSetDesktopActive = setDesktopActiveCard;
+  setDesktopActiveCard = function (activeCard) {
+    _origSetDesktopActive(activeCard);
+    if (activeCard) onCardActivated(activeCard);
+  };
+
+  // ── 3C. THE APPAXLE DM TYPEWRITER (Card 06 Button Only — Isolated From Card Hover) ──
+  const dmBackdrop = document.getElementById('dm-modal-backdrop');
+  const dmModal = document.getElementById('dm-modal');
+  const dmCloseBtn = document.getElementById('dm-close-btn');
+  const twCarriage = document.getElementById('tw-carriage');
+  const twRollerBar = document.getElementById('tw-roller-bar');
+  const twPaper = document.getElementById('tw-paper');
+  const twKeyboard = document.getElementById('tw-keyboard');
+  const twSoundBtn = document.getElementById('tw-sound-btn');
+  const twSoundLabel = document.getElementById('tw-sound-label');
+  const twSignature = document.getElementById('tw-signature');
+  const twStampHead = document.getElementById('tw-stamp-head');
+  const twProcIndicator = document.getElementById('tw-proc-indicator');
+  const twEnvelopeStage = document.getElementById('tw-envelope-stage');
+
+  const dmForm = document.getElementById('dm-form');
+  const dmName = document.getElementById('dm-name');
+  const dmEmail = document.getElementById('dm-email');
+  const dmServiceInput = document.getElementById('dm-service-input');
+  const dmMessage = document.getElementById('dm-message');
+  const dmHoneypot = document.getElementById('dm-website');
+  const dmChips = dmForm ? Array.from(dmForm.querySelectorAll('.tw-service-label')) : [];
+  const dmErrorBanner = document.getElementById('dm-error-banner');
+  const dmErrorText = document.getElementById('dm-error-text');
+  const dmMailtoFallback = document.getElementById('dm-mailto-fallback');
+  const dmSubmitBtn = document.getElementById('dm-submit-btn');
+  const dmSubmitLabel = document.getElementById('dm-submit-label');
+  const dmSuccessView = document.getElementById('dm-success-view');
+  const dmBackBtn = document.getElementById('dm-back-btn');
+
+  if (magneticCta && dmBackdrop && dmModal) {
+    let dmOpen = false;
+    let dmSubmitting = false;
+    let soundEnabled = false;
+    let audioCtx = null;
+    let rollerPos = 0;
+    let lastFocusedField = dmName;
+
+    // Optional Lightweight Web Audio Synthesizer (Muted by default; enabled only on user click)
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playKeySound() {
+      const ac = getAudioCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160 + Math.random() * 45, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.028);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.032);
+    }
+
+    function playBellSound() {
+      const ac = getAudioCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1760, now);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
+
+    function playStampSound() {
+      const ac = getAudioCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.06);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    }
+
+    if (twSoundBtn) {
+      twSoundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        twSoundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+        if (twSoundLabel) twSoundLabel.textContent = soundEnabled ? 'SOUND: ON' : 'SOUND: OFF';
+        if (soundEnabled) playKeySound();
+      });
+    }
+
+    function advanceRoller(stepPx) {
+      if (!twRollerBar || prefersReducedMotion) return;
+      rollerPos += stepPx;
+      twRollerBar.style.backgroundPosition = `0px ${rollerPos}px`;
+    }
+
+    function nudgePaperInk() {
+      if (!twPaper || prefersReducedMotion) return;
+      twPaper.classList.remove('is-ink-pulse');
+      void twPaper.offsetWidth;
+      twPaper.classList.add('is-ink-pulse');
+    }
+
+    function carriageReturnAnim() {
+      if (!twCarriage || prefersReducedMotion) return;
+      twCarriage.style.setProperty('--carriage-x', '-14px');
+      advanceRoller(10);
+      playBellSound();
+      setTimeout(() => {
+        twCarriage.style.setProperty('--carriage-x', '0px');
+      }, 150);
+    }
+
+    function flashVirtualKey(keyChar) {
+      if (!twKeyboard || prefersReducedMotion) return;
+      const norm = keyChar.length === 1 ? keyChar.toLowerCase() : keyChar;
+      const keyBtn = twKeyboard.querySelector(`.tw-key[data-key="${CSS.escape(norm)}"]`);
+      if (!keyBtn) return;
+      keyBtn.classList.add('is-pressed');
+      setTimeout(() => keyBtn.classList.remove('is-pressed'), 120);
+    }
+
+    function showDmError(msg, showMailto) {
+      if (!dmErrorBanner || !dmErrorText) return;
+      dmErrorText.textContent = msg;
+      dmErrorBanner.hidden = false;
+      if (dmMailtoFallback) {
+        if (showMailto) {
+          const subj = encodeURIComponent(`Project Inquiry: ${dmServiceInput ? dmServiceInput.value || 'General' : 'General'}`);
+          const body = encodeURIComponent(
+            `Dear Appaxle,\n\nMy name is ${dmName ? dmName.value.trim() : ''}.\nReach me at: ${dmEmail ? dmEmail.value.trim() : ''}\nService: ${dmServiceInput ? dmServiceInput.value : ''}\n\n${dmMessage ? dmMessage.value.trim() : ''}`
+          );
+          dmMailtoFallback.href = `mailto:marketing@theappaxlestudio.online?subject=${subj}&body=${body}`;
+          dmMailtoFallback.hidden = false;
+        } else {
+          dmMailtoFallback.hidden = true;
+        }
+      }
+    }
+
+    function hideDmError() {
+      if (dmErrorBanner) dmErrorBanner.hidden = true;
+      [dmName, dmEmail, dmMessage].forEach(el => el && el.classList.remove('is-invalid'));
+    }
+
+    function computeModalOrigin() {
+      if (window.innerWidth <= 640) {
+        dmModal.style.setProperty('--dm-ox', '0px');
+        dmModal.style.setProperty('--dm-oy', '100%');
+        return;
+      }
+      const btnRect = magneticCta.getBoundingClientRect();
+      const ox = (btnRect.left + btnRect.width / 2) - window.innerWidth / 2;
+      const oy = (btnRect.top + btnRect.height / 2) - window.innerHeight / 2;
+      dmModal.style.setProperty('--dm-ox', `${ox.toFixed(1)}px`);
+      dmModal.style.setProperty('--dm-oy', `${oy.toFixed(1)}px`);
+    }
+
+    function openDmModal() {
+      if (dmOpen) return;
+      dmOpen = true;
+      computeModalOrigin();
+      dmBackdrop.classList.add('is-open');
+      dmBackdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      advanceRoller(14);
+      setTimeout(() => {
+        if (dmName && twPaper && !twPaper.hidden) dmName.focus();
+      }, 150);
+    }
+
+    function closeDmModal() {
+      if (!dmOpen) return;
+      dmOpen = false;
+      computeModalOrigin();
+      dmBackdrop.classList.remove('is-open');
+      dmBackdrop.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      magneticCta.focus();
+    }
+
+    magneticCta.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      openDmModal();
+    });
+
+    if (dmCloseBtn) dmCloseBtn.addEventListener('click', closeDmModal);
+    if (dmBackBtn) {
+      dmBackBtn.addEventListener('click', () => {
+        closeDmModal();
+        if (dmForm && twPaper && dmSuccessView) {
+          dmForm.reset();
+          if (dmServiceInput) dmServiceInput.value = '';
+          dmChips.forEach(c => {
+            c.classList.remove('is-selected');
+            c.setAttribute('aria-checked', 'false');
+          });
+          if (twSignature) twSignature.textContent = 'A future legend';
+          twPaper.classList.remove('is-folding');
+          twPaper.hidden = false;
+          dmSuccessView.hidden = true;
+          if (twEnvelopeStage) twEnvelopeStage.classList.remove('is-flying');
+          if (twProcIndicator) {
+            twProcIndicator.textContent = 'READY';
+            twProcIndicator.classList.remove('is-busy');
+          }
+        }
+      });
+    }
+
+    dmBackdrop.addEventListener('click', e => {
+      if (e.target === dmBackdrop) closeDmModal();
+    });
+
+    // Track active field + subtle roller shift between fields
+    [dmName, dmEmail, dmMessage].forEach((field, idx) => {
+      if (!field) return;
+      field.addEventListener('focus', () => {
+        lastFocusedField = field;
+        advanceRoller(6);
+        if (twPaper) twPaper.style.setProperty('--paper-shift', `${-idx * 2}px`);
+      });
+      field.addEventListener('input', () => {
+        hideDmError();
+        nudgePaperInk();
+        if (field === dmName && twSignature) {
+          const val = dmName.value.trim();
+          twSignature.textContent = val || 'A future legend';
+          twSignature.classList.remove('is-writing');
+          void twSignature.offsetWidth;
+          twSignature.classList.add('is-writing');
+        }
+      });
+    });
+
+    // Synchronize physical keyboard presses with illustrated keys + carriage return
+    document.addEventListener('keydown', e => {
+      if (!dmOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDmModal();
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const focusables = Array.from(
+          dmModal.querySelectorAll('button:not([disabled]):not([hidden]), input:not([type="hidden"]):not([tabindex="-1"]), textarea, a[href]:not([hidden])')
+        ).filter(el => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        flashVirtualKey(e.key);
+        if (e.key === 'Enter' && document.activeElement === dmMessage) {
+          carriageReturnAnim();
+        } else if (e.key.length === 1 || e.key === 'Backspace') {
+          playKeySound();
+        }
+      }
+    });
+
+    // Clicking an illustrated typewriter key inserts into the active editable field
+    if (twKeyboard) {
+      twKeyboard.addEventListener('click', e => {
+        const keyBtn = e.target.closest('.tw-key');
+        if (!keyBtn) return;
+        const k = keyBtn.getAttribute('data-key');
+        const target = lastFocusedField || dmName;
+        if (!target || k === null) return;
+
+        target.focus();
+        const start = target.selectionStart ?? target.value.length;
+        const end = target.selectionEnd ?? target.value.length;
+
+        if (k === 'Backspace') {
+          if (start !== end) {
+            target.value = target.value.slice(0, start) + target.value.slice(end);
+            target.setSelectionRange(start, start);
+          } else if (start > 0) {
+            target.value = target.value.slice(0, start - 1) + target.value.slice(end);
+            target.setSelectionRange(start - 1, start - 1);
+          }
+          playKeySound();
+        } else if (k === 'Enter') {
+          if (target === dmMessage) {
+            target.value = target.value.slice(0, start) + '\n' + target.value.slice(end);
+            target.setSelectionRange(start + 1, start + 1);
+            carriageReturnAnim();
+          } else if (target === dmName && dmEmail) {
+            dmEmail.focus();
+          } else if (target === dmEmail && dmMessage) {
+            dmMessage.focus();
+          }
+        } else {
+          target.value = target.value.slice(0, start) + k + target.value.slice(end);
+          target.setSelectionRange(start + k.length, start + k.length);
+          playKeySound();
+        }
+
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+
+    // Mechanical Stamp Selection for Services
+    dmChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const val = chip.getAttribute('data-service') || '';
+        const already = chip.classList.contains('is-selected');
+        if (dmServiceInput) dmServiceInput.value = already ? '' : val;
+
+        dmChips.forEach(c => {
+          const sel = !already && c === chip;
+          c.classList.toggle('is-selected', sel);
+          c.setAttribute('aria-checked', sel ? 'true' : 'false');
+        });
+
+        if (!already) {
+          playStampSound();
+          if (twStampHead && !prefersReducedMotion) {
+            const left = chip.offsetLeft + chip.offsetWidth / 2 - 12;
+            const top = chip.offsetTop - 8;
+            twStampHead.style.transform = `translate3d(${left}px, ${top - 14}px, 0)`;
+            twStampHead.classList.add('is-stamping');
+            requestAnimationFrame(() => {
+              twStampHead.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+            });
+            setTimeout(() => twStampHead.classList.remove('is-stamping'), 240);
+          }
+          chip.classList.remove('is-impact');
+          void chip.offsetWidth;
+          chip.classList.add('is-impact');
+        }
+        hideDmError();
+      });
+    });
+
+    // Real Submission Handler (Envelope takeoff & confirmation slip strictly gated on real 2xx response)
+    if (dmForm) {
+      dmForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (dmSubmitting) return;
+        if (dmHoneypot && dmHoneypot.value.trim() !== '') return;
+
+        hideDmError();
+        const name = dmName ? dmName.value.trim() : '';
+        const email = dmEmail ? dmEmail.value.trim() : '';
+        const service = dmServiceInput ? dmServiceInput.value.trim() : '';
+        const message = dmMessage ? dmMessage.value.trim() : '';
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        if (!name) {
+          if (dmName) { dmName.classList.add('is-invalid'); dmName.focus(); }
+          showDmError('Please sign your name at the top of the letter.', false);
+          return;
+        }
+        if (!email || !emailValid) {
+          if (dmEmail) { dmEmail.classList.add('is-invalid'); dmEmail.focus(); }
+          showDmError('Please enter a valid email address so we can write back.', false);
+          return;
+        }
+        if (!service) {
+          showDmError('Stamp at least one service option on the letter.', false);
+          return;
+        }
+        if (!message) {
+          if (dmMessage) { dmMessage.classList.add('is-invalid'); dmMessage.focus(); }
+          showDmError('Tell us what you are plotting before sending.', false);
+          return;
+        }
+
+        dmSubmitting = true;
+        if (dmSubmitBtn) dmSubmitBtn.disabled = true;
+        if (dmSubmitLabel) dmSubmitLabel.textContent = 'TRANSMITTING...';
+        if (twProcIndicator) {
+          twProcIndicator.textContent = 'PROCESSING...';
+          twProcIndicator.classList.add('is-busy');
+        }
+
+        const endpoint = dmForm.getAttribute('data-endpoint') || '/api/contact';
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ name, email, service, message })
+          });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          // Confirmed 2xx backend response -> Roller -> Fold -> Envelope Takeoff -> Confirmation Slip
+          advanceRoller(24);
+          playBellSound();
+          if (twPaper) twPaper.classList.add('is-folding');
+          setTimeout(() => {
+            if (twEnvelopeStage) twEnvelopeStage.classList.add('is-flying');
+          }, 340);
+          setTimeout(() => {
+            if (twPaper) twPaper.hidden = true;
+            if (dmSuccessView) dmSuccessView.hidden = false;
+            if (twProcIndicator) {
+              twProcIndicator.textContent = 'DELIVERED';
+              twProcIndicator.classList.remove('is-busy');
+            }
+          }, 1350);
+        } catch (err) {
+          if (twProcIndicator) {
+            twProcIndicator.textContent = 'DELIVERY FAILED';
+            twProcIndicator.classList.remove('is-busy');
+          }
+          showDmError(
+            'No live POST /api/contact backend is connected yet — your letter is safely preserved.',
+            true
+          );
+        } finally {
+          dmSubmitting = false;
+          if (dmSubmitBtn) dmSubmitBtn.disabled = false;
+          if (dmSubmitLabel) dmSubmitLabel.textContent = 'SEND THE CHAOS.';
+        }
+      });
+    }
+  }
 
   // 4. Subtle Halftone Dot-Grid Spotlight + Contextual Cursor Badge (Desktop Only)
   if (isFinePointer && !prefersReducedMotion) {
@@ -1788,8 +3022,13 @@ if (processSteps.length > 0) {
   const modalTitle = document.getElementById('bento-modal-title');
   const modalDesc = document.getElementById('bento-modal-desc');
   const modalNote = document.getElementById('bento-modal-note');
+  const modalScope = document.getElementById('bento-modal-scope');
   const modalGallery = document.getElementById('bento-modal-gallery');
   const modalCloseBtn = document.getElementById('bento-modal-close');
+  const lightbox = document.getElementById('bento-lightbox');
+  const lightboxImg = document.getElementById('bento-lightbox-img');
+  const lightboxCaption = document.getElementById('bento-lightbox-caption');
+  const lightboxCloseBtn = document.getElementById('bento-lightbox-close');
 
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1801,11 +3040,20 @@ if (processSteps.length > 0) {
       code: '01 / ARCOPUS',
       title: 'Arcopus — Custom Clothing Brand',
       meta: ['E-commerce', 'Fashion', '2025'],
-      desc: 'High-contrast monochrome fashion storefront crafted around bold lookbook photography, sharp editorial typography, and seamless product discovery.',
+      desc: 'A responsive fashion e-commerce website combining bold editorial layouts, intuitive product discovery and a distinctive streetwear identity.',
       note: '',
+      enlargeable: true,
       images: [
-        { src: 'arcopus-preview.png', alt: 'Arcopus storefront primary view' },
-        { src: 'arcopus-preview-hover.png', alt: 'Arcopus storefront alternate view' }
+        {
+          src: 'arcopus-storefront.jpg',
+          alt: 'Arc Opus e-commerce storefront and product catalogue',
+          caption: 'E-commerce storefront.'
+        },
+        {
+          src: 'arcopus-editorial.jpg',
+          alt: 'Arc Opus editorial journal and fashion storytelling page',
+          caption: 'Editorial brand experience.'
+        }
       ]
     },
     {
@@ -1820,13 +3068,26 @@ if (processSteps.length > 0) {
       ]
     },
     {
-      code: '03 / LUXE STORE',
-      title: 'Luxe Store — E-Commerce Platform',
-      meta: ['E-commerce', 'Web Development', '2025'],
-      desc: 'Minimalist deep-green e-commerce platform concept built for clean product curation and fast, effortless checkout.',
-      note: 'Conceptual presentation visual shown — authentic client website screenshots will be added once published.',
+      code: '03 / DWARAGAA SAI DIAGNOSTICS',
+      title: 'Dwaragaa Sai Diagnostics.',
+      meta: ['Social Media Management', 'Creative Posters', 'Video Editing'],
+      desc: '',
+      note: '',
+      enlargeable: true,
+      galleryVariant: 'square',
       images: [
-        { src: 'luxe-bento.jpg', alt: 'Luxe Store green e-commerce conceptual presentation' }
+        {
+          src: 'dwaragaa-poster.jpg',
+          alt: 'Dwaragaa Sai Diagnostics creative poster — Add 5 Colors, 5 Ways to Nourish Your Body',
+          caption: 'Creative Posters.',
+          imgClass: 'bento-modal-shot-img--poster'
+        },
+        {
+          src: 'dwaragaa-editing.jpg',
+          alt: 'Dwaragaa Sai Diagnostics video editing workspace in DaVinci Resolve',
+          caption: 'Video Editing.',
+          imgClass: 'bento-modal-shot-img--editing'
+        }
       ]
     }
   ];
@@ -1932,13 +3193,41 @@ if (processSteps.length > 0) {
 
   // 3. Cinematic Project Detail Modal (Native View Transition + Keyboard & Focus)
   let lastFocused = null;
+  let lastLightboxTrigger = null;
+
+  function openLightbox(imgInfo, triggerEl) {
+    if (!lightbox || !lightboxImg) return;
+    lastLightboxTrigger = triggerEl || document.activeElement;
+    lightboxImg.src = imgInfo.src;
+    lightboxImg.alt = imgInfo.alt || '';
+    lightboxImg.className = 'bento-lightbox-img' + (imgInfo.imgClass ? ` ${imgInfo.imgClass}` : '');
+    if (lightboxCaption) {
+      lightboxCaption.textContent = imgInfo.caption || '';
+      lightboxCaption.hidden = !imgInfo.caption;
+    }
+    lightbox.hidden = false;
+    if (lightboxCloseBtn) lightboxCloseBtn.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    if (lightboxImg) lightboxImg.src = '';
+    if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === 'function') {
+      lastLightboxTrigger.focus();
+    }
+    lastLightboxTrigger = null;
+  }
 
   function renderProject(idx) {
     const item = projects[idx];
     if (!item) return;
     if (modalCode) modalCode.textContent = item.code;
     if (modalTitle) modalTitle.textContent = item.title;
-    if (modalDesc) modalDesc.textContent = item.desc;
+    if (modalDesc) {
+      modalDesc.textContent = item.desc || '';
+      modalDesc.hidden = !item.desc;
+    }
 
     if (modalNote) {
       if (item.note) {
@@ -1959,14 +3248,127 @@ if (processSteps.length > 0) {
       });
     }
 
+    if (modalScope) {
+      modalScope.textContent = '';
+      if (item.scope && item.scope.length) {
+        const label = document.createElement('p');
+        label.className = 'bento-modal-scope-label';
+        label.textContent = 'What we did';
+        modalScope.appendChild(label);
+
+        const list = document.createElement('ul');
+        list.className = 'bento-modal-scope-list';
+        item.scope.forEach((entry, i) => {
+          const li = document.createElement('li');
+          const num = document.createElement('span');
+          num.className = 'bento-modal-scope-num';
+          num.textContent = `0${i + 1}`;
+          const text = document.createElement('span');
+          text.textContent = entry;
+          li.appendChild(num);
+          li.appendChild(text);
+          list.appendChild(li);
+        });
+        modalScope.appendChild(list);
+        modalScope.hidden = false;
+      } else {
+        modalScope.hidden = true;
+      }
+    }
+
     if (modalGallery) {
       modalGallery.textContent = '';
+      modalGallery.classList.toggle('bento-modal-gallery--screenshots', Boolean(item.enlargeable));
+      modalGallery.classList.toggle('bento-modal-gallery--square', item.galleryVariant === 'square');
+      modalGallery.classList.toggle(
+        'bento-modal-gallery--campaign',
+        Boolean(item.campaignPlaceholders && item.campaignPlaceholders.length)
+      );
+
+      if (item.campaignPlaceholders && item.campaignPlaceholders.length) {
+        item.campaignPlaceholders.forEach(slot => {
+          const card = document.createElement('div');
+          card.className =
+            'bento-modal-placeholder' +
+            (slot.theme === 'light' ? ' bento-modal-placeholder--light' : '');
+
+          const top = document.createElement('div');
+          top.className = 'bento-modal-placeholder-top';
+          const tag = document.createElement('span');
+          tag.className = 'bento-modal-placeholder-tag';
+          tag.textContent = slot.tag;
+          const fmt = document.createElement('span');
+          fmt.className = 'bento-modal-placeholder-format';
+          fmt.textContent = slot.format;
+          top.appendChild(tag);
+          top.appendChild(fmt);
+
+          const center = document.createElement('div');
+          center.className = 'bento-modal-placeholder-center';
+          const logo = document.createElement('img');
+          logo.src = 'client-logo-dwaragaa.png?v=2';
+          logo.alt = 'Dwaragaa Sai Diagnostics logo';
+          logo.className = 'bento-modal-placeholder-logo';
+          const title = document.createElement('p');
+          title.className = 'bento-modal-placeholder-title';
+          title.textContent = slot.title;
+          const sub = document.createElement('p');
+          sub.className = 'bento-modal-placeholder-sub';
+          sub.textContent = slot.sub;
+          center.appendChild(logo);
+          center.appendChild(title);
+          center.appendChild(sub);
+
+          const foot = document.createElement('div');
+          foot.className = 'bento-modal-placeholder-foot';
+          foot.textContent = slot.foot;
+
+          card.appendChild(top);
+          card.appendChild(center);
+          card.appendChild(foot);
+          modalGallery.appendChild(card);
+        });
+      }
+
       item.images.forEach(imgInfo => {
-        const img = document.createElement('img');
-        img.src = imgInfo.src;
-        img.alt = imgInfo.alt;
-        img.loading = 'lazy';
-        modalGallery.appendChild(img);
+        if (item.enlargeable) {
+          const figure = document.createElement('figure');
+          figure.className = 'bento-modal-figure';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bento-modal-shot-btn';
+          btn.setAttribute(
+            'aria-label',
+            `View larger screenshot: ${imgInfo.caption || imgInfo.alt}`
+          );
+
+          const img = document.createElement('img');
+          img.src = imgInfo.src;
+          img.alt = imgInfo.alt;
+          img.className = 'bento-modal-shot-img' + (imgInfo.imgClass ? ` ${imgInfo.imgClass}` : '');
+          img.loading = 'eager';
+          img.decoding = 'async';
+          btn.appendChild(img);
+
+          btn.addEventListener('click', () => openLightbox(imgInfo, btn));
+          figure.appendChild(btn);
+
+          if (imgInfo.caption) {
+            const caption = document.createElement('figcaption');
+            caption.className = 'bento-modal-caption';
+            caption.textContent = imgInfo.caption;
+            figure.appendChild(caption);
+          }
+
+          modalGallery.appendChild(figure);
+        } else {
+          const img = document.createElement('img');
+          img.src = imgInfo.src;
+          img.alt = imgInfo.alt;
+          img.loading = 'lazy';
+          modalGallery.appendChild(img);
+        }
       });
     }
   }
@@ -1990,6 +3392,9 @@ if (processSteps.length > 0) {
 
   function closeProject() {
     if (!modal || modal.hidden) return;
+    if (lightbox && !lightbox.hidden) {
+      closeLightbox();
+    }
     const hide = () => {
       modal.hidden = true;
       document.body.style.overflow = '';
@@ -2021,9 +3426,19 @@ if (processSteps.length > 0) {
     });
   }
 
+  if (lightbox) {
+    lightbox.querySelectorAll('[data-lightbox-close]').forEach(el => {
+      el.addEventListener('click', closeLightbox);
+    });
+  }
+
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && modal && !modal.hidden) {
-      closeProject();
+    if (e.key === 'Escape') {
+      if (lightbox && !lightbox.hidden) {
+        closeLightbox();
+      } else if (modal && !modal.hidden) {
+        closeProject();
+      }
     }
   });
 })();
@@ -2196,55 +3611,23 @@ if (processSteps.length > 0) {
   });
 })();
 
-// ░░ CLIENTS HERO: CANVAS 2D PIXEL-DISSOLVE + SOFT-BODY INTERACTIVE SMILEY (clients.html) ░░
-(function initClientsSmileyHero() {
+// ░░ CLIENTS HERO: PIXEL-DISSOLVE + KINETIC TYPOGRAPHY MANIFESTO (clients.html) ░░
+(function initClientsManifestoHero() {
   const hero = document.getElementById('clients-hero');
-  const canvas = document.getElementById('cs-pixel-canvas');
-  if (!hero || !canvas || !hero.classList.contains('clients-smiley-hero')) return;
+  const pixelCanvas = document.getElementById('cs-pixel-canvas');
+  if (!hero || !pixelCanvas || !hero.classList.contains('clients-smiley-hero')) return;
 
-  const ctx = canvas.getContext('2d');
+  const ctx = pixelCanvas.getContext('2d');
   const partnerTrigger = document.getElementById('cs-partner-trigger');
   const headingLayer = document.getElementById('cs-heading-layer');
-  const smileyStage = document.getElementById('cs-smiley-stage');
-  const smileyBtn = document.getElementById('cs-smiley-btn');
-  const smileySvg = document.getElementById('cs-smiley-svg');
-  const faceRig = document.getElementById('cs-face-rig');
-  const faceTilt = document.getElementById('cs-face-tilt');
-  const faceShapePath = document.getElementById('cs-face-shape');
-  const faceRimPath = document.getElementById('cs-face-rim-path');
-  const faceHighlightPath = document.getElementById('cs-face-highlight');
-  const eyesTrack = document.getElementById('cs-eyes-track');
-  const eyeLeft = document.getElementById('cs-eye-left');
-  const eyeRight = document.getElementById('cs-eye-right');
-  const eyeLeftRig = document.getElementById('cs-eye-left-rig');
-  const eyeRightRig = document.getElementById('cs-eye-right-rig');
-  const browLeft = document.getElementById('cs-brow-left');
-  const browRight = document.getElementById('cs-brow-right');
-  const browLeftRig = document.getElementById('cs-brow-left-rig');
-  const browRightRig = document.getElementById('cs-brow-right-rig');
-  const cheekLeftRig = document.getElementById('cs-cheek-left-rig');
-  const cheekRightRig = document.getElementById('cs-cheek-right-rig');
-  const dimplesRig = document.getElementById('cs-dimples-rig');
-  const mouthRig = document.getElementById('cs-mouth-rig');
-  const cheeksGroup = document.getElementById('cs-cheeks-group');
-  const smilePath = document.getElementById('cs-mouth-smile');
-  const dimples = Array.from(hero.querySelectorAll('.cs-dimple'));
-  const captionMain = document.getElementById('cs-caption-main');
+  const stage = document.getElementById('cs-manifesto-stage');
+  const viewport = document.getElementById('cs-manifesto-viewport');
+  const progBars = Array.from(hero.querySelectorAll('.cs-prog-bar'));
 
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFinePointer =
     window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  const CAPTIONS = {
-    default: 'Happy clients. Happy chaos.',
-    pinch: 'Personal space? Never heard of it.',
-    stretch: 'Flexible agency. Literally.',
-    tickle: 'Okay, okay. We like you too.',
-    poke: "That's not the contact button.",
-    release: 'We bounce back. Always.',
-    idle: 'Your brand could be smiling next.'
-  };
 
   function hash2D(x, y) {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -2253,21 +3636,19 @@ if (processSteps.length > 0) {
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
-  // ── 1. CANVAS 2D PIXEL-DISSOLVE & YELLOW PIXEL ASSEMBLY ──
+  // ── 1. PRESERVED CANVAS 2D PIXEL-DISSOLVE TRANSITION ──
   let cw = 0, ch = 0, cellSize = 24;
   let bgPixels = [];
-  let yellowPixels = [];
 
   function buildPixelField() {
     const rect = hero.getBoundingClientRect();
     cw = Math.max(1, Math.round(rect.width));
     ch = Math.max(1, Math.round(rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, cw < 720 ? 1.5 : 2);
 
-    canvas.width = Math.round(cw * dpr);
-    canvas.height = Math.round(ch * dpr);
+    pixelCanvas.width = Math.round(cw * dpr);
+    pixelCanvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     cellSize = cw < 720 ? 18 : 24;
@@ -2289,363 +3670,8 @@ if (processSteps.length > 0) {
         bgPixels.push({ x: px, y: py, start });
       }
     }
-
-    const faceCx = cw * 0.5;
-    const faceCy = ch * 0.45;
-    const faceR = cw < 720 ? 52 : 68;
-    yellowPixels = [];
-    const count = 48;
-
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + hash2D(i, 3) * 0.25;
-      const rad = Math.sqrt(hash2D(i, 9)) * faceR;
-      const tx = faceCx + Math.cos(a) * rad;
-      const ty = faceCy + Math.sin(a) * rad;
-      const spreadDist = faceR * (1.55 + hash2D(i, 17) * 1.45);
-      yellowPixels.push({
-        sx: faceCx + Math.cos(a + (hash2D(i, 21) - 0.5) * 0.4) * spreadDist,
-        sy: faceCy + Math.sin(a + (hash2D(i, 23) - 0.5) * 0.4) * spreadDist,
-        tx, ty,
-        size: (cw < 720 ? 8 : 11) + Math.round(hash2D(i, 31) * 7),
-        delay: hash2D(i, 37) * 0.14,
-        shade: hash2D(i, 41) > 0.65 ? '#FFE259' : '#F5C518'
-      });
-    }
   }
 
-  // ── 2. SOFT-BODY 8-NODE SPRING RING (Localized Elastic Rubber Deformation) ──
-  const FACE_CX = 120;
-  const FACE_CY = 110;
-  const FACE_RX = 79;
-  const FACE_RY = 83;
-  const MAX_NODE_DEF = 24;
-
-  const softNodes = Array.from({ length: 8 }, (_, i) => {
-    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
-    // Slight warm natural asymmetry
-    const asymX = i === 2 ? 1.5 : (i === 6 ? -1.0 : 0);
-    const asymY = i === 4 ? 1.0 : 0;
-    return {
-      bx: FACE_CX + Math.cos(angle) * FACE_RX + asymX,
-      by: FACE_CY + Math.sin(angle) * FACE_RY + asymY,
-      dx: 0, dy: 0,
-      vx: 0, vy: 0,
-      tx: 0, ty: 0
-    };
-  });
-
-  // Closed Catmull-Rom -> Cubic Bezier SVG path builder
-  function buildClosedSmoothPath(pts) {
-    const n = pts.length;
-    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-    for (let i = 0; i < n; i++) {
-      const p0 = pts[(i - 1 + n) % n];
-      const p1 = pts[i];
-      const p2 = pts[(i + 1) % n];
-      const p3 = pts[(i + 2) % n];
-      const c1x = p1.x + (p2.x - p0.x) / 6;
-      const c1y = p1.y + (p2.y - p0.y) / 6;
-      const c2x = p2.x - (p3.x - p1.x) / 6;
-      const c2y = p2.y - (p3.y - p1.y) / 6;
-      d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-    }
-    return d + ' Z';
-  }
-
-  // Sample localized deformation field at any internal facial anchor (x, y)
-  function sampleSoftField(ax, ay) {
-    let sx = 0, sy = 0, wSum = 0.0001;
-    for (let i = 0; i < softNodes.length; i++) {
-      const n = softNodes[i];
-      const dist = Math.hypot(ax - n.bx, ay - n.by);
-      const w = Math.exp(-(dist * dist) / (2 * 64 * 64));
-      sx += n.dx * w;
-      sy += n.dy * w;
-      wSum += w;
-    }
-    return { x: (sx / wSum) * 0.72, y: (sy / wSum) * 0.72 };
-  }
-
-  function applyLocalizedPull(grabX, grabY, pullX, pullY) {
-    const clampedPullX = clamp(pullX, -42, 42);
-    const clampedPullY = clamp(pullY, -42, 42);
-    for (let i = 0; i < softNodes.length; i++) {
-      const n = softNodes[i];
-      const dist = Math.hypot(n.bx - grabX, n.by - grabY);
-      const w = Math.exp(-(dist * dist) / (2 * 68 * 68));
-      // Subtle volume-preserving counter-squash on opposite side
-      const opp = -0.18 * (1 - w);
-      n.tx = clamp(clampedPullX * (w + opp * 0.5), -MAX_NODE_DEF, MAX_NODE_DEF);
-      n.ty = clamp(clampedPullY * (w + opp * 0.5), -MAX_NODE_DEF, MAX_NODE_DEF);
-    }
-  }
-
-  function applyPinchField(factor) {
-    // factor < 0 compresses cheeks inward; factor > 0 stretches cheeks outward
-    const f = clamp(factor, -1, 1);
-    for (let i = 0; i < softNodes.length; i++) {
-      const n = softNodes[i];
-      const nx = (n.bx - FACE_CX) / FACE_RX;
-      const ny = (n.by - FACE_CY) / FACE_RY;
-      n.tx = clamp(nx * f * 22, -MAX_NODE_DEF, MAX_NODE_DEF);
-      n.ty = clamp(-ny * f * 12, -MAX_NODE_DEF, MAX_NODE_DEF);
-    }
-  }
-
-  function releaseSoftTargets() {
-    for (let i = 0; i < softNodes.length; i++) {
-      softNodes[i].tx = 0;
-      softNodes[i].ty = 0;
-    }
-  }
-
-  function stepSoftBody() {
-    let activeEnergy = 0;
-    const k = 0.16;     // elastic stiffness
-    const damp = 0.76;  // satisfying jelly bounce damping
-    const pts = [];
-
-    for (let i = 0; i < softNodes.length; i++) {
-      const n = softNodes[i];
-      n.vx = (n.vx + (n.tx - n.dx) * k) * damp;
-      n.vy = (n.vy + (n.ty - n.dy) * k) * damp;
-      n.dx += n.vx;
-      n.dy += n.vy;
-      if (Math.abs(n.dx) < 0.03 && Math.abs(n.vx) < 0.03 && n.tx === 0) { n.dx = 0; n.vx = 0; }
-      if (Math.abs(n.dy) < 0.03 && Math.abs(n.vy) < 0.03 && n.ty === 0) { n.dy = 0; n.vy = 0; }
-      activeEnergy += Math.abs(n.dx) + Math.abs(n.dy) + Math.abs(n.vx) + Math.abs(n.vy);
-      pts.push({ x: n.bx + n.dx, y: n.by + n.dy });
-    }
-
-    const d = buildClosedSmoothPath(pts);
-    if (faceShapePath) faceShapePath.setAttribute('d', d);
-    if (faceRimPath) faceRimPath.setAttribute('d', d);
-
-    // Move upper-left highlight & all facial features consistently with the deformed rubber mesh
-    if (faceHighlightPath) {
-      const h0 = sampleSoftField(62, 66);
-      const h1 = sampleSoftField(108, 36);
-      faceHighlightPath.setAttribute(
-        'd',
-        `M ${(62 + h0.x).toFixed(1)} ${(66 + h0.y).toFixed(1)} C ${(71 + h0.x * 0.8).toFixed(1)} ${(48 + h0.y * 0.8).toFixed(1)}, ${(89 + h1.x * 0.8).toFixed(1)} ${(38 + h1.y * 0.8).toFixed(1)}, ${(108 + h1.x).toFixed(1)} ${(36 + h1.y).toFixed(1)}`
-      );
-    }
-
-    const eL = sampleSoftField(90, 96);
-    const eR = sampleSoftField(150, 95);
-    const bL = sampleSoftField(89, 71);
-    const bR = sampleSoftField(151, 69);
-    const cL = sampleSoftField(76, 123);
-    const cR = sampleSoftField(164, 121);
-    const mo = sampleSoftField(120, 142);
-
-    if (eyeLeftRig) eyeLeftRig.setAttribute('transform', `translate(${eL.x.toFixed(2)} ${eL.y.toFixed(2)})`);
-    if (eyeRightRig) eyeRightRig.setAttribute('transform', `translate(${eR.x.toFixed(2)} ${eR.y.toFixed(2)})`);
-    if (browLeftRig) browLeftRig.setAttribute('transform', `translate(${bL.x.toFixed(2)} ${bL.y.toFixed(2)})`);
-    if (browRightRig) browRightRig.setAttribute('transform', `translate(${bR.x.toFixed(2)} ${bR.y.toFixed(2)})`);
-    if (cheekLeftRig) cheekLeftRig.setAttribute('transform', `translate(${cL.x.toFixed(2)} ${cL.y.toFixed(2)})`);
-    if (cheekRightRig) cheekRightRig.setAttribute('transform', `translate(${cR.x.toFixed(2)} ${cR.y.toFixed(2)})`);
-    if (dimplesRig) dimplesRig.setAttribute('transform', `translate(${mo.x.toFixed(2)} ${mo.y.toFixed(2)})`);
-    if (mouthRig) mouthRig.setAttribute('transform', `translate(${mo.x.toFixed(2)} ${mo.y.toFixed(2)})`);
-
-    return activeEnergy > 0.1;
-  }
-
-  function clientToSvg(clientX, clientY) {
-    const r = smileySvg.getBoundingClientRect();
-    return {
-      x: ((clientX - r.left) / (r.width || 1)) * 240,
-      y: ((clientY - r.top) / (r.height || 1)) * 220
-    };
-  }
-
-  // ── 3. CLEAR INTERACTION STATE MACHINE ──
-  let progress = 0;
-  let targetProgress = 0;
-  let isEngaged = false;
-  let isInViewport = true;
-  let lastFrameTime = performance.now();
-  let rafId = null;
-
-  // Living expression & interaction states
-  let lookTX = 0, lookTY = 0, lookX = 0, lookY = 0;
-  let tiltT = -2.5, tiltCur = -2.5;
-  let isLaughing = false;
-  let laughStart = 0;
-  let pokeStart = 0;
-  let isPoked = false;
-  let lastInteractionAt = 0;
-
-  // Pointer grab / pinch / tickle tracking
-  const activePointers = new Map();
-  let isDragging = false;
-  let dragMode = 'none'; // 'none' | 'grab' | 'stretch' | 'pinch'
-  let grabSvg = { x: 120, y: 110 };
-  let grabClient = { x: 0, y: 0 };
-  let maxDragDist = 0;
-  let pinchInitDist = 0;
-
-  let tickleEnergy = 0;
-  let lastTicklePos = null;
-  let lastTickleAt = 0;
-  let lastWinkAt = 0;
-  let lastPokeAt = 0;
-
-  // Timers
-  let blinkTimer = null;
-  let idleWinkTimer = null;
-  let idleCaptionTimer = null;
-  let farewellTimer = null;
-  let captionResetTimer = null;
-  let starsTimer = null;
-
-  function clearIdleTimers() {
-    clearTimeout(blinkTimer);
-    clearTimeout(idleWinkTimer);
-    clearTimeout(idleCaptionTimer);
-    blinkTimer = idleWinkTimer = idleCaptionTimer = null;
-  }
-
-  function swapCaption(nextText, autoResetMs) {
-    if (!captionMain) return;
-    clearTimeout(captionResetTimer);
-    if (captionMain.textContent !== nextText) {
-      captionMain.classList.add('is-swapping');
-      setTimeout(() => {
-        captionMain.textContent = nextText;
-        captionMain.classList.remove('is-swapping');
-      }, 170);
-    }
-    if (autoResetMs) {
-      captionResetTimer = setTimeout(() => {
-        if (isEngaged && !isDragging) swapCaption(CAPTIONS.default, 0);
-      }, autoResetMs);
-    }
-  }
-
-  function scheduleUntouchedCaption() {
-    clearTimeout(idleCaptionTimer);
-    if (!isEngaged || !isInViewport) return;
-    idleCaptionTimer = setTimeout(() => {
-      if (isEngaged && !isDragging && !isLaughing && !isPoked) {
-        swapCaption(CAPTIONS.idle, 0);
-      }
-    }, 6800);
-  }
-
-  function noteInteraction() {
-    lastInteractionAt = performance.now();
-    scheduleUntouchedCaption();
-  }
-
-  function clearExpressionClasses() {
-    hero.classList.remove(
-      'is-blinking',
-      'is-happy-closed',
-      'is-laughing',
-      'is-wink-left',
-      'is-wink-right',
-      'is-pinching',
-      'is-stretching',
-      'is-poked'
-    );
-  }
-
-  function triggerWink(side, durationMs) {
-    const now = performance.now();
-    if (prefersReducedMotion || isDragging || isLaughing || isPoked) return;
-    if (durationMs !== 280 && now - lastWinkAt < 3400) return;
-    lastWinkAt = now;
-    const cls = side === 'left' ? 'is-wink-left' : 'is-wink-right';
-    hero.classList.remove('is-blinking', 'is-wink-left', 'is-wink-right');
-    hero.classList.add(cls);
-    const baseTilt = tiltT;
-    tiltT = side === 'left' ? baseTilt - 4 : baseTilt + 4;
-    setTimeout(() => {
-      hero.classList.remove(cls);
-      if (!isDragging) tiltT = -2.5;
-    }, durationMs || 420);
-    ensureRaf();
-  }
-
-  function triggerTickleLaugh() {
-    const now = performance.now();
-    if (now - lastTickleAt < 2000 || isDragging) return;
-    lastTickleAt = now;
-    tickleEnergy = 0;
-    noteInteraction();
-
-    isLaughing = true;
-    laughStart = now;
-    clearExpressionClasses();
-    hero.classList.add('is-laughing');
-
-    clearTimeout(starsTimer);
-    hero.classList.add('is-stars-pop');
-    starsTimer = setTimeout(() => hero.classList.remove('is-stars-pop'), 920);
-    swapCaption(CAPTIONS.tickle, 2800);
-
-    setTimeout(() => {
-      hero.classList.remove('is-laughing');
-      isLaughing = false;
-    }, 860);
-    ensureRaf();
-  }
-
-  function triggerPokeSurprise() {
-    const now = performance.now();
-    if (now - lastPokeAt < 900) return;
-    lastPokeAt = now;
-    noteInteraction();
-
-    isPoked = true;
-    pokeStart = now;
-    clearExpressionClasses();
-    hero.classList.add('is-poked');
-
-    // Slight inward recoil impulse on the soft-body nodes
-    applyPinchField(-0.42);
-    setTimeout(releaseSoftTargets, 140);
-
-    clearTimeout(starsTimer);
-    hero.classList.add('is-stars-pop');
-    starsTimer = setTimeout(() => hero.classList.remove('is-stars-pop'), 760);
-    swapCaption(CAPTIONS.poke, 2600);
-
-    setTimeout(() => {
-      hero.classList.remove('is-poked');
-      isPoked = false;
-    }, 520);
-    ensureRaf();
-  }
-
-  function scheduleBlink() {
-    clearTimeout(blinkTimer);
-    if (!isEngaged || !isInViewport || prefersReducedMotion) return;
-    blinkTimer = setTimeout(() => {
-      if (
-        isEngaged && isInViewport && !isDragging && !isLaughing && !isPoked &&
-        !hero.classList.contains('is-wink-left') && !hero.classList.contains('is-wink-right')
-      ) {
-        hero.classList.add('is-blinking');
-        setTimeout(() => hero.classList.remove('is-blinking'), 165);
-      }
-      scheduleBlink();
-    }, 2800 + Math.random() * 2400);
-  }
-
-  function scheduleIdleWink() {
-    clearTimeout(idleWinkTimer);
-    if (!isEngaged || !isInViewport || prefersReducedMotion) return;
-    idleWinkTimer = setTimeout(() => {
-      if (isEngaged && isInViewport && !isDragging && !isLaughing && !isPoked && progress > 0.96) {
-        triggerWink(Math.random() > 0.5 ? 'right' : 'left', 430);
-      }
-      scheduleIdleWink();
-    }, 8500 + Math.random() * 4500);
-  }
-
-  // ── 4. RENDER LOOP ──
   function drawCanvasPixels() {
     ctx.clearRect(0, 0, cw, ch);
     if (progress <= 0.001) return;
@@ -2653,47 +3679,437 @@ if (processSteps.length > 0) {
     if (progress >= 0.86) {
       ctx.fillStyle = '#0D0D0D';
       ctx.fillRect(0, 0, cw, ch);
-    } else {
-      ctx.fillStyle = '#0D0D0D';
-      const cellDur = 0.18;
-      for (let i = 0; i < bgPixels.length; i++) {
-        const p = bgPixels[i];
-        const u = (progress - p.start) / cellDur;
-        if (u <= 0) continue;
-        if (u >= 1) {
-          ctx.fillRect(p.x, p.y, cellSize + 0.5, cellSize + 0.5);
-        } else {
-          const s = easeOutCubic(u);
-          const sz = cellSize * (0.28 + 0.72 * s);
-          const off = (cellSize - sz) * 0.5;
-          ctx.fillRect(p.x + off, p.y + off, sz + 0.5, sz + 0.5);
-        }
-      }
+      return;
     }
 
-    if (progress > 0.34 && progress < 0.92) {
-      const fadeOut = 1 - clamp01((progress - 0.72) / 0.18);
-      for (let i = 0; i < yellowPixels.length; i++) {
-        const yp = yellowPixels[i];
-        const moveU = clamp01((progress - (0.36 + yp.delay)) / 0.36);
-        if (moveU <= 0) continue;
-        const e = easeInOutCubic(moveU);
-        const x = yp.sx + (yp.tx - yp.sx) * e;
-        const y = yp.sy + (yp.ty - yp.sy) * e;
-        const alpha = Math.min(1, moveU * 2.2) * fadeOut;
-        if (alpha <= 0.01) continue;
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = yp.shade;
-        const sz = yp.size * (0.65 + 0.35 * (1 - e * 0.4));
-        ctx.fillRect(Math.round(x - sz * 0.5), Math.round(y - sz * 0.5), sz, sz);
+    ctx.fillStyle = '#0D0D0D';
+    const cellDur = 0.18;
+    for (let i = 0; i < bgPixels.length; i++) {
+      const p = bgPixels[i];
+      const u = (progress - p.start) / cellDur;
+      if (u <= 0) continue;
+      if (u >= 1) {
+        ctx.fillRect(p.x, p.y, cellSize + 0.5, cellSize + 0.5);
+      } else {
+        const s = easeOutCubic(u);
+        const sz = cellSize * (0.28 + 0.72 * s);
+        const off = (cellSize - sz) * 0.5;
+        ctx.fillRect(p.x + off, p.y + off, sz + 0.5, sz + 0.5);
       }
-      ctx.globalAlpha = 1;
     }
   }
 
-  function renderVisuals(now) {
+  // ── 2. THE 7 KINETIC TYPOGRAPHY STATEMENTS ──
+  const SLIDE_HOLD_MS = 3800; // ~3.5-4s full readability after entrance
+  const TOTAL_SLIDES = 7;
+
+  let currentSlideIdx = 0;
+  let slideElapsedMs = 0;
+  let slideMounted = false;
+  let slideTransitioning = false;
+  let interactionPaused = false;
+  let resumeTimer = null;
+
+  // Per-slide interactive animation state (single unified rAF loop)
+  let s1DupA = null, s1DupB = null;
+  let s2Nodes = []; // { el, x, y, r, vx, vy, vr }
+  let s4WowEl = null;
+  let s4Rx = 0, s4Ry = 0, s4Trx = 0, s4Try = 0;
+  let s5HumanChars = [], s5MachineEl = null;
+  let s7TopEl = null, s7BotEl = null, s7Rig = null;
+  let s7Dragging = false, s7DragPtr = null;
+  let s7StartX = 0, s7StartY = 0;
+  let s7x = 0, s7y = 0, s7vx = 0, s7vy = 0, s7tx = 0, s7ty = 0;
+  let s7bx = 0, s7by = 0, s7bvx = 0, s7bvy = 0;
+  let pointerNormX = 0, pointerNormY = 0;
+  let pointerClientX = -9999, pointerClientY = -9999;
+
+  function pauseProgression(resumeDelayMs) {
+    interactionPaused = true;
+    clearTimeout(resumeTimer);
+    if (resumeDelayMs > 0) {
+      resumeTimer = setTimeout(() => {
+        if (!s7Dragging) interactionPaused = false;
+      }, resumeDelayMs);
+    }
+  }
+
+  function updateProgressBars() {
+    const ratio = clamp01(slideElapsedMs / SLIDE_HOLD_MS);
+    for (let i = 0; i < progBars.length; i++) {
+      const b = progBars[i];
+      b.classList.toggle('is-done', i < currentSlideIdx);
+      b.classList.toggle('is-current', i === currentSlideIdx);
+      b.setAttribute('aria-selected', i === currentSlideIdx ? 'true' : 'false');
+      if (i === currentSlideIdx) {
+        b.style.setProperty('--prog', ratio.toFixed(3));
+      } else {
+        b.style.removeProperty('--prog');
+      }
+    }
+  }
+
+  function clearSlideRefs() {
+    s1DupA = s1DupB = null;
+    s2Nodes = [];
+    s4WowEl = null;
+    s4Rx = s4Ry = s4Trx = s4Try = 0;
+    s5HumanChars = [];
+    s5MachineEl = null;
+    s7TopEl = s7BotEl = s7Rig = null;
+    s7Dragging = false;
+    s7DragPtr = null;
+    s7x = s7y = s7vx = s7vy = s7tx = s7ty = 0;
+    s7bx = s7by = s7bvx = s7bvy = 0;
+  }
+
+  function buildSlideElement(idx) {
+    const slide = document.createElement('div');
+    slide.className = 'cs-slide';
+    slide.dataset.slide = String(idx);
+
+    if (idx === 0) {
+      // Statement 01: Duplicate layers -> pixel disintegration -> clean original
+      const pxHtml = Array.from({ length: 16 }, (_, i) => {
+        const left = 6 + (i * 5.8);
+        const top = 18 + (hash2D(i, 5) * 64);
+        const tx1 = ((hash2D(i, 11) - 0.5) * 34).toFixed(0);
+        const ty1 = ((hash2D(i, 17) - 0.5) * 28).toFixed(0);
+        const tx2 = ((hash2D(i, 23) - 0.5) * 110).toFixed(0);
+        const ty2 = ((hash2D(i, 29) - 0.5) * 85).toFixed(0);
+        const d = (0.14 + hash2D(i, 31) * 0.22).toFixed(2);
+        const cls = i % 3 === 0 ? 'cs-s1-px cs-s1-px--w' : 'cs-s1-px';
+        return `<span class="${cls}" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;--tx1:${tx1}px;--ty1:${ty1}px;--tx2:${tx2}px;--ty2:${ty2}px;--d:${d}s"></span>`;
+      }).join('');
+
+      slide.innerHTML = `
+        <p class="cs-m-line cs-m-line--primary">WE DON'T DO</p>
+        <p class="cs-m-line cs-m-line--accent">
+          <span class="cs-s1-stack">
+            <span class="cs-s1-dup cs-s1-dup--a" aria-hidden="true">COPY-PASTE.</span>
+            <span class="cs-s1-dup cs-s1-dup--b" aria-hidden="true">COPY-PASTE.</span>
+            <span class="cs-s1-dup cs-s1-dup--c" aria-hidden="true">COPY-PASTE.</span>
+            <span class="cs-s1-main">COPY-PASTE.</span>
+            <span class="cs-s1-pixels" aria-hidden="true">${pxHtml}</span>
+          </span>
+        </p>
+        <p class="cs-m-sub">Your brand deserves its own personality.</p>
+      `;
+      s1DupA = slide.querySelector('.cs-s1-dup--a');
+      s1DupB = slide.querySelector('.cs-s1-dup--b');
+    } else if (idx === 1) {
+      // Statement 02: Scattered rotated letters magnetically snapping into alignment
+      const text = 'YOUR CHAOS.';
+      const p1 = document.createElement('p');
+      p1.className = 'cs-m-line cs-m-line--primary';
+      p1.setAttribute('aria-label', text);
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const sp = document.createElement('span');
+        sp.className = ch === ' ' ? 'cs-chaos-char cs-chaos-char--space' : 'cs-chaos-char';
+        sp.textContent = ch === ' ' ? ' ' : ch;
+        sp.setAttribute('aria-hidden', 'true');
+        p1.appendChild(sp);
+
+        if (ch !== ' ') {
+          const sx = prefersReducedMotion ? 0 : (hash2D(i, 7) - 0.5) * 190;
+          const sy = prefersReducedMotion ? 0 : (hash2D(i, 13) - 0.5) * 120;
+          const sr = prefersReducedMotion ? 0 : (hash2D(i, 19) - 0.5) * 56;
+          sp.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${sr.toFixed(1)}deg)`;
+          s2Nodes.push({ el: sp, x: sx, y: sy, r: sr, vx: 0, vy: 0, vr: 0 });
+        }
+      }
+
+      const p2 = document.createElement('p');
+      p2.className = 'cs-m-line cs-m-line--accent cs-s2-accent';
+      p2.textContent = 'OUR PROBLEM.';
+
+      const sub = document.createElement('p');
+      sub.className = 'cs-m-sub';
+      sub.textContent = "Congratulations. You've outsourced the headache.";
+
+      slide.append(p1, p2, sub);
+    } else if (idx === 2) {
+      // Statement 03: Fracturing RULES vs completely solid TRUST
+      const rules = 'RULES.';
+      const shards = Array.from(rules).map((ch, i) => {
+        const fx = ((i - 2.5) * 9 + (hash2D(i, 5) - 0.5) * 14).toFixed(1);
+        const fy = ((i % 2 === 0 ? -1 : 1) * (10 + hash2D(i, 9) * 14)).toFixed(1);
+        const fr = ((i % 2 === 0 ? -1 : 1) * (8 + hash2D(i, 15) * 14)).toFixed(1);
+        return `<span class="cs-rule-shard" style="--fx:${fx}px;--fy:${fy}px;--fr:${fr}deg">${ch}</span>`;
+      }).join('');
+
+      slide.innerHTML = `
+        <p class="cs-m-line cs-m-line--primary">WE BREAK <span class="cs-rules-word" id="cs-rules-word">${shards}</span></p>
+        <p class="cs-m-line cs-m-line--accent"><span class="cs-trust-solid">NOT TRUST.</span></p>
+        <p class="cs-m-sub">Creative freedom. Professional commitment.</p>
+      `;
+
+      const rulesWord = slide.querySelector('#cs-rules-word');
+      if (rulesWord && !prefersReducedMotion) {
+        rulesWord.addEventListener('pointerenter', () => {
+          rulesWord.classList.add('is-fractured');
+          pauseProgression(2200);
+        });
+        rulesWord.addEventListener('pointerleave', () => {
+          rulesWord.classList.remove('is-fractured');
+        });
+        rulesWord.addEventListener('click', e => {
+          e.stopPropagation();
+          rulesWord.classList.toggle('is-fractured');
+          pauseProgression(2200);
+        });
+      }
+    } else if (idx === 3) {
+      // Statement 04: Collapsing BLAH swarm + oversized 3D perspective WOW
+      const blahs = Array.from({ length: 12 }, (_, i) => {
+        const bx = (10 + (i % 6) * 16 + (hash2D(i, 4) - 0.5) * 8).toFixed(1);
+        const by = (i < 6 ? 18 + hash2D(i, 8) * 18 : 66 + hash2D(i, 12) * 20).toFixed(1);
+        const bd = (hash2D(i, 16) * 0.25).toFixed(2);
+        return `<span class="cs-blah-item" style="--bx:${bx}%;--by:${by}%;--bd:${bd}s">BLAH</span>`;
+      }).join('');
+
+      slide.innerHTML = `
+        <div class="cs-blah-field" aria-hidden="true">${blahs}</div>
+        <p class="cs-m-line cs-s4-primary">LESS BLAH.</p>
+        <p class="cs-m-line cs-m-line--accent"><span class="cs-wow-stage" id="cs-wow-stage">MORE WOW.</span></p>
+        <p class="cs-m-sub">Because nobody remembers ordinary.</p>
+      `;
+      s4WowEl = slide.querySelector('#cs-wow-stage');
+    } else if (idx === 4) {
+      // Statement 05: Organic HUMAN MINDS + Mechanical Pixel-Assembled MACHINE POWER
+      const hText = 'HUMAN MINDS.';
+      const mText = 'MACHINE POWER.';
+      const hHtml = Array.from(hText).map((ch, i) => {
+        if (ch === ' ') return '<span class="cs-human-char" style="width:0.28em">&nbsp;</span>';
+        return `<span class="cs-human-char" style="--hd:${(i * 0.032).toFixed(3)}s">${ch}</span>`;
+      }).join('');
+      const mHtml = Array.from(mText).map((ch, i) => {
+        if (ch === ' ') return '<span class="cs-machine-char" style="width:0.28em">&nbsp;</span>';
+        return `<span class="cs-machine-char" style="--md:${(0.08 + i * 0.028).toFixed(3)}s">${ch}</span>`;
+      }).join('');
+
+      slide.innerHTML = `
+        <p class="cs-m-line cs-m-line--primary" aria-label="${hText}">${hHtml}</p>
+        <p class="cs-m-line cs-m-line--accent" aria-label="${mText}"><span class="cs-machine-wrap" id="cs-machine-wrap">${mHtml}</span></p>
+        <p class="cs-m-sub">Even our robots have creative direction.</p>
+      `;
+      s5HumanChars = Array.from(slide.querySelectorAll('.cs-human-char'));
+      s5MachineEl = slide.querySelector('#cs-machine-wrap');
+    } else if (idx === 5) {
+      // Statement 06: Ghosting typographic TRENDS + Anchored yellow CLIENTS
+      slide.innerHTML = `
+        <p class="cs-m-line cs-m-line--primary">WE GHOST <span class="cs-ghost-word" id="cs-ghost-word">
+          <span class="cs-ghost-base">TRENDS.</span>
+          <span class="cs-ghost-echo" aria-hidden="true" style="--gx:14px;--gy:-18px;--gd:2.1s;--gdel:0.1s">TRENDS.</span>
+          <span class="cs-ghost-echo" aria-hidden="true" style="--gx:-12px;--gy:-24px;--gd:2.5s;--gdel:0.6s">TRENDS.</span>
+          <span class="cs-ghost-echo" aria-hidden="true" style="--gx:22px;--gy:-10px;--gd:1.9s;--gdel:1.1s">TRENDS.</span>
+        </span></p>
+        <p class="cs-m-line cs-m-line--accent"><span class="cs-clients-anchor">NOT CLIENTS.</span></p>
+        <p class="cs-m-sub">Professionally unserious. Seriously committed.</p>
+      `;
+      const gw = slide.querySelector('#cs-ghost-word');
+      if (gw && !prefersReducedMotion) {
+        gw.addEventListener('pointerenter', () => {
+          gw.classList.add('is-ghosting');
+          pauseProgression(2000);
+        });
+        gw.addEventListener('pointerleave', () => {
+          gw.classList.remove('is-ghosting');
+        });
+      }
+    } else {
+      // Statement 07: Locking NOT JUST CLIENTS + PARTNERS IN CHAOS (coupled draggable composition)
+      slide.innerHTML = `
+        <div class="cs-s7-rig" id="cs-s7-rig">
+          <p class="cs-m-line cs-m-line--primary cs-s7-top" id="cs-s7-top">NOT JUST CLIENTS.</p>
+          <p class="cs-m-line cs-m-line--accent cs-s7-bot" id="cs-s7-bot">PARTNERS IN CHAOS.</p>
+        </div>
+        <p class="cs-m-sub">Your wins are our favourite notifications.</p>
+      `;
+      s7Rig = slide.querySelector('#cs-s7-rig');
+      s7TopEl = slide.querySelector('#cs-s7-top');
+      s7BotEl = slide.querySelector('#cs-s7-bot');
+
+      if (s7Rig && !prefersReducedMotion) {
+        s7Rig.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          s7Dragging = true;
+          s7DragPtr = e.pointerId;
+          s7StartX = e.clientX;
+          s7StartY = e.clientY;
+          s7Rig.classList.add('is-dragging');
+          pauseProgression(0);
+          try { s7Rig.setPointerCapture(e.pointerId); } catch { }
+          ensureRaf();
+        });
+
+        s7Rig.addEventListener('pointermove', e => {
+          if (!s7Dragging || e.pointerId !== s7DragPtr) return;
+          s7tx = clamp((e.clientX - s7StartX) * 0.55, -88, 88);
+          s7ty = clamp((e.clientY - s7StartY) * 0.45, -36, 36);
+        });
+
+        const endDrag = e => {
+          if (!s7Dragging || e.pointerId !== s7DragPtr) return;
+          const moved = Math.hypot(e.clientX - s7StartX, e.clientY - s7StartY);
+          s7Dragging = false;
+          s7DragPtr = null;
+          s7tx = 0;
+          s7ty = 0;
+          s7Rig.classList.remove('is-dragging');
+          try { s7Rig.releasePointerCapture(e.pointerId); } catch { }
+          pauseProgression(2000);
+          // Treat a quick non-drag click as advance
+          if (moved < 8) goToSlide((currentSlideIdx + 1) % TOTAL_SLIDES);
+        };
+        s7Rig.addEventListener('pointerup', endDrag);
+        s7Rig.addEventListener('pointercancel', endDrag);
+      }
+    }
+
+    return slide;
+  }
+
+  function mountSlide(idx) {
+    if (!viewport) return;
+    clearSlideRefs();
+    currentSlideIdx = ((idx % TOTAL_SLIDES) + TOTAL_SLIDES) % TOTAL_SLIDES;
+    slideElapsedMs = 0;
+    viewport.innerHTML = '';
+    const el = buildSlideElement(currentSlideIdx);
+    viewport.appendChild(el);
+    requestAnimationFrame(() => {
+      el.classList.add('is-active');
+    });
+    slideMounted = true;
+    slideTransitioning = false;
+    updateProgressBars();
+  }
+
+  function goToSlide(nextIdx) {
+    if (!viewport || slideTransitioning || !isEngaged) return;
+    const prev = viewport.firstElementChild;
+    if (!prev || prefersReducedMotion) {
+      mountSlide(nextIdx);
+      return;
+    }
+    slideTransitioning = true;
+    prev.classList.add('is-exiting');
+    setTimeout(() => {
+      if (isEngaged) mountSlide(nextIdx);
+      else slideTransitioning = false;
+    }, 300);
+  }
+
+  // ── 3. UNIFIED SINGLE ANIMATION LOOP ──
+  let progress = 0;
+  let targetProgress = 0;
+  let isEngaged = false;
+  let isInViewport = true;
+  let rafId = null;
+  let lastFrameTime = performance.now();
+
+  function stepSlideInteractions(now, dt) {
+    if (prefersReducedMotion || !slideMounted || slideTransitioning) return;
+
+    // Statement 01 subtle cursor peel
+    if (currentSlideIdx === 0 && s1DupA && s1DupB && slideElapsedMs > 980) {
+      const peel = pointerNormX * 8;
+      if (Math.abs(peel) > 0.6) {
+        s1DupA.style.animation = 'none';
+        s1DupB.style.animation = 'none';
+        s1DupA.style.opacity = (Math.min(0.28, Math.abs(pointerNormX) * 0.26)).toFixed(3);
+        s1DupB.style.opacity = (Math.min(0.24, Math.abs(pointerNormX) * 0.22)).toFixed(3);
+        s1DupA.style.transform = `translate3d(${(-peel).toFixed(1)}px, 0, 0)`;
+        s1DupB.style.transform = `translate3d(${peel.toFixed(1)}px, 0, 0)`;
+      } else {
+        s1DupA.style.opacity = '0';
+        s1DupB.style.opacity = '0';
+      }
+    }
+
+    // Statement 02 magnetic letter alignment + cursor disturbance
+    if (currentSlideIdx === 1 && s2Nodes.length) {
+      for (let i = 0; i < s2Nodes.length; i++) {
+        const n = s2Nodes[i];
+        let tx = 0, ty = 0, tr = 0;
+        if (pointerClientX > -500 && slideElapsedMs > 450) {
+          const r = n.el.getBoundingClientRect();
+          const cx = r.left + r.width * 0.5 - n.x;
+          const cy = r.top + r.height * 0.5 - n.y;
+          const dx = cx - pointerClientX;
+          const dy = cy - pointerClientY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 115 && dist > 0.1) {
+            const force = (1 - dist / 115);
+            tx = (dx / dist) * force * 34;
+            ty = (dy / dist) * force * 28;
+            tr = (dx / dist) * force * 18;
+          }
+        }
+        n.vx = (n.vx + (tx - n.x) * 0.12) * 0.78;
+        n.vy = (n.vy + (ty - n.y) * 0.12) * 0.78;
+        n.vr = (n.vr + (tr - n.r) * 0.12) * 0.78;
+        n.x += n.vx;
+        n.y += n.vy;
+        n.r += n.vr;
+        n.el.style.transform = `translate3d(${n.x.toFixed(2)}px, ${n.y.toFixed(2)}px, 0) rotate(${n.r.toFixed(2)}deg)`;
+      }
+    }
+
+    // Statement 04 3D perspective cursor response on WOW
+    if (currentSlideIdx === 3 && s4WowEl && slideElapsedMs > 580) {
+      s4Trx = -pointerNormY * 14;
+      s4Try = pointerNormX * 16;
+      s4Rx += (s4Trx - s4Rx) * 0.1;
+      s4Ry += (s4Try - s4Ry) * 0.1;
+      const scaleBoost = 1 + Math.hypot(pointerNormX, pointerNormY) * 0.04;
+      s4WowEl.style.animation = 'none';
+      s4WowEl.style.transform = `rotateX(${s4Rx.toFixed(2)}deg) rotateY(${s4Ry.toFixed(2)}deg) scale(${scaleBoost.toFixed(3)})`;
+    }
+
+    // Statement 05 contrasting organic human wave vs quantized mechanical step
+    if (currentSlideIdx === 4 && slideElapsedMs > 720) {
+      for (let i = 0; i < s5HumanChars.length; i++) {
+        const ch = s5HumanChars[i];
+        const wave = Math.sin(now * 0.0032 + i * 0.45) * 2.4 + pointerNormY * 5;
+        ch.style.animation = 'none';
+        ch.style.transform = `translate3d(0, ${wave.toFixed(2)}px, 0)`;
+      }
+      if (s5MachineEl) {
+        const steppedX = Math.round(pointerNormX * 4) * 3;
+        const ls = (-0.025 + Math.abs(Math.round(pointerNormX * 3)) * 0.012).toFixed(3);
+        s5MachineEl.style.transform = `translate3d(${steppedX}px, 0, 0)`;
+        s5MachineEl.style.letterSpacing = `${ls}em`;
+      }
+    }
+
+    // Statement 07 spring-coupled draggable composition
+    if (currentSlideIdx === 6 && s7TopEl && s7BotEl && slideElapsedMs > 660) {
+      const k = s7Dragging ? 0.24 : 0.09;
+      const d = s7Dragging ? 0.72 : 0.84;
+      s7vx = (s7vx + (s7tx - s7x) * k) * d;
+      s7vy = (s7vy + (s7ty - s7y) * k) * d;
+      s7x += s7vx;
+      s7y += s7vy;
+
+      // Second line follows connected with slight weighted inertia
+      s7bvx = (s7bvx + (s7x - s7bx) * 0.16) * 0.78;
+      s7bvy = (s7bvy + (s7y - s7by) * 0.16) * 0.78;
+      s7bx += s7bvx;
+      s7by += s7bvy;
+
+      s7TopEl.style.animation = 'none';
+      s7BotEl.style.animation = 'none';
+      s7TopEl.style.transform = `translate3d(${s7x.toFixed(2)}px, ${s7y.toFixed(2)}px, 0)`;
+      s7BotEl.style.transform = `translate3d(${s7bx.toFixed(2)}px, ${s7by.toFixed(2)}px, 0)`;
+    }
+  }
+
+  function renderVisuals(now, dt) {
     drawCanvasPixels();
-    const softMoving = stepSoftBody();
 
     const headingFade = clamp01(1 - (progress - 0.04) / 0.38);
     if (headingLayer) {
@@ -2701,83 +4117,23 @@ if (processSteps.length > 0) {
       headingLayer.style.transform = `scale(${(0.96 + 0.04 * headingFade).toFixed(3)})`;
     }
 
-    const faceU = clamp01((progress - 0.60) / 0.38);
-    let sx = 0.82, sy = 0.82, ty = 8;
+    const stageOp = clamp01((progress - 0.62) / 0.28);
+    if (stage) stage.style.opacity = stageOp.toFixed(3);
 
-    if (faceU > 0) {
-      if (faceU < 0.65) {
-        const k = easeOutCubic(faceU / 0.65);
-        sx = 0.82 + 0.22 * k;
-        sy = 0.82 + 0.16 * k;
-        ty = 8 * (1 - k);
-      } else {
-        const k = (faceU - 0.65) / 0.35;
-        const damp = Math.exp(-k * 4) * Math.cos(k * Math.PI * 1.6);
-        sx = 1 + 0.04 * damp;
-        sy = 1 - 0.03 * damp;
-        ty = -2 * Math.sin(k * Math.PI) * (1 - k);
+    if (isEngaged && progress >= 0.76 && !slideMounted && !slideTransitioning) {
+      mountSlide(currentSlideIdx);
+    }
+
+    if (isEngaged && progress >= 0.98 && slideMounted && !slideTransitioning) {
+      if (!interactionPaused && !s7Dragging) {
+        slideElapsedMs += dt;
+        updateProgressBars();
+        if (slideElapsedMs >= SLIDE_HOLD_MS) {
+          goToSlide((currentSlideIdx + 1) % TOTAL_SLIDES);
+        }
       }
+      stepSlideInteractions(now, dt);
     }
-
-    if (progress > 0.92 && !prefersReducedMotion) {
-      const breath = Math.sin(now * 0.0022) * 0.014;
-      sx += breath;
-      sy -= breath * 0.65;
-
-      if (isLaughing) {
-        const lt = clamp01((now - laughStart) / 860);
-        const hop = Math.abs(Math.sin(lt * Math.PI * 2.5)) * (1 - lt * 0.35);
-        ty -= hop * 9;
-        sx += hop * 0.06;
-        sy -= hop * 0.05;
-      } else if (isPoked) {
-        const pt = clamp01((now - pokeStart) / 480);
-        const recoil = Math.sin(pt * Math.PI) * (1 - pt * 0.5);
-        sx -= recoil * 0.07;
-        sy += recoil * 0.07;
-        ty -= recoil * 4;
-      }
-    }
-
-    if (faceRig) {
-      faceRig.style.opacity = clamp01((progress - 0.64) / 0.22).toFixed(3);
-      faceRig.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-    }
-
-    const openU = clamp01((progress - 0.68) / 0.18);
-    const smileU = clamp01((progress - 0.74) / 0.22);
-    const eyeScaleY = 0.18 + 0.82 * easeOutCubic(openU) - 0.06 * easeOutCubic(smileU);
-
-    if (eyeLeft) {
-      eyeLeft.style.opacity = clamp01(openU * 1.4).toFixed(3);
-      eyeLeft.style.transform = progress < 0.98 ? `scaleY(${eyeScaleY.toFixed(3)})` : '';
-    }
-    if (eyeRight) {
-      eyeRight.style.opacity = clamp01(openU * 1.4).toFixed(3);
-      eyeRight.style.transform = progress < 0.98 ? `scaleY(${eyeScaleY.toFixed(3)})` : '';
-    }
-    if (browLeft) browLeft.style.opacity = clamp01(openU * 1.3).toFixed(3);
-    if (browRight) browRight.style.opacity = clamp01(openU * 1.3).toFixed(3);
-    if (cheeksGroup) {
-      cheeksGroup.style.transform = progress < 0.98 ? `translateY(${(-3 * easeOutCubic(smileU)).toFixed(2)}px)` : '';
-    }
-    for (let i = 0; i < dimples.length; i++) {
-      dimples[i].style.opacity = (0.65 * easeOutCubic(smileU)).toFixed(3);
-    }
-    if (smilePath) {
-      smilePath.style.strokeDashoffset = (120 * (1 - easeOutCubic(smileU))).toFixed(2);
-    }
-
-    hero.classList.toggle('is-caption-visible', progress > 0.86 && targetProgress === 1);
-
-    lookX += (lookTX - lookX) * 0.13;
-    lookY += (lookTY - lookY) * 0.13;
-    tiltCur += (tiltT - tiltCur) * 0.11;
-
-    if (eyesTrack) eyesTrack.style.transform = `translate3d(${lookX.toFixed(2)}px, ${lookY.toFixed(2)}px, 0)`;
-    if (faceTilt) faceTilt.style.transform = `rotate(${tiltCur.toFixed(2)}deg)`;
-
-    return softMoving;
   }
 
   function step(now) {
@@ -2790,11 +4146,9 @@ if (processSteps.length > 0) {
       progress = targetProgress > progress ? Math.min(1, progress + delta) : Math.max(0, progress - delta);
     }
 
-    const softMoving = renderVisuals(now);
-    const keepRunning =
-      isInViewport &&
-      (progress !== targetProgress || isEngaged || progress > 0.001 || softMoving || isLaughing || isPoked || isDragging);
+    renderVisuals(now, dt);
 
+    const keepRunning = isInViewport && (progress !== targetProgress || isEngaged || progress > 0.001);
     if (keepRunning) {
       rafId = requestAnimationFrame(step);
     } else {
@@ -2809,344 +4163,170 @@ if (processSteps.length > 0) {
     }
   }
 
-  // ── 5. ENGAGE / EXIT LIFECYCLE ──
-  function activateSmiley() {
-    clearTimeout(farewellTimer);
+  // ── 4. ENGAGE / REVERSE EXIT LIFECYCLE ──
+  function activateManifesto() {
     if (isEngaged && targetProgress === 1) return;
-
     isEngaged = true;
     targetProgress = 1;
-    clearExpressionClasses();
+    interactionPaused = false;
+    clearTimeout(resumeTimer);
     hero.classList.add('is-engaged');
-    if (smileyStage) smileyStage.setAttribute('aria-hidden', 'false');
-    if (smileyBtn) smileyBtn.setAttribute('tabindex', '0');
+    if (stage) {
+      stage.setAttribute('aria-hidden', 'false');
+      stage.setAttribute('tabindex', '0');
+    }
 
     if (prefersReducedMotion) {
       progress = 1;
-      renderVisuals(performance.now());
+      mountSlide(0);
+      renderVisuals(performance.now(), 16);
       return;
     }
-
-    scheduleBlink();
-    scheduleIdleWink();
-    scheduleUntouchedCaption();
     ensureRaf();
   }
 
-  function deactivateSmiley(withFarewellWink) {
-    if (isDragging || activePointers.size > 0) return; // Never reverse while dragging or pinching!
+  function deactivateManifesto() {
+    if (s7Dragging) return;
     if (!isEngaged && targetProgress === 0) return;
 
-    clearIdleTimers();
-    clearTimeout(captionResetTimer);
-    releaseSoftTargets();
-    hero.classList.remove('is-smiley-hovered', 'is-grabbing', 'is-stars-pop');
+    isEngaged = false;
+    targetProgress = 0;
+    interactionPaused = false;
+    clearTimeout(resumeTimer);
+    pointerClientX = pointerClientY = -9999;
+    pointerNormX = pointerNormY = 0;
+    hero.classList.remove('is-engaged');
+    if (stage) {
+      stage.setAttribute('aria-hidden', 'true');
+      stage.setAttribute('tabindex', '-1');
+    }
+
+    setTimeout(() => {
+      if (!isEngaged) {
+        slideMounted = false;
+        slideTransitioning = false;
+        currentSlideIdx = 0;
+        slideElapsedMs = 0;
+        clearSlideRefs();
+        if (viewport) viewport.innerHTML = '';
+      }
+    }, 360);
 
     if (prefersReducedMotion) {
-      isEngaged = false;
-      targetProgress = 0;
       progress = 0;
-      clearExpressionClasses();
-      hero.classList.remove('is-engaged', 'is-caption-visible');
-      if (smileyStage) smileyStage.setAttribute('aria-hidden', 'true');
-      if (smileyBtn) smileyBtn.setAttribute('tabindex', '-1');
-      if (captionMain) captionMain.textContent = CAPTIONS.default;
-      renderVisuals(performance.now());
+      renderVisuals(performance.now(), 16);
       return;
     }
-
-    const beginReverse = () => {
-      if (isDragging || activePointers.size > 0) return;
-      isEngaged = false;
-      targetProgress = 0;
-      lookTX = 0;
-      lookTY = 0;
-      tiltT = -2.5;
-      clearExpressionClasses();
-      hero.classList.remove('is-engaged', 'is-caption-visible');
-      if (smileyStage) smileyStage.setAttribute('aria-hidden', 'true');
-      if (smileyBtn) smileyBtn.setAttribute('tabindex', '-1');
-      setTimeout(() => {
-        if (!isEngaged && captionMain) captionMain.textContent = CAPTIONS.default;
-      }, 380);
-      ensureRaf();
-    };
-
-    // Expressive farewell wink looking toward departing cursor before pixel-dissolve reverse
-    if (withFarewellWink && progress > 0.78) {
-      triggerWink(lookTX >= 0 ? 'right' : 'left', 280);
-      clearTimeout(farewellTimer);
-      farewellTimer = setTimeout(beginReverse, 280);
-    } else {
-      beginReverse();
-    }
+    ensureRaf();
   }
 
-  // ── 6. EVENT LISTENERS (Trigger, Soft-Body Grab/Pinch, Tickle, Wink, Poke) ──
+  // ── 5. EVENT LISTENERS (Trigger, Interaction, Click/Swipe, Keyboard) ──
   if (partnerTrigger) {
     if (isFinePointer) {
       partnerTrigger.addEventListener('pointerenter', e => {
         if (e.pointerType === 'touch') return;
-        activateSmiley();
+        activateManifesto();
       });
     }
     partnerTrigger.addEventListener('click', e => {
       e.stopPropagation();
-      activateSmiley();
+      activateManifesto();
     });
     partnerTrigger.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        activateSmiley();
+        activateManifesto();
       }
     });
   }
 
-  if (isFinePointer && !prefersReducedMotion) {
+  if (isFinePointer) {
     hero.addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return;
       if (!isEngaged && targetProgress !== 1) return;
 
       const rect = hero.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height * 0.45;
-      const nx = clamp((e.clientX - cx) / (rect.width * 0.42), -1, 1);
-      const ny = clamp((e.clientY - cy) / (rect.height * 0.45), -1, 1);
-      lookTX = nx * 7.5;
-      lookTY = ny * 5.5;
-      if (!isDragging) tiltT = -2.5 + nx * 6.5;
+      pointerClientX = e.clientX;
+      pointerClientY = e.clientY;
+      pointerNormX = clamp((e.clientX - (rect.left + rect.width * 0.5)) / (rect.width * 0.45), -1, 1);
+      pointerNormY = clamp((e.clientY - (rect.top + rect.height * 0.5)) / (rect.height * 0.45), -1, 1);
+
+      // Pause auto-progression while actively disturbing kinetic letters
+      if (currentSlideIdx === 1 || currentSlideIdx === 3 || currentSlideIdx === 4) {
+        pauseProgression(1600);
+      }
     });
 
     hero.addEventListener('pointerenter', e => {
       if (e.pointerType === 'touch') return;
-      if (progress > 0.12 && targetProgress === 0) activateSmiley();
+      if (progress > 0.12 && targetProgress === 0) activateManifesto();
     });
 
     hero.addEventListener('pointerleave', e => {
       if (e.pointerType === 'touch') return;
-      if (isDragging || activePointers.size > 0) return;
+      if (s7Dragging) return;
       if (!isEngaged && progress <= 0.01) return;
-      const rect = hero.getBoundingClientRect();
-      lookTX = clamp((e.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.4), -1, 1) * 8;
-      lookTY = clamp((e.clientY - (rect.top + rect.height * 0.45)) / (rect.height * 0.45), -1, 1) * 6;
-      deactivateSmiley(true);
+      deactivateManifesto();
     });
   }
 
-  // Soft-Body Grab, Stretch, Pinch, Poke, Tickle & Eye-Approach Wink directly on Smiley
-  if (smileyBtn && smileySvg) {
-    smileyBtn.addEventListener('pointerdown', e => {
-      if (!isEngaged) return;
-      e.stopPropagation();
-      noteInteraction();
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      try { smileyBtn.setPointerCapture(e.pointerId); } catch {}
-
-      if (prefersReducedMotion) {
-        triggerPokeSurprise();
-        return;
-      }
-
-      isDragging = true;
-      hero.classList.add('is-grabbing');
-      clearExpressionClasses();
-
-      if (activePointers.size === 2) {
-        // Two-finger mobile pinch start
-        const pts = Array.from(activePointers.values());
-        pinchInitDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
-        dragMode = 'pinch';
-        hero.classList.add('is-pinching');
-        swapCaption(CAPTIONS.pinch, 0);
-      } else {
-        grabSvg = clientToSvg(e.clientX, e.clientY);
-        grabClient = { x: e.clientX, y: e.clientY };
-        maxDragDist = 0;
-        dragMode = 'grab';
-      }
-      ensureRaf();
+  // Click or swipe inside manifesto stage advances to next statement
+  let touchStartX = 0, touchStartY = 0;
+  if (stage) {
+    stage.addEventListener('pointerdown', e => {
+      if (!isEngaged || e.target.closest('.cs-prog-bar') || e.target.closest('#cs-s7-rig')) return;
+      touchStartX = e.clientX;
+      touchStartY = e.clientY;
     });
 
-    smileyBtn.addEventListener('pointermove', e => {
-      if (!isEngaged || prefersReducedMotion) return;
-
-      if (activePointers.has(e.pointerId)) {
-        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-        if (activePointers.size === 2) {
-          // Two-finger pinch / stretch
-          const pts = Array.from(activePointers.values());
-          const curDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-          const scaleDelta = (curDist - pinchInitDist) / pinchInitDist;
-          applyPinchField(scaleDelta * 1.45);
-          if (scaleDelta < -0.06) {
-            dragMode = 'pinch';
-            hero.classList.remove('is-stretching');
-            hero.classList.add('is-pinching');
-            swapCaption(CAPTIONS.pinch, 0);
-          } else if (scaleDelta > 0.06) {
-            dragMode = 'stretch';
-            hero.classList.remove('is-pinching');
-            hero.classList.add('is-stretching');
-            swapCaption(CAPTIONS.stretch, 0);
-          }
-          ensureRaf();
-          return;
-        }
-
-        // Single-pointer localized stretch or inward cheek pinch
-        const curSvg = clientToSvg(e.clientX, e.clientY);
-        const dx = curSvg.x - grabSvg.x;
-        const dy = curSvg.y - grabSvg.y;
-        const dist = Math.hypot(e.clientX - grabClient.x, e.clientY - grabClient.y);
-        if (dist > maxDragDist) maxDragDist = dist;
-
-        if (dist > 6) {
-          applyLocalizedPull(grabSvg.x, grabSvg.y, dx * 0.72, dy * 0.72);
-          const radX = grabSvg.x - FACE_CX;
-          const radY = grabSvg.y - FACE_CY;
-          const radLen = Math.hypot(radX, radY) || 1;
-          const radialDot = (dx * radX + dy * radY) / radLen;
-
-          if (radialDot < -8 && radLen > 24) {
-            if (dragMode !== 'pinch') {
-              dragMode = 'pinch';
-              hero.classList.remove('is-stretching');
-              hero.classList.add('is-pinching');
-              swapCaption(CAPTIONS.pinch, 0);
-            }
-          } else {
-            if (dragMode !== 'stretch') {
-              dragMode = 'stretch';
-              hero.classList.remove('is-pinching');
-              hero.classList.add('is-stretching');
-              swapCaption(CAPTIONS.stretch, 0);
-            }
-          }
-          tiltT = clamp(dx * 0.16, -9, 9);
-          ensureRaf();
-        }
-        return;
-      }
-
-      // Hover interactions (not dragging): Eye-approach wink + Cheek tickle detection
-      if (e.pointerType === 'touch') return;
-      const pt = clientToSvg(e.clientX, e.clientY);
-
-      // Approaching left or right eye region -> natural wink (with cooldown)
-      if (Math.hypot(pt.x - 90, pt.y - 96) < 22) {
-        triggerWink('left', 420);
-      } else if (Math.hypot(pt.x - 150, pt.y - 95) < 22) {
-        triggerWink('right', 420);
-      }
-
-      // Repeated small cursor movements over either cheek -> tickle laugh!
-      const onCheek = (Math.hypot(pt.x - 76, pt.y - 123) < 28 || Math.hypot(pt.x - 164, pt.y - 121) < 28);
-      if (onCheek) {
-        if (lastTicklePos) {
-          const stepDist = Math.hypot(pt.x - lastTicklePos.x, pt.y - lastTicklePos.y);
-          tickleEnergy += Math.min(20, stepDist);
-          if (tickleEnergy > 95) triggerTickleLaugh();
-        }
-        lastTicklePos = pt;
-      } else {
-        tickleEnergy = Math.max(0, tickleEnergy - 12);
-        lastTicklePos = null;
+    stage.addEventListener('pointerup', e => {
+      if (!isEngaged || e.target.closest('.cs-prog-bar') || e.target.closest('#cs-s7-rig') || e.target.closest('#cs-rules-word')) return;
+      const dx = e.clientX - touchStartX;
+      const dy = e.clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        pauseProgression(1800);
+        goToSlide(dx < 0 ? (currentSlideIdx + 1) % TOTAL_SLIDES : (currentSlideIdx - 1 + TOTAL_SLIDES) % TOTAL_SLIDES);
+      } else if (Math.hypot(dx, dy) < 12) {
+        pauseProgression(1400);
+        goToSlide((currentSlideIdx + 1) % TOTAL_SLIDES);
       }
     });
 
-    function finishPointer(e) {
-      if (!activePointers.has(e.pointerId)) return;
-      activePointers.delete(e.pointerId);
-      try { smileyBtn.releasePointerCapture(e.pointerId); } catch {}
-
-      if (activePointers.size > 0) return;
-
-      const wasDeformed = dragMode === 'stretch' || dragMode === 'pinch';
-      isDragging = false;
-      dragMode = 'none';
-      hero.classList.remove('is-grabbing', 'is-pinching', 'is-stretching');
-      tiltT = -2.5;
-      releaseSoftTargets();
-
-      if (maxDragDist < 8) {
-        // Quick tap / click: poke near center vs tickle laugh on cheeks
-        const centerDist = Math.hypot(grabSvg.x - FACE_CX, grabSvg.y - FACE_CY);
-        if (centerDist < 48) {
-          triggerPokeSurprise();
-        } else {
-          triggerTickleLaugh();
-        }
-      } else if (wasDeformed) {
-        noteInteraction();
-        swapCaption(CAPTIONS.release, 2600);
-      }
-
-      // If pointer was released outside the hero bounds on desktop, smoothly trigger exit
-      if (isFinePointer && e.pointerType !== 'touch') {
-        const r = hero.getBoundingClientRect();
-        const outside =
-          e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        if (outside) deactivateSmiley(true);
-      }
-      ensureRaf();
-    }
-
-    smileyBtn.addEventListener('pointerup', finishPointer);
-    smileyBtn.addEventListener('pointercancel', finishPointer);
-
-    if (isFinePointer && !prefersReducedMotion) {
-      smileyBtn.addEventListener('pointerenter', e => {
-        if (e.pointerType === 'touch' || !isEngaged) return;
-        hero.classList.add('is-smiley-hovered');
-      });
-      smileyBtn.addEventListener('pointerleave', () => {
-        hero.classList.remove('is-smiley-hovered');
-        tickleEnergy = 0;
-        lastTicklePos = null;
-      });
-    }
-
-    // Keyboard playful reactions (Enter/Space = poke/laugh, ArrowLeft/Right = wink, Escape = exit)
-    smileyBtn.addEventListener('keydown', e => {
+    stage.addEventListener('keydown', e => {
       if (!isEngaged) return;
-      if (e.key === 'Enter' || e.key === ' ') {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        triggerPokeSurprise();
+        goToSlide((currentSlideIdx + 1) % TOTAL_SLIDES);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        triggerWink('left', 440);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        triggerWink('right', 440);
+        goToSlide((currentSlideIdx - 1 + TOTAL_SLIDES) % TOTAL_SLIDES);
       } else if (e.key === 'Escape') {
-        deactivateSmiley(false);
+        deactivateManifesto();
       }
     });
   }
 
-  // Mobile tap outside smiley restores original yellow hero
-  hero.addEventListener('click', e => {
-    if (!isEngaged || isDragging) return;
-    if (e.target.closest('#cs-smiley-btn') || e.target.closest('#cs-partner-trigger')) return;
-    deactivateSmiley(true);
+  // Clicking progress hairlines jumps directly to that statement
+  progBars.forEach(bar => {
+    bar.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = parseInt(bar.dataset.idx, 10);
+      if (!Number.isNaN(idx) && isEngaged) {
+        pauseProgression(1600);
+        goToSlide(idx);
+      }
+    });
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && isEngaged && !isDragging) deactivateSmiley(false);
+    if (e.key === 'Escape' && isEngaged && !s7Dragging) deactivateManifesto();
   });
 
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         isInViewport = entry.isIntersecting;
-        if (!isInViewport) {
-          clearIdleTimers();
-          if (!isFinePointer && isEngaged && !isDragging) deactivateSmiley(false);
-        } else if (isEngaged) {
-          scheduleBlink();
-          scheduleIdleWink();
-          scheduleUntouchedCaption();
+        if (isInViewport && (isEngaged || progress > 0.001)) {
           ensureRaf();
         }
       });
@@ -3159,755 +4339,1385 @@ if (processSteps.length > 0) {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       buildPixelField();
-      renderVisuals(performance.now());
+      renderVisuals(performance.now(), 16);
     }, 120);
   });
 
   buildPixelField();
-  renderVisuals(performance.now());
+  renderVisuals(performance.now(), 16);
 })();
 
-// ░░ INTERACTIVE BRAND POSTER EXHIBITION — LIQUID LOGO TAKEOVER (clients.html) ░░
-(function initBrandPosterExhibition() {
+// ░░ THE COLLABORATION FILES — PHYSICAL 3D PROJECT FOLDERS + LIVE TYPING (clients.html) ░░
+(function initCollaborationFolders() {
   const section = document.getElementById('brand-exhibition');
   const grid = document.getElementById('bp-grid');
   if (!section || !grid) return;
 
-  const ctaBtn = document.getElementById('bp-cta-btn');
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFinePointer =
     window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // Data-driven client poster definitions with organic liquid dissolution lobes & animated line icons
-  const posterClients = [
+  const folderData = [
     {
       id: 'arc-opus',
-      kicker: '01 / COLLABORATION',
-      revKicker: '01 / ARC OPUS',
-      name: 'Arc Opus',
-      theme: 'red',
+      tabLabel: 'FILE 001 / TECHNOLOGY.',
+      tabNote: 'Definitely not classified.',
+      name: 'Arc Opus.',
       logo: 'client-logo-01.png',
       logoAlt: 'Arc Opus logo',
-      headline: 'Good looks. Smart guts.',
-      sub: "Because a good-looking website shouldn't have a confused backend.",
-      footer: 'Built to look good. Engineered to work better.',
-      decoSvg:
-        '<svg class="bp-deco-svg" viewBox="0 0 600 450" fill="none" aria-hidden="true">' +
-        '<circle cx="300" cy="212" r="154" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="6 8"/>' +
-        '<circle cx="300" cy="212" r="214" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>' +
-        '</svg>',
-      // 10 asymmetric ink-diffusion lobes seeded inside the Arc Opus white arch & tentacles
-      lobes: [
-        { x0: 300, y0: 204, r0: 0, x1: 292, y1: 214, r1: 245, start: 0.10, end: 0.66 },
-        { x0: 266, y0: 196, r0: 0, x1: 145, y1: 138, r1: 205, start: 0.13, end: 0.68 },
-        { x0: 334, y0: 192, r0: 0, x1: 448, y1: 142, r1: 210, start: 0.17, end: 0.72 },
-        { x0: 274, y0: 236, r0: 0, x1: 162, y1: 318, r1: 215, start: 0.15, end: 0.70 },
-        { x0: 328, y0: 238, r0: 0, x1: 445, y1: 314, r1: 210, start: 0.21, end: 0.75 },
-        { x0: 300, y0: 174, r0: 0, x1: 306, y1: 42,  r1: 215, start: 0.26, end: 0.78 },
-        { x0: 256, y0: 184, r0: 0, x1: 18,  y1: 24,  r1: 255, start: 0.38, end: 0.84 },
-        { x0: 344, y0: 184, r0: 0, x1: 586, y1: 28,  r1: 255, start: 0.42, end: 0.86 },
-        { x0: 258, y0: 246, r0: 0, x1: 20,  y1: 432, r1: 260, start: 0.40, end: 0.85 },
-        { x0: 342, y0: 246, r0: 0, x1: 584, y1: 430, r1: 265, start: 0.45, end: 0.88 }
-      ],
       services: [
-        {
-          label: 'RESPONSIVE WEBSITE DEVELOPMENT',
-          desc: "Looks good on every screen. Even your dad's ancient phone.",
-          icon:
-            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<rect class="bp-anim-screen" x="3" y="6" width="18" height="13" rx="2"/>' +
-            '<path d="M9 23 H15 M12 19 V23"/>' +
-            '<rect class="bp-anim-phone" x="21" y="12" width="8" height="14" rx="1.8" fill="#FFFFFF"/>' +
-            '<circle cx="25" cy="23" r="0.8" fill="currentColor" stroke="none"/>' +
-            '</svg>'
-        },
-        {
-          label: 'INVENTORY MANAGEMENT',
-          desc: 'Less “Is this in stock?” More knowing what\'s actually in stock.',
-          icon:
-            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<rect x="4" y="17" width="10" height="10" rx="1.5"/>' +
-            '<rect class="bp-anim-box1" x="14" y="17" width="10" height="10" rx="1.5"/>' +
-            '<rect x="9" y="7" width="10" height="10" rx="1.5"/>' +
-            '<path class="bp-anim-check" d="M22 10 L24.5 12.5 L29 7.5"/>' +
-            '</svg>'
-        }
-      ]
+        'Responsive website development.',
+        'Inventory management system.'
+      ],
+      remark: 'Less paperwork. More possibilities.',
+      href: 'work.html'
     },
     {
       id: 'dwaragaa-sai',
-      kicker: '02 / COLLABORATION',
-      revKicker: '02 / DWARAGAA SAI DIAGNOSTICS',
-      name: 'Dwaragaa Sai Diagnostics',
-      theme: 'green',
-      logo: 'client-logo-dwaragaa.png',
+      tabLabel: 'FILE 002 / HEALTHCARE.',
+      tabNote: 'Definitely not classified.',
+      name: 'Dwaragaa Sai Diagnostics.',
+      logo: 'client-logo-dwaragaa.png?v=2',
       logoAlt: 'Dwaragaa Sai Diagnostics logo',
-      headline: 'Making healthcare less scroll-past-able.',
-      sub: 'Serious healthcare. Not-so-serious content.',
-      footer: 'A little education. A little entertainment. A lot of care.',
-      decoSvg:
-        '<svg class="bp-deco-svg" viewBox="0 0 600 450" fill="none" aria-hidden="true">' +
-        '<circle cx="300" cy="212" r="144" stroke="rgba(227,190,111,0.22)" stroke-width="1.4"/>' +
-        '<circle cx="300" cy="212" r="196" stroke="rgba(227,190,111,0.1)" stroke-width="1" stroke-dasharray="4 10"/>' +
-        '</svg>',
-      // 10 asymmetric white ink lobes originating from the circular Dwaragaa Sai logo
-      lobes: [
-        { x0: 300, y0: 212, r0: 0, x1: 306, y1: 218, r1: 250, start: 0.10, end: 0.66 },
-        { x0: 262, y0: 186, r0: 0, x1: 148, y1: 140, r1: 205, start: 0.14, end: 0.70 },
-        { x0: 338, y0: 188, r0: 0, x1: 452, y1: 136, r1: 210, start: 0.12, end: 0.68 },
-        { x0: 264, y0: 242, r0: 0, x1: 158, y1: 322, r1: 210, start: 0.18, end: 0.72 },
-        { x0: 336, y0: 240, r0: 0, x1: 448, y1: 318, r1: 215, start: 0.16, end: 0.73 },
-        { x0: 300, y0: 256, r0: 0, x1: 294, y1: 416, r1: 215, start: 0.24, end: 0.78 },
-        { x0: 254, y0: 178, r0: 0, x1: 16,  y1: 22,  r1: 260, start: 0.40, end: 0.85 },
-        { x0: 346, y0: 178, r0: 0, x1: 588, y1: 26,  r1: 260, start: 0.38, end: 0.84 },
-        { x0: 254, y0: 246, r0: 0, x1: 18,  y1: 432, r1: 260, start: 0.44, end: 0.87 },
-        { x0: 346, y0: 246, r0: 0, x1: 586, y1: 432, r1: 265, start: 0.42, end: 0.86 }
-      ],
       services: [
-        {
-          label: 'SOCIAL MEDIA MANAGEMENT & VISIBILITY',
-          desc: "Because being good at healthcare shouldn't mean being invisible online.",
-          icon:
-            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<rect x="5" y="7" width="19" height="19" rx="3"/>' +
-            '<path d="M9 14 H17 M9 19 H14"/>' +
-            '<circle class="bp-anim-ping" cx="24" cy="8" r="4" fill="#B5872E" stroke="currentColor" stroke-width="1.6"/>' +
-            '</svg>'
-        },
-        {
-          label: 'REELS SHOOTING & EDITING',
-          desc: 'Turning medical information into content people actually want to watch.',
-          icon:
-            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<rect x="4" y="6" width="24" height="14" rx="2.5"/>' +
-            '<polygon points="14,10 14,16 20,13" fill="currentColor" stroke="none"/>' +
-            '<line x1="5" y1="25" x2="27" y2="25"/>' +
-            '<circle class="bp-anim-playhead" cx="9" cy="25" r="2.3" fill="#B5872E" stroke="currentColor" stroke-width="1.5"/>' +
-            '</svg>'
-        },
-        {
-          label: 'COMMUNITY MANAGEMENT',
-          desc: 'Real conversations. Not just posting and ghosting.',
-          icon:
-            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path class="bp-anim-bubble1" d="M5 10 C5 7.8 6.8 6 9 6 H19 C21.2 6 23 7.8 23 10 V15 C23 17.2 21.2 19 19 19 H12 L8 22 V19 H9 C6.8 19 5 17.2 5 15 Z"/>' +
-            '<path class="bp-anim-bubble2" d="M15 21 H23 C25.2 21 27 19.2 27 17 V14 C27 12.2 25.8 10.8 24 10.3" stroke="#B5872E"/>' +
-            '</svg>'
-        }
-      ]
+        'Social media management.',
+        'Content strategy and creation.',
+        'Reel production and editing.',
+        'Brand visibility and community management.'
+      ],
+      remark: 'Making healthcare part of the conversation.',
+      href: 'work.html'
     }
   ];
 
-  // Build both posters cleanly from data
-  const posterControllers = posterClients.map((client, idx) => {
-    const article = document.createElement('article');
-    article.className = `bp-poster bp-poster--${client.theme}`;
-    article.setAttribute('data-index', String(idx));
-    article.setAttribute('role', 'button');
-    article.setAttribute('tabindex', '0');
-    article.setAttribute('aria-expanded', 'false');
-    article.setAttribute('aria-label', `${client.name} — hover or tap to reveal services`);
+  grid.innerHTML = '';
 
-    const circlesMarkup = client.lobes
-      .map((l, i) => `<circle class="bp-lobe" data-lobe="${i}" cx="${l.x0}" cy="${l.y0}" r="0" fill="#FFFFFF" />`)
-      .join('');
+  const controllers = folderData.map((client, idx) => {
+    const slot = document.createElement('div');
+    slot.className = 'cf-slot';
+    slot.dataset.index = String(idx);
+    slot.setAttribute('role', 'button');
+    slot.setAttribute('tabindex', '0');
+    slot.setAttribute('aria-expanded', 'false');
+    slot.setAttribute('aria-label', `${client.name} collaboration file — hover or tap to flip`);
 
-    const servicesMarkup = client.services
+    const servicesHtml = client.services
       .map(
-        svc =>
-          `<div class="bp-svc-row bp-rev-item">` +
-          `  <div class="bp-svc-icon" aria-hidden="true">${svc.icon}</div>` +
-          `  <div class="bp-svc-copy">` +
-          `    <span class="bp-svc-label">${svc.label}</span>` +
-          `    <p class="bp-svc-desc">${svc.desc}</p>` +
-          `  </div>` +
-          `</div>`
+        (line, li) =>
+          `<li class="cf-type-line" data-line="${li}">` +
+          `  <span class="cf-type-ghost" aria-hidden="true">${line}</span>` +
+          `  <span class="cf-type-live-wrap"><span class="cf-type-live"></span></span>` +
+          `</li>`
       )
       .join('');
 
-    article.innerHTML =
-      `<div class="bp-default-layer">` +
-      `  <div class="bp-layer-bg" aria-hidden="true"></div>` +
-      `  <div class="bp-layer-deco" aria-hidden="true">${client.decoSvg}</div>` +
-      `  <div class="bp-layer-logo">` +
-      `    <img src="${client.logo}" alt="${client.logoAlt}" class="bp-logo-img" loading="lazy" decoding="async" />` +
-      `  </div>` +
-      `  <div class="bp-default-fg">` +
-      `    <div class="bp-top-row"><span class="bp-kicker">${client.kicker}</span></div>` +
-      `    <div class="bp-bottom-row">` +
-      `      <h3 class="bp-brand-name">${client.name}</h3>` +
-      `      <span class="bp-arrow" aria-hidden="true">↗</span>` +
+    slot.innerHTML =
+      `<div class="cf-folder">` +
+      `  <!-- FRONT FACE -->` +
+      `  <div class="cf-face cf-face--front">` +
+      `    <div class="cf-tab-row">` +
+      `      <div class="cf-tab">` +
+      `        <span class="cf-tab-label">${client.tabLabel}</span>` +
+      `        <span class="cf-tab-note">${client.tabNote}</span>` +
+      `      </div>` +
+      `    </div>` +
+      `    <div class="cf-body">` +
+      `      <div class="cf-front-logo-wrap">` +
+      `        <img src="${client.logo}" alt="${client.logoAlt}" class="cf-logo-img" decoding="async" />` +
+      `      </div>` +
+      `      <div class="cf-front-footer">` +
+      `        <h3 class="cf-front-name">${client.name}</h3>` +
+      `        <span class="cf-flip-cue" aria-hidden="true">Flip ↻</span>` +
+      `      </div>` +
       `    </div>` +
       `  </div>` +
-      `</div>` +
-      `<div class="bp-liquid-layer" aria-hidden="true">` +
-      `  <svg class="bp-liquid-svg" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice">` +
-      `    <g filter="url(#bp-liquid-goo)">${circlesMarkup}</g>` +
-      `  </svg>` +
-      `</div>` +
-      `<div class="bp-reveal-layer">` +
-      `  <div class="bp-rev-top bp-rev-item">` +
-      `    <span class="bp-rev-kicker">${client.revKicker}</span>` +
-      `    <div class="bp-rev-top-right">` +
-      `      <span class="bp-rev-return">Tap to return ↺</span>` +
-      `      <span class="bp-rev-arrow" aria-hidden="true">↗</span>` +
+      `  <!-- BACK FACE (Off-White Printed Project Document — Never Mirrored) -->` +
+      `  <div class="cf-face cf-face--back">` +
+      `    <div class="cf-tab-row">` +
+      `      <div class="cf-tab">` +
+      `        <span class="cf-tab-label">${client.tabLabel}</span>` +
+      `      </div>` +
+      `    </div>` +
+      `    <div class="cf-body">` +
+      `      <div>` +
+      `        <h3 class="cf-doc-title">${client.name}</h3>` +
+      `        <hr class="cf-doc-divider" />` +
+      `        <p class="cf-doc-label">WHAT WE DID.</p>` +
+      `        <ul class="cf-doc-services">${servicesHtml}</ul>` +
+      `      </div>` +
+      `      <div class="cf-doc-footer">` +
+      `        <div class="cf-remark-wrap">` +
+      `          <span class="cf-remark-text">${client.remark}</span>` +
+      `          <svg class="cf-remark-underline" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true">` +
+      `            <path d="M2 7 Q 64 2, 128 6 T 238 4" />` +
+      `          </svg>` +
+      `        </div>` +
+      `        <a href="${client.href}" class="cf-doc-link" aria-label="View ${client.name} work">View work ↗</a>` +
+      `      </div>` +
       `    </div>` +
       `  </div>` +
-      `  <div class="bp-rev-head bp-rev-item">` +
-      `    <h3 class="bp-rev-title">${client.headline}</h3>` +
-      `    <p class="bp-rev-sub">${client.sub}</p>` +
-      `  </div>` +
-      `  <div class="bp-rev-services">${servicesMarkup}</div>` +
-      `  <div class="bp-rev-foot bp-rev-item">${client.footer}</div>` +
       `</div>`;
 
-    grid.appendChild(article);
+    grid.appendChild(slot);
 
-    const logoImg = article.querySelector('.bp-logo-img');
-    const decoEl = article.querySelector('.bp-layer-deco');
-    const defaultFg = article.querySelector('.bp-default-fg');
-    const lobeEls = Array.from(article.querySelectorAll('.bp-lobe'));
-    const revItems = Array.from(article.querySelectorAll('.bp-rev-item'));
+    const liveWraps = Array.from(slot.querySelectorAll('.cf-type-live-wrap'));
+    const liveSpans = Array.from(slot.querySelectorAll('.cf-type-live'));
+    const remarkWrap = slot.querySelector('.cf-remark-wrap');
+    const docLink = slot.querySelector('.cf-doc-link');
 
-    // Continuous Reversible Liquid State (0 = default logo, 1 = full white takeover + revealed services)
-    let progress = 0;
-    let target = 0;
-    let rafId = null;
-    let lastTime = 0;
-    let isMobileOpen = false;
+    // Single reusable blinking cursor element (prevents duplicate cursors)
+    const cursorEl = document.createElement('span');
+    cursorEl.className = 'cf-cursor';
+    cursorEl.setAttribute('aria-hidden', 'true');
 
-    function easeInOutSine(t) {
-      return -(Math.cos(Math.PI * t) - 1) / 2;
-    }
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
-    function clamp01(v) {
-      return Math.max(0, Math.min(1, v));
+    let isFlipped = false;
+    let typingTimer = null;
+    let runToken = 0;
+
+    function clearTyping() {
+      runToken++;
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      if (cursorEl.parentNode) cursorEl.parentNode.removeChild(cursorEl);
     }
 
-    function renderLiquid(p) {
-      // Phase 1 (0–300ms -> p: 0..0.12): Logo subtly enlarges & edges soften; stays recognizable into Phase 2
-      const scaleT = easeOutCubic(clamp01(p / 0.24));
-      const logoScale = 1 + scaleT * 0.1;
-      const logoBlur = p < 0.04 ? 0 : clamp01((p - 0.04) / 0.42) * 3.5;
-      // Gradual dissolution of logo into spreading white ink (p: 0.26..0.58)
-      const logoOp = p < 0.26 ? 1 : Math.max(0, 1 - easeInOutSine(clamp01((p - 0.26) / 0.32)));
-      if (logoImg) {
-        logoImg.style.transform = `scale(${logoScale.toFixed(3)})`;
-        logoImg.style.opacity = logoOp.toFixed(3);
-        logoImg.style.filter = logoBlur > 0.05 ? `blur(${logoBlur.toFixed(2)}px)` : '';
-      }
+    function resetDocumentText() {
+      clearTyping();
+      liveSpans.forEach(sp => { sp.textContent = ''; });
+      if (remarkWrap) remarkWrap.classList.remove('is-visible');
+    }
 
-      // Phases 2–4 (300–2000ms -> p: 0.12..0.88): 10 organic ink lobes slowly diffuse, merge & reach corners
-      client.lobes.forEach((l, i) => {
-        const el = lobeEls[i];
-        if (!el) return;
-        const localT = clamp01((p - l.start) / (l.end - l.start));
-        const e = easeInOutSine(localT);
-        // Subtle organic curve sway so diffusion never feels strictly radial
-        const sway = Math.sin(localT * Math.PI) * (i % 2 === 0 ? 12 : -12);
-        const cx = l.x0 + (l.x1 - l.x0) * e + sway;
-        const cy = l.y0 + (l.y1 - l.y0) * e - sway * 0.6;
-        const r = l.r0 + (l.r1 - l.r0) * e;
-        el.setAttribute('cx', cx.toFixed(1));
-        el.setAttribute('cy', cy.toFixed(1));
-        el.setAttribute('r', r.toFixed(1));
+    function showAllInstant() {
+      clearTyping();
+      client.services.forEach((line, i) => {
+        if (liveSpans[i]) liveSpans[i].textContent = line;
       });
-
-      // Default decorative rings & labels gradually dissolve beneath the expanding white ink (p: 0.38..0.72)
-      const fgOp = p < 0.38 ? 1 : Math.max(0, 1 - easeInOutSine(clamp01((p - 0.38) / 0.34)));
-      if (decoEl) decoEl.style.opacity = fgOp.toFixed(3);
-      if (defaultFg) defaultFg.style.opacity = fgOp.toFixed(3);
-
-      // Phase 5 (1850–2500ms -> p: 0.74..1.0): Progressive staggered content reveal (~110–140ms per element)
-      const count = revItems.length;
-      revItems.forEach((el, i) => {
-        const itemStart = 0.72 + (i / Math.max(1, count)) * 0.2;
-        const itemDur = 0.11;
-        const t = easeOutCubic(clamp01((p - itemStart) / itemDur));
-        el.style.setProperty('--item-op', t.toFixed(3));
-        el.style.setProperty('--item-y', `${((1 - t) * 14).toFixed(2)}px`);
-      });
-
-      article.classList.toggle('is-inverted', p > 0.72);
-      article.classList.toggle('is-revealed', p > 0.78);
-      article.setAttribute('aria-expanded', p > 0.78 ? 'true' : 'false');
+      if (remarkWrap) remarkWrap.classList.add('is-visible');
     }
 
-    function tick(now) {
-      if (!lastTime) lastTime = now;
-      const dt = Math.min(40, now - lastTime);
-      lastTime = now;
-
-      // Exact requested pacing: ~2500ms forward dissolution, ~1800ms reverse contraction
-      const speed = target > progress ? dt / 2500 : dt / 1800;
-      if (target > progress) {
-        progress = Math.min(target, progress + speed);
-      } else {
-        progress = Math.max(target, progress - speed);
-      }
-
-      renderLiquid(progress);
-
-      if (Math.abs(target - progress) > 0.001) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        progress = target;
-        renderLiquid(progress);
-        rafId = null;
-        lastTime = 0;
-      }
-    }
-
-    function setTarget(nextTarget) {
-      target = nextTarget;
+    function startTypingSequence() {
+      resetDocumentText();
       if (prefersReducedMotion) {
-        progress = nextTarget;
-        renderLiquid(progress);
+        showAllInstant();
         return;
       }
-      if (!rafId) {
-        lastTime = 0;
-        rafId = requestAnimationFrame(tick);
+
+      const myToken = runToken;
+      let lineIdx = 0;
+      let charIdx = 0;
+
+      function typeStep() {
+        if (myToken !== runToken || !isFlipped) return;
+        const fullLine = client.services[lineIdx];
+        const targetSpan = liveSpans[lineIdx];
+        const wrap = liveWraps[lineIdx];
+        if (!targetSpan || !wrap) return;
+
+        if (cursorEl.parentNode !== wrap) wrap.appendChild(cursorEl);
+
+        if (charIdx < fullLine.length) {
+          charIdx++;
+          targetSpan.textContent = fullLine.slice(0, charIdx);
+          // Natural human typing cadence (20–35ms per character)
+          const ch = fullLine[charIdx - 1];
+          const delay = ch === '.' ? 95 : (21 + Math.floor(Math.random() * 14));
+          typingTimer = setTimeout(typeStep, delay);
+        } else {
+          lineIdx++;
+          charIdx = 0;
+          if (lineIdx < client.services.length) {
+            // Short natural pause between service lines
+            typingTimer = setTimeout(typeStep, 190);
+          } else {
+            // Finished typing all lines -> reveal handwritten remark + SVG underline
+            if (cursorEl.parentNode) cursorEl.parentNode.removeChild(cursorEl);
+            if (remarkWrap) remarkWrap.classList.add('is-visible');
+          }
+        }
+      }
+
+      // Wait until the 3D flip brings the reverse document cleanly into view (~520ms)
+      typingTimer = setTimeout(typeStep, 520);
+    }
+
+    function setFlipped(next) {
+      if (next === isFlipped) return;
+      isFlipped = next;
+      slot.classList.toggle('is-flipped', isFlipped);
+      slot.setAttribute('aria-expanded', isFlipped ? 'true' : 'false');
+
+      if (isFlipped) {
+        startTypingSequence();
+      } else {
+        clearTyping();
+        // Reset text cleanly once folder has flipped back past midpoint
+        const closeToken = runToken;
+        setTimeout(() => {
+          if (closeToken === runToken && !isFlipped) resetDocumentText();
+        }, 340);
       }
     }
 
-    // Desktop Hover + Subtle Icon Magnetic Response While Revealed
+    // Preserve destination link independently from flip interaction
+    if (docLink) {
+      docLink.addEventListener('click', e => e.stopPropagation());
+    }
+
     if (isFinePointer) {
-      let iconRaf = null;
-      article.addEventListener('mouseenter', () => {
-        if (window.innerWidth > 960) setTarget(1);
+      slot.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'touch' && window.innerWidth > 960) setFlipped(true);
       });
-
-      article.addEventListener('mousemove', e => {
-        if (prefersReducedMotion || window.innerWidth <= 960 || progress < 0.65 || iconRaf) return;
-        const mx = e.clientX;
-        const my = e.clientY;
-        iconRaf = requestAnimationFrame(() => {
-          iconRaf = null;
-          const rect = article.getBoundingClientRect();
-          const nx = ((mx - rect.left) / rect.width) * 2 - 1;
-          const ny = ((my - rect.top) / rect.height) * 2 - 1;
-          article.style.setProperty('--icon-mx', `${(nx * 4).toFixed(1)}px`);
-          article.style.setProperty('--icon-my', `${(ny * 3).toFixed(1)}px`);
-        });
-      });
-
-      article.addEventListener('mouseleave', () => {
-        article.style.setProperty('--icon-mx', '0px');
-        article.style.setProperty('--icon-my', '0px');
-        if (window.innerWidth > 960) setTarget(0);
+      slot.addEventListener('pointerleave', e => {
+        if (e.pointerType !== 'touch' && window.innerWidth > 960) setFlipped(false);
       });
     }
 
-    // Mobile Tap Toggle + Keyboard Activation
-    function toggleOpen() {
-      const next = target < 0.5 ? 1 : 0;
-      isMobileOpen = next === 1;
-      if (isMobileOpen) {
-        posterControllers.forEach(ctrl => {
-          if (ctrl.article !== article) ctrl.close();
-        });
-      }
-      setTarget(next);
-    }
-
-    article.addEventListener('click', () => {
+    // Mobile tap toggles flip; tapping again restores front
+    slot.addEventListener('click', () => {
       if (!isFinePointer || window.innerWidth <= 960) {
-        toggleOpen();
+        setFlipped(!isFlipped);
       }
     });
 
-    article.addEventListener('keydown', e => {
+    slot.addEventListener('keydown', e => {
+      if (e.target !== slot) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        toggleOpen();
-      } else if (e.key === 'Escape' && target > 0.5) {
-        setTarget(0);
+        setFlipped(!isFlipped);
+      } else if (e.key === 'Escape' && isFlipped) {
+        setFlipped(false);
       }
     });
 
-    renderLiquid(0);
-    return { article, close: () => { isMobileOpen = false; setTarget(0); } };
+    return { slot, close: () => setFlipped(false) };
   });
-
-  // One-shot Section Entrance Reveal
-  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-    section.classList.add('bp-entered');
-  } else {
-    const observer = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          section.classList.add('bp-entered');
-          obs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.14 });
-    observer.observe(section);
-  }
-
-  // Subtle Magnetic Pull on Bottom CTA Button (Desktop)
-  if (isFinePointer && !prefersReducedMotion && ctaBtn) {
-    let ctaRaf = null;
-    ctaBtn.addEventListener('mousemove', e => {
-      const mx = e.clientX;
-      const my = e.clientY;
-      if (ctaRaf) return;
-      ctaRaf = requestAnimationFrame(() => {
-        ctaRaf = null;
-        const rect = ctaBtn.getBoundingClientRect();
-        const dx = ((mx - (rect.left + rect.width / 2)) / (rect.width / 2)) * 5;
-        const dy = ((my - (rect.top + rect.height / 2)) / (rect.height / 2)) * 3;
-        ctaBtn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-      });
-    });
-    ctaBtn.addEventListener('mouseleave', () => {
-      ctaBtn.style.transform = '';
-    });
-  }
 })();
 
-// ░░ TEAM HERO — THE TEAM BEHIND THE TEXT (team.html) ░░
-(function initTeamBehindTheText() {
-  const hero = document.getElementById('team-text-hero');
-  const wordWrap = document.getElementById('tbt-word-trigger');
-  const periodEl = document.getElementById('tbt-period');
-  const annotationEl = document.getElementById('tbt-annotation');
-  const noteQuoteEl = document.getElementById('tbt-note-quote');
-  const noteRoleEl = document.getElementById('tbt-note-role');
-  if (!hero || !wordWrap) return;
+// ░░ THE UNWRITTEN CHAPTER — SCROLL-DRIVEN 3D HARDCOVER BOOK CTA (clients.html) ░░
+(function initUnwrittenChapterBook() {
+  const section = document.getElementById('unwritten-chapter');
+  const sticky = document.getElementById('uc-sticky');
+  const canvas = document.getElementById('uc-canvas');
+  const overlay = document.getElementById('uc-spread-overlay');
+  const bgNext = document.getElementById('uc-bg-next');
+  const bgChapter = document.getElementById('uc-bg-chapter');
+  const bgEyebrow = document.getElementById('uc-bg-eyebrow');
+  const bgTwist = document.getElementById('uc-bg-twist');
+  const bgScroll = document.getElementById('uc-bg-scroll');
+  if (!section || !sticky || !canvas || !overlay) return;
 
-  const slots = Array.from(wordWrap.querySelectorAll('.tbt-letter-slot'));
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function enableStaticFallback() {
+    section.classList.add('is-static-fallback', 'is-open-readable');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  if (prefersReducedMotion || typeof THREE === 'undefined') {
+    enableStaticFallback();
+    return;
+  }
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+  } catch {
+    enableStaticFallback();
+    return;
+  }
+
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1.6, 0.1, 60);
+
+  // Studio product lighting (warm key, soft cool fill, subtle rim)
+  scene.add(new THREE.HemisphereLight(0xfffaf0, 0x2b2514, 0.95));
+
+  const keyLight = new THREE.DirectionalLight(0xfff6e5, 1.35);
+  keyLight.position.set(4.5, 6.5, 7.5);
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xeef4ff, 0.55);
+  fillLight.position.set(-5.5, 2.5, 5.5);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xf5c518, 0.45);
+  rimLight.position.set(0, 4.5, -6.5);
+  scene.add(rimLight);
+
+  // ── 1. HIGH-RESOLUTION PROCEDURAL PRINTED BOOK TEXTURES ──
+  function makeFrontCoverTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1280;
+    const g = c.getContext('2d');
+
+    // Matte black cloth hardcover base
+    g.fillStyle = '#121212';
+    g.fillRect(0, 0, 1024, 1280);
+
+    // Subtle fine woven cloth micro-texture
+    g.fillStyle = 'rgba(255,255,255,0.018)';
+    for (let y = 0; y < 1280; y += 4) g.fillRect(0, y, 1024, 1);
+    g.fillStyle = 'rgba(0,0,0,0.16)';
+    for (let x = 0; x < 1024; x += 4) g.fillRect(x, 0, 1, 1280);
+
+    // Subtle spine crease groove along left edge
+    const crease = g.createLinearGradient(0, 0, 64, 0);
+    crease.addColorStop(0, 'rgba(0,0,0,0.55)');
+    crease.addColorStop(0.55, 'rgba(255,255,255,0.06)');
+    crease.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = crease;
+    g.fillRect(0, 0, 64, 1280);
+
+    // Thin editorial frame accent
+    g.strokeStyle = 'rgba(245, 197, 24, 0.28)';
+    g.lineWidth = 3;
+    g.strokeRect(78, 78, 868, 1124);
+
+    // Top studio label — official lowercase wordmark (the = white, appaxlestudio. = yellow)
+    g.font = '900 32px Montserrat, sans-serif';
+    g.textAlign = 'left';
+    g.fillStyle = '#FFFFFF';
+    g.fillText('the', 126, 178);
+    const frontTheW = g.measureText('the').width;
+    g.fillStyle = '#F5C518';
+    g.fillText('appaxlestudio.', 126 + frontTheW, 178);
+
+    // Main bold editorial cover title (generous inner margin inside golden frame)
+    g.fillStyle = '#FFFFFF';
+    g.font = '900 84px Montserrat, sans-serif';
+    g.fillText('GOOD WORK.', 118, 476);
+    g.fillText('GOOD PEOPLE.', 118, 584);
+    g.fillStyle = '#F5C518';
+    g.font = 'italic 900 84px Montserrat, sans-serif';
+    g.fillText('GOOD CHAOS.', 118, 692);
+
+    // Crisp divider rule
+    g.fillStyle = '#F5C518';
+    g.fillRect(118, 770, 140, 6);
+
+    // Bottom supporting text
+    g.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    g.font = '700 28px Montserrat, sans-serif';
+    g.fillText('THE STORY SO FAR.', 118, 1110);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function makeBackCoverTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 640;
+    const g = c.getContext('2d');
+    g.fillStyle = '#121212';
+    g.fillRect(0, 0, 512, 640);
+    g.strokeStyle = 'rgba(245, 197, 24, 0.18)';
+    g.lineWidth = 2;
+    g.strokeRect(40, 40, 432, 560);
+
+    g.font = '900 22px Montserrat, sans-serif';
+    g.textAlign = 'left';
+    const backTheW = g.measureText('the').width;
+    const backRestW = g.measureText('appaxlestudio.').width;
+    const backStartX = 256 - (backTheW + backRestW) / 2;
+    g.fillStyle = '#FFFFFF';
+    g.fillText('the', backStartX, 308);
+    g.fillStyle = '#F5C518';
+    g.fillText('appaxlestudio.', backStartX + backTheW, 308);
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    g.font = '600 13px Inter, sans-serif';
+    g.fillText('EDITION 01 — CLIENT ARCHIVE', 256, 338);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function makeSpineTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 1024;
+    const g = c.getContext('2d');
+    g.fillStyle = '#101010';
+    g.fillRect(0, 0, 256, 1024);
+
+    // Subtle spine ribs
+    g.fillStyle = 'rgba(245, 197, 24, 0.42)';
+    g.fillRect(36, 92, 184, 5);
+    g.fillRect(36, 928, 184, 5);
+
+    g.save();
+    g.translate(128, 512);
+    g.rotate(Math.PI / 2);
+    g.font = '900 32px Montserrat, sans-serif';
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    const spThe = 'the';
+    const spRest = 'appaxlestudio.';
+    const spTail = '   —   THE STORY SO FAR.';
+    const spW1 = g.measureText(spThe).width;
+    const spW2 = g.measureText(spRest).width;
+    const spW3 = g.measureText(spTail).width;
+    const spStart = -(spW1 + spW2 + spW3) / 2;
+    g.fillStyle = '#FFFFFF';
+    g.fillText(spThe, spStart, 0);
+    g.fillStyle = '#F5C518';
+    g.fillText(spRest, spStart + spW1, 0);
+    g.fillStyle = 'rgba(245, 197, 24, 0.82)';
+    g.fillText(spTail, spStart + spW1 + spW2, 0);
+    g.restore();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function makePageEdgeTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#EFE9D9';
+    g.fillRect(0, 0, 128, 512);
+    for (let x = 0; x < 128; x += 3) {
+      g.fillStyle = x % 6 === 0 ? 'rgba(20, 18, 14, 0.14)' : 'rgba(255, 255, 255, 0.35)';
+      g.fillRect(x, 0, 1, 512);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function makePaperSurfaceTexture(isLeftSide, chapterStub) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 640;
+    const g = c.getContext('2d');
+    g.fillStyle = '#FAF6EC';
+    g.fillRect(0, 0, 512, 640);
+
+    // Subtle natural gutter shadow near the spine
+    const gx0 = isLeftSide ? 512 : 0;
+    const gx1 = isLeftSide ? 410 : 102;
+    const gutter = g.createLinearGradient(gx0, 0, gx1, 0);
+    gutter.addColorStop(0, 'rgba(13, 13, 13, 0.22)');
+    gutter.addColorStop(0.45, 'rgba(13, 13, 13, 0.06)');
+    gutter.addColorStop(1, 'rgba(13, 13, 13, 0)');
+    g.fillStyle = gutter;
+    g.fillRect(0, 0, 512, 640);
+
+    // Optional minimalist editorial layout lines on turning pages so previous chapters feel real
+    if (chapterStub) {
+      g.fillStyle = 'rgba(13, 13, 13, 0.28)';
+      g.font = '700 14px monospace';
+      g.fillText(chapterStub, 56, 76);
+      g.fillStyle = 'rgba(13, 13, 13, 0.16)';
+      g.fillRect(56, 118, 280, 18);
+      g.fillRect(56, 148, 220, 18);
+      g.fillStyle = 'rgba(245, 197, 24, 0.65)';
+      g.fillRect(56, 186, 72, 4);
+      g.fillStyle = 'rgba(13, 13, 13, 0.10)';
+      for (let i = 0; i < 6; i++) {
+        g.fillRect(56, 224 + i * 24, 340 - (i % 3) * 44, 7);
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function makeShadowTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(256, 256, 30, 256, 256, 246);
+    grad.addColorStop(0, 'rgba(13, 13, 13, 0.36)');
+    grad.addColorStop(0.6, 'rgba(13, 13, 13, 0.16)');
+    grad.addColorStop(1, 'rgba(13, 13, 13, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 512, 512);
+    return new THREE.CanvasTexture(c);
+  }
+
+  // ── 2. GENUINE 3D HARDCOVER BOOK GEOMETRY ──
+  const PW = 2.65;      // Single page/cover width
+  const PH = 3.25;      // Book height
+  const CT = 0.085;     // Hardcover board thickness
+  const PT = 0.34;      // Total paper block thickness
+  const SPINE_D = PT + CT * 2;
+
+  const bookWorld = new THREE.Group();
+  scene.add(bookWorld);
+
+  const bookRig = new THREE.Group();
+  bookWorld.add(bookRig);
+
+  const matteBlackMat = new THREE.MeshStandardMaterial({
+    color: 0x0a0a0a,
+    roughness: 0.92,
+    metalness: 0.04
+  });
+  const frontCoverMat = new THREE.MeshStandardMaterial({
+    map: makeFrontCoverTexture(),
+    roughness: 0.68,
+    metalness: 0.1
+  });
+  const backCoverMat = new THREE.MeshStandardMaterial({
+    map: makeBackCoverTexture(),
+    roughness: 0.72,
+    metalness: 0.08
+  });
+  const spineMat = new THREE.MeshStandardMaterial({
+    map: makeSpineTexture(),
+    roughness: 0.7,
+    metalness: 0.1
+  });
+  const endpaperLeftMat = new THREE.MeshStandardMaterial({
+    map: makePaperSurfaceTexture(true, null),
+    roughness: 0.88,
+    metalness: 0.02
+  });
+  const endpaperRightMat = new THREE.MeshStandardMaterial({
+    map: makePaperSurfaceTexture(false, null),
+    roughness: 0.88,
+    metalness: 0.02
+  });
+  const pageEdgeMat = new THREE.MeshStandardMaterial({
+    map: makePageEdgeTexture(),
+    roughness: 0.86,
+    metalness: 0.02
+  });
+
+  // Back hardcover board (slightly larger than paper block for authentic matte-black hardcover overhang)
+  const backBoardGeo = new THREE.BoxGeometry(PW + 0.14, PH + 0.14, CT);
+  backBoardGeo.translate((PW + 0.14) * 0.5, 0, 0);
+  const backBoard = new THREE.Mesh(backBoardGeo, [
+    matteBlackMat, matteBlackMat, matteBlackMat, matteBlackMat,
+    matteBlackMat, backCoverMat
+  ]);
+  backBoard.position.set(0, 0, -(PT * 0.5 + CT * 0.5));
+  bookRig.add(backBoard);
+
+  // Spine connecting back and front boards
+  const spineGeo = new THREE.BoxGeometry(CT, PH + 0.14, SPINE_D);
+  const spineMesh = new THREE.Mesh(spineGeo, [
+    matteBlackMat, spineMat, matteBlackMat, matteBlackMat, matteBlackMat, matteBlackMat
+  ]);
+  spineMesh.position.set(-CT * 0.5, 0, 0);
+  bookRig.add(spineMesh);
+
+  // Right layered paper block (sits inside back cover)
+  const rightBlockGeo = new THREE.BoxGeometry(PW - 0.04, PH - 0.08, PT);
+  rightBlockGeo.translate((PW - 0.04) * 0.5, 0, 0);
+  const rightBlock = new THREE.Mesh(rightBlockGeo, [
+    pageEdgeMat, pageEdgeMat, pageEdgeMat, pageEdgeMat,
+    endpaperRightMat, endpaperRightMat
+  ]);
+  rightBlock.position.set(0, 0, 0);
+  bookRig.add(rightBlock);
+
+  // Front hardcover hinged cleanly at the left spine edge
+  const frontCoverPivot = new THREE.Group();
+  frontCoverPivot.position.set(0, 0, PT * 0.5 + CT * 0.5);
+  bookRig.add(frontCoverPivot);
+
+  const frontBoardGeo = new THREE.BoxGeometry(PW + 0.14, PH + 0.14, CT);
+  frontBoardGeo.translate((PW + 0.14) * 0.5, 0, 0);
+  const frontBoard = new THREE.Mesh(frontBoardGeo, [
+    matteBlackMat, matteBlackMat, matteBlackMat, matteBlackMat,
+    frontCoverMat, matteBlackMat
+  ]);
+  frontCoverPivot.add(frontBoard);
+
+  // Left accumulated paper block attached inside the front cover (matches right page height & Z when open)
+  const leftBlockGeo = new THREE.BoxGeometry(PW - 0.04, PH - 0.08, PT * 0.56);
+  leftBlockGeo.translate((PW - 0.04) * 0.5, 0, -(PT * 0.28 + CT * 0.5 + 0.01));
+  const leftBlock = new THREE.Mesh(leftBlockGeo, [
+    pageEdgeMat, pageEdgeMat, pageEdgeMat, pageEdgeMat,
+    endpaperLeftMat, endpaperLeftMat
+  ]);
+  leftBlock.scale.z = 0.06;
+  frontCoverPivot.add(leftBlock);
+
+  // 4 Independently Deformable Turning Pages (curved vertex bending + corner lift)
+  const PAGE_W = PW - 0.12;
+  const PAGE_H = PH - 0.16;
+  const turningChapters = ['CHAPTER 01 — ARC OPUS', 'CHAPTER 02 — HUNNYBEE', 'CHAPTER 03 — DWARAGAA SAI', 'CHAPTER 04 — MORE CHAOS'];
+  const turningPages = turningChapters.map((label, i) => {
+    const geo = new THREE.PlaneGeometry(PAGE_W, PAGE_H, 18, 8);
+    geo.translate(PAGE_W * 0.5, 0, 0);
+    const basePos = new Float32Array(geo.attributes.position.array);
+    const mat = new THREE.MeshStandardMaterial({
+      map: makePaperSurfaceTexture(false, label),
+      roughness: 0.86,
+      metalness: 0.02,
+      side: THREE.DoubleSide
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(0, 0, PT * 0.5 + 0.008 - i * 0.012);
+    bookRig.add(mesh);
+    return { mesh, geo, basePos, index: i };
+  });
+
+  // Grounded soft floating shadow behind/beneath book
+  const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 5.2),
+    new THREE.MeshBasicMaterial({
+      map: makeShadowTexture(),
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false
+    })
+  );
+  shadowPlane.position.set(0, -0.35, -1.6);
+  scene.add(shadowPlane);
+
+  // ── 3. DYNAMIC CAMERA FRAMING (36-40% Closed Width -> 82-88% Open Spread Width) ──
+  let vpW = 1440, vpH = 832;
+  let zClosed = 5.4;
+  let zOpen = 7.4;
+
+  function resizeBook() {
+    if (window.innerWidth <= 768) return;
+    const r = sticky.getBoundingClientRect();
+    vpW = Math.max(1, Math.round(r.width));
+    vpH = Math.max(1, Math.round(r.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(vpW, vpH, false);
+    camera.aspect = vpW / vpH;
+
+    const tanHalfFov = Math.tan((camera.fov * Math.PI) / 360);
+
+    // Closed camera distance: closed book spans ~37-40% of desktop viewport width & stays fully visible during twirl
+    const closedW = PW + 0.14;
+    const closedH = PH + 0.22;
+    const zClosedW = (closedW * 0.5) / (tanHalfFov * camera.aspect * 0.38);
+    const zClosedH = (closedH * 0.5) / (tanHalfFov * 0.72);
+    zClosed = Math.max(zClosedW, zClosedH);
+
+    // Open camera distance: full two-page spread spans ~82-88% of viewport width (up to ~1400px max)
+    const openW = (PW + 0.14) * 2 + 0.10;
+    const openH = PH + 0.20;
+    const targetOpenRatio = Math.min(0.87, 1400 / Math.max(1, vpW));
+    const zOpenW = (openW * 0.5) / (tanHalfFov * camera.aspect * targetOpenRatio);
+    const zOpenH = (openH * 0.5) / (tanHalfFov * 0.84);
+    zOpen = Math.max(zOpenW, zOpenH);
+
+    camera.position.set(0, 0.02, zClosed);
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }
+
+  function syncOverlayToOpenPages(openAlpha) {
+    if (openAlpha <= 0.01) {
+      overlay.style.opacity = '0';
+      section.classList.remove('is-open-readable');
+      overlay.setAttribute('aria-hidden', 'true');
+      return;
+    }
+
+    // Project actual opened 3D page corners into screen-space pixels
+    bookWorld.updateMatrixWorld(true);
+    const tl = new THREE.Vector3(-(PW - 0.12), PH * 0.5 - 0.08, PT * 0.5 + 0.04).applyMatrix4(bookRig.matrixWorld).project(camera);
+    const br = new THREE.Vector3(PW - 0.12, -(PH * 0.5 - 0.08), PT * 0.5 + 0.04).applyMatrix4(bookRig.matrixWorld).project(camera);
+
+    const leftPx = (tl.x * 0.5 + 0.5) * vpW;
+    const rightPx = (br.x * 0.5 + 0.5) * vpW;
+    const topPx = (-tl.y * 0.5 + 0.5) * vpH;
+    const botPx = (-br.y * 0.5 + 0.5) * vpH;
+
+    overlay.style.left = `${leftPx.toFixed(1)}px`;
+    overlay.style.top = `${topPx.toFixed(1)}px`;
+    overlay.style.width = `${Math.max(200, rightPx - leftPx).toFixed(1)}px`;
+    overlay.style.height = `${Math.max(180, botPx - topPx).toFixed(1)}px`;
+    overlay.style.opacity = openAlpha.toFixed(3);
+
+    const readable = openAlpha > 0.7;
+    section.classList.toggle('is-open-readable', readable);
+    overlay.setAttribute('aria-hidden', readable ? 'false' : 'true');
+  }
+
+  // ── 4. SCROLL CHOREOGRAPHY (0–100% Normalized Progress, Reversible) ──
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  function updateTurningPageMesh(pageObj, u) {
+    const pos = pageObj.geo.attributes.position;
+    const base = pageObj.basePos;
+    const count = pos.count;
+    const bendAmp = Math.sin(u * Math.PI) * 0.46;
+    const cornerAmp = Math.sin(clamp01(u / 0.36) * Math.PI) * 0.24;
+
+    for (let k = 0; k < count; k++) {
+      const ix = k * 3;
+      const bx = base[ix];
+      const by = base[ix + 1];
+      const nx = bx / PAGE_W;
+      const ny = (by + PAGE_H * 0.5) / PAGE_H;
+      const arch = Math.sin(nx * Math.PI) * bendAmp;
+      const corner = (nx * nx) * (ny * ny) * cornerAmp;
+      const foreshorten = 1 - Math.sin(u * Math.PI) * 0.04 * nx;
+      pos.array[ix] = bx * foreshorten;
+      pos.array[ix + 1] = by;
+      pos.array[ix + 2] = arch + corner;
+    }
+    pos.needsUpdate = true;
+    pageObj.geo.computeVertexNormals();
+    pageObj.mesh.rotation.y = -Math.PI * easeInOutCubic(u);
+  }
+
+  const qBase = new THREE.Quaternion();
+  const eulerTmp = new THREE.Euler(0, 0, 0, 'YXZ');
+
+  let targetScroll = 0;
+  let smoothScroll = 0;
+  let isInView = false;
+  let rafId = null;
+
+  function computeScrollProgress() {
+    const rect = section.getBoundingClientRect();
+    const stickyH = sticky.offsetHeight || (window.innerHeight - 68);
+    const scrollable = Math.max(1, section.offsetHeight - stickyH);
+    return clamp01((68 - rect.top) / scrollable);
+  }
+
+  function updateBackgroundTypography(p, pEnter, pTwirl, pOpen) {
+    // 0-15%: subtle parallax rise; 15-35%: part left/right during twirl; 35-58%: part further & fade completely out
+    const fadeOut = 1 - easeOutCubic(clamp01((p - 0.34) / 0.22));
+    const supportFade = 1 - easeOutCubic(clamp01((p - 0.28) / 0.18));
+    const enterOp = clamp01(0.25 + pEnter * 0.75);
+
+    const headlineOp = enterOp * fadeOut;
+    const nextX = -(pTwirl * 9 + pOpen * 22);
+    const nextY = (1 - pEnter) * 24 - pTwirl * 10;
+    const chapX = (pTwirl * 9 + pOpen * 22);
+    const chapY = (1 - pEnter) * 32 + pTwirl * 10;
+
+    if (bgNext) {
+      bgNext.style.opacity = headlineOp.toFixed(3);
+      bgNext.style.transform = `translate3d(${nextX.toFixed(2)}vw, ${nextY.toFixed(1)}px, 0)`;
+    }
+    if (bgChapter) {
+      bgChapter.style.opacity = headlineOp.toFixed(3);
+      bgChapter.style.transform = `translate3d(${chapX.toFixed(2)}vw, ${chapY.toFixed(1)}px, 0)`;
+    }
+    const supOp = enterOp * supportFade;
+    if (bgEyebrow) {
+      bgEyebrow.style.opacity = supOp.toFixed(3);
+      bgEyebrow.style.transform = `translate3d(0, ${((1 - pEnter) * 12 - pOpen * 18).toFixed(1)}px, 0)`;
+    }
+    if (bgTwist) {
+      bgTwist.style.opacity = supOp.toFixed(3);
+      bgTwist.style.transform = `translate3d(0, ${((1 - pEnter) * 14 + pOpen * 18).toFixed(1)}px, 0)`;
+    }
+    if (bgScroll) {
+      bgScroll.style.opacity = supOp.toFixed(3);
+      bgScroll.style.transform = `translate3d(0, ${((1 - pEnter) * 14 + pOpen * 18).toFixed(1)}px, 0)`;
+    }
+  }
+
+  function renderBookAt(p) {
+    // Phase 1 (0–15%): Book rises from slightly below into dominant center
+    const pEnter = easeOutCubic(clamp01(p / 0.15));
+    // Phase 2 (15–35%): Cinematic 360-degree multi-axis twirl
+    const pTwirl = easeInOutCubic(clamp01((p - 0.15) / 0.20));
+    // Phase 3 (35–50%): Align to reading angle + hardcover opens around spine hinge
+    const pOpen = easeInOutCubic(clamp01((p - 0.35) / 0.15));
+    // Phase 4 (50–75%): 4 deformable pages turn in coordinated sequence
+    const pPages = clamp01((p - 0.50) / 0.25);
+    // Phase 5 (75–90%): Settle into flat readable spread + reveal crisp HTML typography
+    const pSettle = easeOutCubic(clamp01((p - 0.75) / 0.15));
+
+    // Synchronize oversized background typography behind the 3D book
+    updateBackgroundTypography(p, pEnter, pTwirl, pOpen);
+
+    // Smoothly pull camera from closed-book closeup (zClosed) to wide open-spread framing (zOpen)
+    camera.position.z = zClosed + (zOpen - zClosed) * pOpen;
+
+    // Vertical rise & dominant scale
+    const posY = (1 - pEnter) * -1.45;
+    const scale = 0.88 + pEnter * 0.10 + pSettle * 0.02;
+    bookWorld.position.set(0, posY, 0);
+    bookWorld.scale.setScalar(scale);
+
+    // Shift rig horizontally from closed center (-PW/2) to open two-page center (0)
+    bookRig.position.x = -PW * 0.5 * (1 - pOpen);
+
+    // Smooth quaternion multi-axis rotation (3/4 tilt -> 360° twirl -> reading alignment -> settled)
+    const rotY = -0.44 * (1 - pOpen) + pTwirl * Math.PI * 2;
+    const rotX = 0.22 * (1 - pOpen) + Math.sin(pTwirl * Math.PI * 2) * 0.24 + pOpen * (0.14 * (1 - pSettle) + 0.03 * pSettle);
+    const rotZ = -0.06 * (1 - pOpen) + Math.sin(pTwirl * Math.PI) * 0.15 * (1 - pOpen);
+    eulerTmp.set(rotX, rotY, rotZ, 'YXZ');
+    qBase.setFromEuler(eulerTmp);
+    bookWorld.quaternion.copy(qBase);
+
+    // Front hardcover swings open around spine hinge and lays flat at back-cover Z depth
+    const coverAngle = -Math.PI * 0.995 * pOpen;
+    frontCoverPivot.rotation.y = coverAngle;
+    const closedPivotZ = PT * 0.5 + CT * 0.5;
+    const openPivotZ = -(PT * 0.5 + CT * 0.5);
+    frontCoverPivot.position.z = closedPivotZ + (openPivotZ - closedPivotZ) * pOpen;
+    spineMesh.position.z = openPivotZ * pOpen;
+    spineMesh.scale.z = 1 - pOpen * 0.82;
+
+    // Transfer paper thickness subtly from right block to left block as pages turn
+    leftBlock.scale.z = 0.08 + pPages * 0.92;
+    rightBlock.scale.z = 1 - pPages * 0.42;
+    rightBlock.position.z = -pPages * PT * 0.21;
+
+    // Update 4 staggered deformable turning pages (hand off cleanly to spotless left page when settled)
+    const nPages = turningPages.length;
+    for (let i = 0; i < nPages; i++) {
+      const start = i * 0.17;
+      const dur = 0.48;
+      const u = clamp01((pPages - start) / dur);
+      const pg = turningPages[i];
+      pg.mesh.visible = pOpen > 0.28 && p < 0.78;
+      if (pg.mesh.visible) {
+        updateTurningPageMesh(pg, u);
+        // Subtle Z stacking order so flipped pages rest cleanly on left stack
+        pg.mesh.position.z = PT * 0.5 + 0.012 - (u > 0.5 ? (nPages - i) * 0.008 : i * 0.008);
+      }
+    }
+
+    // Floating grounded shadow response
+    shadowPlane.position.y = -0.32 + posY * 0.4;
+    shadowPlane.scale.set(0.62 + pOpen * 0.48, 0.72 + pOpen * 0.26, 1);
+    shadowPlane.material.opacity = 0.15 + pEnter * 0.38;
+
+    renderer.render(scene, camera);
+
+    // Reveal sharp HTML two-page editorial copy & CTA once settled (78–92%)
+    const overlayAlpha = clamp01((p - 0.78) / 0.12);
+    syncOverlayToOpenPages(overlayAlpha);
+  }
+
+  function animate() {
+    if (!isInView || window.innerWidth <= 768) {
+      rafId = null;
+      return;
+    }
+
+    const diff = targetScroll - smoothScroll;
+    if (Math.abs(diff) > 0.0004) {
+      smoothScroll += diff * 0.14;
+      renderBookAt(smoothScroll);
+      rafId = requestAnimationFrame(animate);
+    } else {
+      smoothScroll = targetScroll;
+      renderBookAt(smoothScroll);
+      rafId = null;
+    }
+  }
+
+  function onScroll() {
+    if (window.innerWidth <= 768) return;
+    targetScroll = computeScrollProgress();
+    if (!rafId && isInView) {
+      rafId = requestAnimationFrame(animate);
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    resizeBook();
+    targetScroll = computeScrollProgress();
+    smoothScroll = targetScroll;
+    if (window.innerWidth > 768) renderBookAt(smoothScroll);
+  });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        isInView = entry.isIntersecting;
+        if (isInView && window.innerWidth > 768) {
+          resizeBook();
+          targetScroll = computeScrollProgress();
+          smoothScroll = targetScroll;
+          renderBookAt(smoothScroll);
+        }
+      });
+    }, { rootMargin: '200px 0px' });
+    io.observe(section);
+  } else {
+    isInView = true;
+  }
+
+  // Physical Spread Micro-Interactions: Polaroid Perspective Tilt + Page-Corner Curl
+  const polaroid = document.getElementById('uc-polaroid');
+  const cornerCurl = document.getElementById('uc-corner-curl');
+  const rightPage = overlay.querySelector('.uc-page--right');
+
+  if (polaroid) {
+    polaroid.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const r = polaroid.getBoundingClientRect();
+      const nx = ((e.clientX - (r.left + r.width * 0.5)) / (r.width * 0.5));
+      const ny = ((e.clientY - (r.top + r.height * 0.5)) / (r.height * 0.5));
+      polaroid.classList.add('is-tilting');
+      polaroid.style.transform = `rotate(2.4deg) rotateX(${(-ny * 7.5).toFixed(2)}deg) rotateY(${(nx * 7.5).toFixed(2)}deg) translateY(-2px)`;
+    });
+    polaroid.addEventListener('pointerleave', () => {
+      polaroid.classList.remove('is-tilting');
+      polaroid.style.transform = '';
+    });
+  }
+
+  if (rightPage && cornerCurl) {
+    rightPage.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const r = rightPage.getBoundingClientRect();
+      const distCorner = Math.hypot(r.right - e.clientX, r.bottom - e.clientY);
+      cornerCurl.classList.toggle('is-curled', distCorner < 115);
+    });
+    rightPage.addEventListener('pointerleave', () => {
+      cornerCurl.classList.remove('is-curled');
+    });
+  }
+
+  resizeBook();
+  targetScroll = computeScrollProgress();
+  smoothScroll = targetScroll;
+  if (window.innerWidth > 768) renderBookAt(smoothScroll);
+})();
+
+// ░░ TEAM HERO — INSIDE THE APPAXLE BRAIN (team.html) ░░
+(function initInsideAppaxleBrain() {
+  const hero = document.getElementById('team-text-hero');
+  if (!hero || !hero.classList.contains('team-brain-hero')) return;
+
+  const blackMask = document.getElementById('ib-black-mask');
+  const headingLayer = document.getElementById('ib-heading-layer');
+  const trigger = document.getElementById('ib-team-trigger');
+  const stage = document.getElementById('ib-stage');
+  const interior = document.getElementById('ib-interior');
+  const gatePersp = document.getElementById('ib-gate-perspective');
+  const doorLeft = document.getElementById('ib-door-left');
+  const doorRight = document.getElementById('ib-door-right');
+  const shadeLeft = document.getElementById('ib-shade-left');
+  const shadeRight = document.getElementById('ib-shade-right');
+
+  const whatIfBtn = document.getElementById('ib-whatif-btn');
+  const nodes = Array.from(hero.querySelectorAll('.ib-node'));
+  const connPaths = Array.from(hero.querySelectorAll('.ib-conn-path'));
+  const connPulses = Array.from(hero.querySelectorAll('.ib-conn-pulse'));
+  const connDots = Array.from(hero.querySelectorAll('.ib-conn-dot'));
+
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFinePointer =
     window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // Generates a clearly labelled high-contrast editorial B&W placeholder portrait until real team photos are supplied
-  function makeDevPortraitPlaceholder(roleTag, initials, tone) {
-    const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">` +
-      `<rect width="200" height="240" fill="${tone}"/>` +
-      `<circle cx="100" cy="86" r="34" fill="#E8E8E8"/>` +
-      `<path d="M36 226 C40 162, 66 138, 100 138 C134 138, 160 162, 164 226 Z" fill="#D4D4D4"/>` +
-      `<circle cx="100" cy="86" r="54" fill="none" stroke="rgba(255,255,255,0.22)" stroke-dasharray="4 6"/>` +
-      `<text x="100" y="96" text-anchor="middle" fill="#111111" font-family="Montserrat,sans-serif" font-weight="900" font-size="24">${initials}</text>` +
-      `<text x="100" y="198" text-anchor="middle" fill="#111111" font-family="Inter,sans-serif" font-weight="700" font-size="11" letter-spacing="2">${roleTag}</text>` +
-      `</svg>`;
-    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-  }
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
-  // Data-driven team registry: swap `photo` with real portrait filenames (e.g. 'team-dev.jpg') anytime.
-  // Adding more than 4 members automatically rotates who appears on each new hover session.
-  const teamMembers = [
-    {
-      name: 'Dev Lead',
-      role: 'Developer',
-      photo: makeDevPortraitPlaceholder('PHOTO SLOT', 'DEV', '#242424'),
-      annotation: '“Professional bug negotiator.”',
-      pos: 'xMidYMid slice'
-    },
-    {
-      name: 'Design Lead',
-      role: 'Designer',
-      photo: makeDevPortraitPlaceholder('PHOTO SLOT', 'DES', '#2E2E2E'),
-      annotation: '“Moves pixels for a living.”',
-      pos: 'xMidYMid slice'
-    },
-    {
-      name: 'Strategy Head',
-      role: 'Marketing Strategist',
-      photo: makeDevPortraitPlaceholder('PHOTO SLOT', 'MKT', '#1E1E1E'),
-      annotation: '“Making brands impossible to ignore.”',
-      pos: 'xMidYMid slice'
-    },
-    {
-      name: 'Video Editor',
-      role: 'Video Editor',
-      photo: makeDevPortraitPlaceholder('PHOTO SLOT', 'VID', '#282828'),
-      annotation: '“Rendering since forever.”',
-      pos: 'xMidYMid slice'
-    }
-  ];
+  // Pre-measure SVG path lengths for crisp stroke-dashoffset drawing & travelling pulse
+  const pathLengths = connPaths.map(p => {
+    let len = 180;
+    try { len = Math.ceil(p.getTotalLength()); } catch { }
+    p.style.strokeDasharray = `${len}`;
+    p.style.strokeDashoffset = `${len}`;
+    return len;
+  });
+  connPulses.forEach((p, i) => {
+    const len = pathLengths[i] || 180;
+    p.style.strokeDasharray = `22 ${len + 40}`;
+    p.style.strokeDashoffset = `${len + 22}`;
+  });
 
-  let rotationOffset = 0;
-  let activeMembers = [];
-
-  function assignPortraits() {
-    activeMembers = slots.map((slot, idx) => {
-      const member = teamMembers[(rotationOffset + idx) % teamMembers.length];
-      const imgEl = slot.querySelector('.tbt-portrait-img');
-      if (imgEl) {
-        imgEl.setAttribute('href', member.photo);
-        imgEl.setAttribute('preserveAspectRatio', member.pos || 'xMidYMid slice');
-      }
-      return member;
-    });
-  }
-
-  // 1. Entrance Animation (< 1s, waits for fonts to load for exact SVG mask metrics)
-  function startEntrance() {
-    requestAnimationFrame(() => {
-      hero.classList.add('tbt-entered');
-      setTimeout(() => hero.classList.add('tbt-ready'), 720);
-    });
-  }
-
-  assignPortraits();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(startEntrance);
-  } else {
-    startEntrance();
-  }
-
-  // 2. Continuous Reversible Organic Dissolution Controller (2000ms forward / 1650ms reverse)
-  const blobConfigs = [
-    [
-      { x0: 58, y0: 70, x1: 58, y1: 72, r1: 72, start: 0.14, end: 0.72 },
-      { x0: 36, y0: 36, x1: 20, y1: 30, r1: 56, start: 0.22, end: 0.78 },
-      { x0: 82, y0: 38, x1: 96, y1: 32, r1: 58, start: 0.28, end: 0.84 },
-      { x0: 56, y0: 96, x1: 56, y1: 128, r1: 60, start: 0.32, end: 0.90 },
-      { x0: 60, y0: 32, x1: 60, y1: 18, r1: 52, start: 0.20, end: 0.80 }
-    ],
-    [
-      { x0: 53, y0: 84, x1: 53, y1: 82, r1: 68, start: 0.18, end: 0.76 },
-      { x0: 34, y0: 66, x1: 22, y1: 58, r1: 54, start: 0.26, end: 0.82 },
-      { x0: 72, y0: 68, x1: 86, y1: 62, r1: 56, start: 0.30, end: 0.86 },
-      { x0: 34, y0: 106, x1: 24, y1: 122, r1: 56, start: 0.34, end: 0.92 },
-      { x0: 72, y0: 104, x1: 84, y1: 120, r1: 56, start: 0.38, end: 0.94 }
-    ],
-    [
-      { x0: 55, y0: 86, x1: 55, y1: 84, r1: 70, start: 0.22, end: 0.80 },
-      { x0: 34, y0: 64, x1: 22, y1: 56, r1: 56, start: 0.28, end: 0.84 },
-      { x0: 76, y0: 70, x1: 88, y1: 64, r1: 58, start: 0.32, end: 0.88 },
-      { x0: 32, y0: 108, x1: 20, y1: 124, r1: 58, start: 0.36, end: 0.94 },
-      { x0: 78, y0: 108, x1: 90, y1: 124, r1: 58, start: 0.40, end: 0.96 }
-    ],
-    [
-      { x0: 81, y0: 84, x1: 81, y1: 82, r1: 88, start: 0.26, end: 0.84 },
-      { x0: 38, y0: 72, x1: 20, y1: 62, r1: 66, start: 0.32, end: 0.88 },
-      { x0: 124, y0: 74, x1: 144, y1: 66, r1: 68, start: 0.36, end: 0.92 },
-      { x0: 40, y0: 108, x1: 22, y1: 126, r1: 68, start: 0.40, end: 0.96 },
-      { x0: 126, y0: 108, x1: 144, y1: 126, r1: 70, start: 0.44, end: 1.0 }
-    ]
-  ];
-
-  const slotBlobs = slots.map(slot => Array.from(slot.querySelectorAll('.tbt-blob')));
-  const slotMovers = slots.map(slot => slot.querySelector('.tbt-portrait-mover'));
-
+  // ── 1. GATE ENTRANCE TIMELINE (0..1) + CLOCKWISE THOUGHT-MAP TIMELINE (0..1) ──
   let progress = 0;
-  let target = 0;
+  let targetProgress = 0;
+  let isEngaged = false;
+  let isInViewport = true;
+
+  let mapProgress = 0;       // 0 = only WHAT IF?, 1 = all 5 clockwise thoughts + lines settled
+  let mapTarget = 0;
+  let thoughtsTriggered = false; // triggers once per entrance
+
   let rafId = null;
-  let lastTs = 0;
-  let periodBounced = false;
-  let mobileActive = false;
+  let lastTime = performance.now();
+  let tiltX = 0, tiltY = 0, tTiltX = 0, tTiltY = 0;
 
-  function clamp01(v) {
-    return Math.max(0, Math.min(1, v));
-  }
-  function easeInOutSine(t) {
-    return -(Math.cos(Math.PI * t) - 1) / 2;
-  }
+  function renderThoughtMap(mp) {
+    // 0.00 - 0.11 (~0-200ms): WHAT IF? subtly enlarges
+    const scaleBoost = 1 + easeOutCubic(clamp01(mp / 0.12)) * 0.065;
 
-  function renderDissolution(p) {
-    slots.forEach((_, sIdx) => {
-      const blobs = slotBlobs[sIdx];
-      const cfg = blobConfigs[sIdx];
-      blobs.forEach((el, bIdx) => {
-        const b = cfg[bIdx];
-        const localT = clamp01((p - b.start) / (b.end - b.start));
-        const e = easeInOutSine(localT);
-        const sway = Math.sin(localT * Math.PI) * (bIdx % 2 === 0 ? 4 : -4);
-        el.setAttribute('cx', (b.x0 + (b.x1 - b.x0) * e + sway).toFixed(1));
-        el.setAttribute('cy', (b.y0 + (b.y1 - b.y0) * e - sway * 0.5).toFixed(1));
-        el.setAttribute('r', (b.r1 * e).toFixed(1));
-      });
-    });
+    // 5 clockwise thoughts: 200-500, 500-800, 800-1100, 1100-1400, 1400-1700ms (out of 1900ms total)
+    const starts = [0.105, 0.263, 0.421, 0.579, 0.737];
+    const dur = 0.165;
 
-    if (p >= 0.94 && !periodBounced && !prefersReducedMotion) {
-      periodBounced = true;
-      if (periodEl) {
-        periodEl.classList.remove('is-bouncing');
-        void periodEl.offsetWidth;
-        periodEl.classList.add('is-bouncing');
+    for (let i = 0; i < 5; i++) {
+      const u = clamp01((mp - starts[i]) / dur);
+      const drawU = easeOutCubic(clamp01(u / 0.65));
+      const len = pathLengths[i] || 180;
+
+      // Solid yellow curved path draws smoothly from WHAT IF? outward to endpoint
+      if (connPaths[i]) {
+        connPaths[i].style.opacity = drawU > 0.01 ? '1' : '0';
+        connPaths[i].style.strokeDashoffset = (len * (1 - drawU)).toFixed(2);
       }
-    } else if (p < 0.5) {
-      periodBounced = false;
+
+      // Subtle travelling yellow pulse along path during initial forward reveal
+      if (connPulses[i]) {
+        if (mapTarget === 1 && u > 0.02 && u < 0.96) {
+          connPulses[i].style.opacity = (Math.sin(u * Math.PI) * 0.95).toFixed(3);
+          connPulses[i].style.strokeDashoffset = ((1 - u) * (len + 22) - 18).toFixed(2);
+        } else {
+          connPulses[i].style.opacity = '0';
+        }
+      }
+
+      // Yellow circular endpoint + corresponding thought heading & subtitle
+      const dotReady = u >= 0.52;
+      if (connDots[i]) connDots[i].classList.toggle('is-visible', dotReady);
+      if (nodes[i]) nodes[i].classList.toggle('is-shown', u >= 0.58);
+    }
+
+    // Apply WHAT IF? subtle scale + cursor 3D perspective tilt
+    if (whatIfBtn && !prefersReducedMotion) {
+      if (thoughtsTriggered || mp > 0.01) {
+        whatIfBtn.style.transform = `scale(${scaleBoost.toFixed(3)}) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+      } else {
+        whatIfBtn.style.transform = '';
+      }
     }
   }
 
-  function tick(now) {
-    if (!lastTs) lastTs = now;
-    const dt = Math.min(40, now - lastTs);
-    lastTs = now;
+  function renderTimeline(p) {
+    // Phase 1: Expanding smooth black aperture mask behind Team. (Zero pixels)
+    const maskU = easeInOutCubic(clamp01(p / 0.30));
+    if (blackMask) {
+      blackMask.style.clipPath = `circle(${(maskU * 145).toFixed(2)}% at 50% 60%)`;
+    }
 
-    // 2000ms forward dissolution, 1650ms smooth reverse restoration
-    const delta = target > progress ? dt / 2000 : dt / 1650;
-    progress = target > progress ? Math.min(target, progress + delta) : Math.max(target, progress - delta);
-    renderDissolution(progress);
+    const textScale = 1 + easeOutCubic(clamp01(p / 0.26)) * 0.36;
+    const textOp = clamp01(1 - (p - 0.06) / 0.20);
+    if (headingLayer) {
+      headingLayer.style.opacity = textOp.toFixed(3);
+      headingLayer.style.transform = `scale(${textScale.toFixed(3)})`;
+    }
+    if (trigger) {
+      trigger.style.letterSpacing = `${(easeOutCubic(clamp01(p / 0.24)) * 0.08).toFixed(3)}em`;
+    }
 
-    if (Math.abs(target - progress) > 0.001) {
-      rafId = requestAnimationFrame(tick);
+    // Phase 2: Realistic 3D industrial yellow double gate opens INWARDS
+    const stageOp = clamp01((p - 0.22) / 0.14);
+    if (stage) stage.style.opacity = stageOp.toFixed(3);
+
+    const gateEnter = easeOutCubic(clamp01((p - 0.22) / 0.20));
+    const gateOpen = easeInOutCubic(clamp01((p - 0.44) / 0.34));
+    const gateFade = 1 - clamp01((p - 0.74) / 0.14);
+
+    if (gatePersp) {
+      const camZoom = 0.92 + gateEnter * 0.08 + gateOpen * 0.16;
+      gatePersp.style.opacity = (gateEnter * gateFade).toFixed(3);
+      gatePersp.style.transform = `scale(${camZoom.toFixed(3)})`;
+    }
+
+    const angle = gateOpen * 86;
+    if (doorLeft) doorLeft.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+    if (doorRight) doorRight.style.transform = `rotateY(${(-angle).toFixed(2)}deg)`;
+    const shadeOp = gateOpen * 0.64;
+    if (shadeLeft) shadeLeft.style.opacity = shadeOp.toFixed(3);
+    if (shadeRight) shadeRight.style.opacity = shadeOp.toFixed(3);
+
+    // Phase 3: Matte-black interior approaches cleanly
+    const intU = easeOutCubic(clamp01((p - 0.56) / 0.32));
+    if (interior) {
+      interior.style.opacity = intU.toFixed(3);
+      interior.style.transform = `scale(${(0.90 + intU * 0.10).toFixed(3)})`;
+    }
+
+    tiltX += (tTiltX - tiltX) * 0.11;
+    tiltY += (tTiltY - tiltY) * 0.11;
+    renderThoughtMap(mapProgress);
+  }
+
+  function step(now) {
+    const dt = Math.min(48, Math.max(8, now - lastTime));
+    lastTime = now;
+
+    // On reverse exit: retract thoughts in reverse clockwise order first, then close gate smoothly
+    if (targetProgress === 0 && mapProgress > 0.001) {
+      mapProgress = Math.max(0, mapProgress - dt / 680);
     } else {
-      progress = target;
-      renderDissolution(progress);
-      rafId = null;
-      lastTs = 0;
-      if (progress === 0 && teamMembers.length > 4) {
-        rotationOffset = (rotationOffset + 4) % teamMembers.length;
-        assignPortraits();
+      if (progress !== targetProgress) {
+        const dur = targetProgress > progress ? 2400 : 1400;
+        const delta = dt / dur;
+        progress = targetProgress > progress ? Math.min(1, progress + delta) : Math.max(0, progress - delta);
       }
+      if (mapProgress !== mapTarget) {
+        const mdur = mapTarget > mapProgress ? 1900 : 680;
+        const mdelta = dt / mdur;
+        mapProgress = mapTarget > mapProgress ? Math.min(1, mapProgress + mdelta) : Math.max(0, mapProgress - mdelta);
+      }
+    }
+
+    renderTimeline(progress);
+
+    const tiltMoving = isEngaged && (Math.abs(tTiltX - tiltX) > 0.05 || Math.abs(tTiltY - tiltY) > 0.05);
+    const keepGoing =
+      isInViewport &&
+      (Math.abs(targetProgress - progress) > 0.001 || Math.abs(mapTarget - mapProgress) > 0.001 || tiltMoving);
+
+    if (keepGoing) {
+      rafId = requestAnimationFrame(step);
+    } else {
+      progress = targetProgress;
+      mapProgress = mapTarget;
+      renderTimeline(progress);
+      rafId = null;
     }
   }
 
-  function setTarget(next) {
-    target = next;
+  function ensureRaf() {
+    if (!rafId && isInViewport) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(step);
+    }
+  }
+
+  function triggerThoughtSequence() {
+    if (!isEngaged || thoughtsTriggered || progress < 0.72) return;
+    thoughtsTriggered = true;
+    mapTarget = 1;
+    hero.classList.add('is-thoughts-open');
     if (prefersReducedMotion) {
-      progress = next;
-      renderDissolution(progress);
+      mapProgress = 1;
+      renderTimeline(progress);
       return;
     }
-    if (!rafId) {
-      lastTs = 0;
-      rafId = requestAnimationFrame(tick);
+    ensureRaf();
+  }
+
+  function activateBrain() {
+    if (isEngaged && targetProgress === 1) return;
+    isEngaged = true;
+    targetProgress = 1;
+    hero.classList.add('is-engaged');
+    if (stage) stage.setAttribute('aria-hidden', 'false');
+    if (prefersReducedMotion) {
+      progress = 1;
+      thoughtsTriggered = true;
+      mapTarget = 1;
+      mapProgress = 1;
+      hero.classList.add('is-thoughts-open');
+      renderTimeline(1);
+      return;
     }
+    ensureRaf();
   }
 
-  // 3. Handwritten Annotation & Individual Letter Focus
-  function showAnnotation(slotIdx) {
-    const member = activeMembers[slotIdx];
-    const slot = slots[slotIdx];
-    if (!member || !slot || !annotationEl || !noteQuoteEl || !noteRoleEl) return;
-
-    noteQuoteEl.textContent = member.annotation;
-    noteRoleEl.textContent = member.role;
-
-    if (window.innerWidth > 720) {
-      const wRect = wordWrap.getBoundingClientRect();
-      const sRect = slot.getBoundingClientRect();
-      const offsetX = sRect.left + sRect.width / 2 - (wRect.left + wRect.width / 2);
-      const clampedX = Math.max(-160, Math.min(160, offsetX));
-      annotationEl.style.setProperty('--note-x', `${clampedX.toFixed(1)}px`);
+  function deactivateBrain() {
+    if (!isEngaged && targetProgress === 0) return;
+    isEngaged = false;
+    targetProgress = 0;
+    thoughtsTriggered = false;
+    mapTarget = 0;
+    tTiltX = 0;
+    tTiltY = 0;
+    hero.classList.remove('is-engaged', 'is-thoughts-open');
+    if (stage) stage.setAttribute('aria-hidden', 'true');
+    if (prefersReducedMotion) {
+      progress = 0;
+      mapProgress = 0;
+      renderTimeline(0);
+      return;
     }
-
-    annotationEl.classList.add('is-visible');
-    slots.forEach((s, i) => s.classList.toggle('is-focused', i === slotIdx));
+    ensureRaf();
   }
 
-  function hideAnnotation() {
-    if (annotationEl) annotationEl.classList.remove('is-visible');
-    slots.forEach(s => {
-      s.classList.remove('is-focused');
-      s.style.setProperty('--lx', '0px');
-      s.style.setProperty('--ly', '0px');
-    });
-    slotMovers.forEach(m => {
-      if (m) m.style.transform = 'translate3d(0, 0, 0) scale(1)';
-    });
-  }
-
-  // 4. Desktop Hover Dissolution + Portrait Parallax (max ±11px, zoom 1.05) + Subtle Letter Magnetism
-  if (isFinePointer) {
-    wordWrap.addEventListener('mouseenter', () => {
-      if (window.innerWidth > 720) setTarget(1);
-    });
-
-    wordWrap.addEventListener('mouseleave', () => {
-      if (window.innerWidth > 720) {
-        hideAnnotation();
-        setTarget(0);
-      }
-    });
-
-    if (!prefersReducedMotion) {
-      let paraRaf = null;
-      wordWrap.addEventListener('mousemove', e => {
-        if (window.innerWidth <= 720 || paraRaf) return;
-        const mx = e.clientX;
-        const my = e.clientY;
-        paraRaf = requestAnimationFrame(() => {
-          paraRaf = null;
-          slots.forEach((slot, idx) => {
-            const rect = slot.getBoundingClientRect();
-            const nx = Math.max(-1, Math.min(1, ((mx - rect.left) / rect.width) * 2 - 1));
-            const ny = Math.max(-1, Math.min(1, ((my - rect.top) / rect.height) * 2 - 1));
-            const mover = slotMovers[idx];
-            if (mover && progress > 0.25) {
-              const px = (nx * 10 * progress).toFixed(1);
-              const py = (ny * 9 * progress).toFixed(1);
-              const sc = (1 + 0.05 * progress).toFixed(3);
-              mover.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${sc})`;
-            }
-            if (slot.classList.contains('is-focused')) {
-              slot.style.setProperty('--lx', `${(nx * 4).toFixed(1)}px`);
-              slot.style.setProperty('--ly', `${(ny * 3).toFixed(1)}px`);
-            } else {
-              slot.style.setProperty('--lx', '0px');
-              slot.style.setProperty('--ly', '0px');
-            }
-          });
-        });
+  // Trigger on Team. hover/tap/keyboard
+  if (trigger) {
+    if (isFinePointer) {
+      trigger.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'touch') activateBrain();
       });
     }
-
-    slots.forEach((slot, idx) => {
-      slot.addEventListener('mouseenter', () => {
-        if (window.innerWidth > 720) showAnnotation(idx);
-      });
-    });
-  }
-
-  // 5. Mobile Tap & Keyboard Navigation
-  slots.forEach((slot, idx) => {
-    slot.addEventListener('click', e => {
-      if (isFinePointer && window.innerWidth > 720) return;
+    trigger.addEventListener('click', e => {
       e.stopPropagation();
-      if (!mobileActive) {
-        mobileActive = true;
-        setTarget(1);
-        showAnnotation(idx);
-      } else if (slot.classList.contains('is-focused')) {
-        mobileActive = false;
-        hideAnnotation();
-        setTarget(0);
-      } else {
-        showAnnotation(idx);
-      }
+      activateBrain();
     });
-
-    slot.addEventListener('focus', () => {
-      setTarget(1);
-      showAnnotation(idx);
-    });
-
-    slot.addEventListener('keydown', e => {
+    trigger.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (target < 0.5) {
-          setTarget(1);
-          showAnnotation(idx);
-        } else {
-          hideAnnotation();
-          setTarget(0);
+        activateBrain();
+      }
+    });
+  }
+
+  // Hovering WHAT IF? automatically triggers the clockwise thought map ONCE per entrance
+  if (whatIfBtn) {
+    if (isFinePointer) {
+      whatIfBtn.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'touch') triggerThoughtSequence();
+      });
+    }
+    whatIfBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      triggerThoughtSequence();
+    });
+    whatIfBtn.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerThoughtSequence();
+      }
+    });
+  }
+
+  if (isFinePointer) {
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' || !isEngaged) return;
+      const r = hero.getBoundingClientRect();
+      const nx = clamp((e.clientX - (r.left + r.width * 0.5)) / (r.width * 0.45), -1, 1);
+      const ny = clamp((e.clientY - (r.top + r.height * 0.5)) / (r.height * 0.45), -1, 1);
+      tTiltY = nx * 12;
+      tTiltX = -ny * 9;
+      // If cursor is already resting over WHAT IF? as the gate finishes opening, trigger smoothly
+      if (!thoughtsTriggered && progress >= 0.86 && whatIfBtn) {
+        const wr = whatIfBtn.getBoundingClientRect();
+        if (e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom) {
+          triggerThoughtSequence();
         }
-      } else if (e.key === 'Escape') {
-        hideAnnotation();
-        setTarget(0);
+      }
+      ensureRaf();
+    });
+
+    hero.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'touch' && progress > 0.12 && targetProgress === 0) activateBrain();
+    });
+
+    hero.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'touch') return;
+      if (!isEngaged && progress <= 0.01) return;
+      deactivateBrain();
+    });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && isEngaged) deactivateBrain();
+  });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        isInViewport = entry.isIntersecting;
+        if (isInViewport && (Math.abs(targetProgress - progress) > 0.001 || Math.abs(mapTarget - mapProgress) > 0.001)) {
+          ensureRaf();
+        }
+      });
+    }, { threshold: 0.05 });
+    io.observe(hero);
+  }
+
+  renderTimeline(0);
+})();
+
+// ░░ TEAM MEMBER SHOWCASE — EDITORIAL CHARACTER POSTERS (team.html) ░░
+(function initCrewPosters() {
+  const grid = document.getElementById('crew-poster-grid');
+  if (!grid) return;
+
+  const cards = Array.from(grid.querySelectorAll('[data-poster-card]'));
+  if (!cards.length) return;
+
+  const isFinePointer =
+    window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setCardActive(card, active) {
+    card.classList.toggle('is-active', active);
+    card.setAttribute('aria-expanded', active ? 'true' : 'false');
+    if (!active) {
+      const wrap = card.querySelector('.poster-portrait-wrap');
+      if (wrap) {
+        wrap.style.setProperty('--px', '0px');
+        wrap.style.setProperty('--py', '0px');
+      }
+    }
+  }
+
+  function closeAllExcept(activeCard) {
+    cards.forEach(c => {
+      if (c !== activeCard && c.classList.contains('is-active')) {
+        setCardActive(c, false);
+      }
+    });
+  }
+
+  cards.forEach(card => {
+    const portraitWrap = card.querySelector('.poster-portrait-wrap');
+    let rafId = null;
+
+    if (isFinePointer) {
+      card.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'touch') return;
+        setCardActive(card, true);
+      });
+
+      card.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch' || prefersReducedMotion || !portraitWrap) return;
+        if (rafId) return;
+        const cx = e.clientX;
+        const cy = e.clientY;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          const r = card.getBoundingClientRect();
+          const nx = ((cx - r.left) / r.width) * 2 - 1;
+          const ny = ((cy - r.top) / r.height) * 2 - 1;
+          portraitWrap.style.setProperty('--px', `${(nx * 6.5).toFixed(1)}px`);
+          portraitWrap.style.setProperty('--py', `${(ny * 4.5).toFixed(1)}px`);
+        });
+      });
+
+      card.addEventListener('pointerleave', e => {
+        if (e.pointerType === 'touch') return;
+        setCardActive(card, false);
+      });
+    }
+
+    card.addEventListener('click', () => {
+      const willOpen = !card.classList.contains('is-active');
+      if (willOpen) closeAllExcept(card);
+      setCardActive(card, willOpen);
+    });
+
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const willOpen = !card.classList.contains('is-active');
+        if (willOpen) closeAllExcept(card);
+        setCardActive(card, willOpen);
       }
     });
   });
 
-  document.addEventListener('click', e => {
-    if (mobileActive && !wordWrap.contains(e.target)) {
-      mobileActive = false;
-      hideAnnotation();
-      setTarget(0);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      cards.forEach(c => setCardActive(c, false));
     }
   });
 })();
-
-
-
-

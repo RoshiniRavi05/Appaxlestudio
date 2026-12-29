@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Our Clients – Theappaxlestudio.</title>
+  <title>Our Clients – theappaxlestudio.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=2.4" />
 </head>
 <body>
@@ -15,7 +15,7 @@
   <header id="navbar">
     <div class="nav-inner">
       <a href="index.html#hero" class="logo" id="logo-link">
-        The<span class="logo-accent">appaxlestudio.</span>
+        the<span class="logo-accent">appaxlestudio.</span>
       </a>
       <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -26,14 +26,15 @@
         <a href="work.html" class="nav-item" id="nav-work">Shipped</a>
         <a href="clients.html" class="nav-item" id="nav-clients" style="color: var(--yellow);">Survivors</a>
         <a href="team.html" class="nav-item" id="nav-team">The Crew</a>
+        <a href="method.html" class="nav-item" id="nav-method">The Method</a>
         <a href="index.html#contact" class="nav-item nav-item--cta" id="nav-contact">Slide In DMs</a>
       </nav>
     </div>
   </header>
 
-  <!-- ░░ HERO / HEADER — PIXEL-DISSOLVE + DIMENSIONAL APPAXLE SMILEY ░░ -->
+  <!-- ░░ HERO / HEADER — PIXEL-DISSOLVE + KINETIC TYPOGRAPHY MANIFESTO ░░ -->
   <section class="hero subpage-hero clients-smiley-hero" id="clients-hero" aria-label="Our Clients — Brands We Partner With">
-    <!-- Lightweight Canvas 2D Pixel-Dissolve & Yellow Pixel Assembly Layer -->
+    <!-- Preserved Canvas 2D Pixel-Dissolve Layer -->
     <canvas class="cs-pixel-canvas" id="cs-pixel-canvas" aria-hidden="true"></canvas>
 
     <!-- LAYER 1: Default Editorial Heading -->
@@ -42,208 +43,136 @@
       <h1 class="hero-title cs-title">
         <span class="cs-line-top">Brands We</span>
         <span class="hero-title--bold cs-partner-trigger" id="cs-partner-trigger" role="button" tabindex="0"
-          aria-label="Partner With — hover or tap to meet our happy clients mascot">Partner With.</span>
+          aria-label="Partner With — hover or tap to reveal our client partnership manifesto">Partner With.</span>
       </h1>
     </div>
 
-    <!-- LAYER 2: Dimensional Matte Appaxle Smiley + Understated Caption -->
-    <div class="cs-smiley-stage" id="cs-smiley-stage" aria-hidden="true">
-      <div class="cs-smiley-btn" id="cs-smiley-btn" role="button" tabindex="-1"
-        aria-label="Click or tap the Appaxle smiley to make it laugh">
-        <svg class="cs-smiley-svg" id="cs-smiley-svg" viewBox="0 0 240 220" fill="none"
-          xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <!-- Soft Matte 3D Appaxle Yellow Shading -->
-            <radialGradient id="cs-face-grad" cx="38%" cy="30%" r="68%" fx="34%" fy="26%">
-              <stop offset="0%" stop-color="#FFE466" />
-              <stop offset="46%" stop-color="#F5C518" />
-              <stop offset="84%" stop-color="#DCAA0A" />
-              <stop offset="100%" stop-color="#BE8D04" />
-            </radialGradient>
-            <!-- Soft Inner Rim Ambient Occlusion -->
-            <radialGradient id="cs-face-rim" cx="50%" cy="48%" r="52%">
-              <stop offset="76%" stop-color="#0D0D0D" stop-opacity="0" />
-              <stop offset="100%" stop-color="#6B4C00" stop-opacity="0.28" />
-            </radialGradient>
-            <!-- Warm Raised Cheek Shading -->
-            <radialGradient id="cs-cheek-grad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#E58B16" stop-opacity="0.48" />
-              <stop offset="68%" stop-color="#E58B16" stop-opacity="0.16" />
-              <stop offset="100%" stop-color="#E58B16" stop-opacity="0" />
-            </radialGradient>
-            <!-- Subtle Ambient Shadow Against Deep Black -->
-            <filter id="cs-face-shadow" x="-16%" y="-16%" width="132%" height="136%">
-              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.55" />
-            </filter>
-          </defs>
+    <!-- LAYER 2: Interactive Kinetic Typography Manifesto -->
+    <div class="cs-manifesto-stage" id="cs-manifesto-stage" aria-hidden="true" tabindex="-1"
+      aria-label="The Appaxle Studio Partnership Manifesto — click or swipe to advance">
+      <div class="cs-manifesto-viewport" id="cs-manifesto-viewport" aria-live="polite"></div>
 
-          <!-- 3 Small Pixel-Shaped Sparkles (Reveal on Click/Tap) -->
-          <g class="cs-click-stars" id="cs-click-stars">
-            <g class="cs-star cs-star--1">
-              <rect x="33" y="42" width="5" height="5" fill="#F5C518" />
-              <rect x="33" y="52" width="5" height="5" fill="#F5C518" />
-              <rect x="28" y="47" width="5" height="5" fill="#F5C518" />
-              <rect x="38" y="47" width="5" height="5" fill="#F5C518" />
-              <rect x="33" y="47" width="5" height="5" fill="#FFFFFF" />
-            </g>
-            <g class="cs-star cs-star--2">
-              <rect x="202" y="36" width="5" height="5" fill="#F5C518" />
-              <rect x="202" y="46" width="5" height="5" fill="#F5C518" />
-              <rect x="197" y="41" width="5" height="5" fill="#F5C518" />
-              <rect x="207" y="41" width="5" height="5" fill="#F5C518" />
-              <rect x="202" y="41" width="5" height="5" fill="#FFFFFF" />
-            </g>
-            <g class="cs-star cs-star--3">
-              <rect x="198" y="156" width="4" height="4" fill="#F5C518" />
-              <rect x="198" y="164" width="4" height="4" fill="#F5C518" />
-              <rect x="194" y="160" width="4" height="4" fill="#F5C518" />
-              <rect x="202" y="160" width="4" height="4" fill="#F5C518" />
-              <rect x="198" y="160" width="4" height="4" fill="#FFFFFF" />
-            </g>
-          </g>
-
-          <!-- Articulated Soft-Body Dimensional Matte Smiley Rig -->
-          <g class="cs-face-rig" id="cs-face-rig" filter="url(#cs-face-shadow)">
-            <g class="cs-face-tilt" id="cs-face-tilt">
-              <!-- Soft-Body Deformable Matte Yellow Face (Driven by 8-Node Spring Ring) -->
-              <path class="cs-face-shape" id="cs-face-shape"
-                d="M120 26 C168 25, 199 60, 198 110 C197 159, 165 194, 119 193 C71 193, 41 159, 42 110 C43 60, 74 27, 120 26 Z"
-                fill="url(#cs-face-grad)" />
-              <path class="cs-face-rim-path" id="cs-face-rim-path"
-                d="M120 26 C168 25, 199 60, 198 110 C197 159, 165 194, 119 193 C71 193, 41 159, 42 110 C43 60, 74 27, 120 26 Z"
-                fill="url(#cs-face-rim)" />
-              <!-- Soft Matte Upper-Left Rim Light (Follows Soft-Body Deformation) -->
-              <path id="cs-face-highlight" d="M62 66 C71 48, 89 38, 108 36" stroke="#FFF4BE" stroke-width="4.5"
-                stroke-linecap="round" opacity="0.52" />
-
-              <!-- Softly Raised Dimensional Cheeks (Independent Soft-Body Anchors) -->
-              <g class="cs-cheeks-group" id="cs-cheeks-group">
-                <g id="cs-cheek-left-rig">
-                  <ellipse class="cs-cheek cs-cheek--left" cx="76" cy="123" rx="20" ry="13" fill="url(#cs-cheek-grad)" />
-                </g>
-                <g id="cs-cheek-right-rig">
-                  <ellipse class="cs-cheek cs-cheek--right" cx="164" cy="121" rx="20" ry="13" fill="url(#cs-cheek-grad)" />
-                </g>
-              </g>
-
-              <!-- Naturally Curved Expressive Eyebrows -->
-              <g id="cs-brow-left-rig">
-                <path class="cs-brow cs-brow--left" id="cs-brow-left" d="M77 75 Q89 67 101 73" stroke="#18140C"
-                  stroke-width="4.6" stroke-linecap="round" />
-              </g>
-              <g id="cs-brow-right-rig">
-                <path class="cs-brow cs-brow--right" id="cs-brow-right" d="M139 72 Q151 64 163 73" stroke="#18140C"
-                  stroke-width="4.6" stroke-linecap="round" />
-              </g>
-
-              <!-- Expressive Eyes (Cursor-Tracking Open Eyes + Warm Closed-Eye Happy Arcs) -->
-              <g class="cs-eyes-track" id="cs-eyes-track">
-                <!-- Left Eye -->
-                <g id="cs-eye-left-rig">
-                  <g class="cs-eye cs-eye--left" id="cs-eye-left">
-                    <g class="cs-eye-open">
-                      <ellipse cx="90" cy="96" rx="10" ry="14" transform="rotate(-3 90 96)" fill="#16120B" />
-                      <circle cx="86.8" cy="90.2" r="3.4" fill="#FFFFFF" />
-                      <circle cx="93.2" cy="100.5" r="1.4" fill="#FFFFFF" opacity="0.65" />
-                    </g>
-                    <path class="cs-eye-happy-arc" d="M78 99 Q90 85 102 99" stroke="#16120B" stroke-width="5.2"
-                      stroke-linecap="round" fill="none" />
-                  </g>
-                </g>
-
-                <!-- Right Eye -->
-                <g id="cs-eye-right-rig">
-                  <g class="cs-eye cs-eye--right" id="cs-eye-right">
-                    <g class="cs-eye-open">
-                      <ellipse cx="150" cy="95" rx="10.4" ry="14.5" transform="rotate(3 150 95)" fill="#16120B" />
-                      <circle cx="146.8" cy="89.2" r="3.5" fill="#FFFFFF" />
-                      <circle cx="153.2" cy="99.8" r="1.4" fill="#FFFFFF" opacity="0.65" />
-                    </g>
-                    <path class="cs-eye-happy-arc" d="M138 98 Q150 84 162 98" stroke="#16120B" stroke-width="5.2"
-                      stroke-linecap="round" fill="none" />
-                  </g>
-                </g>
-              </g>
-
-              <!-- Subtle Cheek Dimple Creases -->
-              <g id="cs-dimples-rig">
-                <path class="cs-dimple" d="M70 125 Q74 128 77 124" stroke="#7A5604" stroke-width="3.2"
-                  stroke-linecap="round" opacity="0.65" />
-                <path class="cs-dimple" d="M163 123 Q167 127 171 122" stroke="#7A5604" stroke-width="3.2"
-                  stroke-linecap="round" opacity="0.65" />
-              </g>
-
-              <!-- Genuine Warm Smile + Open Joyful Laugh + Surprised Poke/Pinch Mouth -->
-              <g id="cs-mouth-rig">
-                <g class="cs-mouth-wrap" id="cs-mouth-wrap">
-                  <path class="cs-mouth-smile" id="cs-mouth-smile"
-                    d="M75 127 C93 156, 148 155, 166 125"
-                    stroke="#16120B" stroke-width="6.4" stroke-linecap="round" fill="none" />
-
-                  <g class="cs-mouth-laugh" id="cs-mouth-laugh">
-                    <path d="M77 125 C96 131, 144 130, 164 124 C160 160, 138 171, 120 171 C101 171, 81 159, 77 125 Z"
-                      fill="#18140C" stroke="#18140C" stroke-width="3.5" stroke-linejoin="round" />
-                    <path d="M101 159 C112 150, 129 150, 139 159 C133 166, 127 168, 120 168 C113 168, 106 166, 101 159 Z"
-                      fill="#E59A18" />
-                  </g>
-
-                  <ellipse class="cs-mouth-surprised" id="cs-mouth-surprised" cx="120" cy="144" rx="11.5" ry="13.5"
-                    fill="#18140C" />
-                </g>
-              </g>
-            </g>
-          </g>
-        </svg>
-      </div>
-
-      <!-- Understated Masked Editorial Caption -->
-      <div class="cs-caption-wrap" id="cs-caption-wrap">
-        <div class="cs-caption-mask">
-          <p class="cs-caption-main" id="cs-caption-main">Happy clients. Happy chaos.</p>
-        </div>
+      <!-- Minimal Progress Hairlines (01–07) -->
+      <div class="cs-manifesto-progress" id="cs-manifesto-progress" role="tablist" aria-label="Manifesto statements">
+        <button type="button" class="cs-prog-bar" data-idx="0" role="tab" aria-selected="true" aria-label="Statement 1"><i></i></button>
+        <button type="button" class="cs-prog-bar" data-idx="1" role="tab" aria-selected="false" aria-label="Statement 2"><i></i></button>
+        <button type="button" class="cs-prog-bar" data-idx="2" role="tab" aria-selected="false" aria-label="Statement 3"><i></i></button>
+        <button type="button" class="cs-prog-bar" data-idx="3" role="tab" aria-selected="false" aria-label="Statement 4"><i></i></button>
+        <button type="button" class="cs-prog-bar" data-idx="4" role="tab" aria-selected="false" aria-label="Statement 5"><i></i></button>
+        <button type="button" class="cs-prog-bar" data-idx="5" role="tab" aria-selected="false" aria-label="Statement 6"><i></i></button>
+        <button type="button" class="cs-prog-bar" data-idx="6" role="tab" aria-selected="false" aria-label="Statement 7"><i></i></button>
       </div>
     </div>
   </section>
 
-  <!-- ░░ INTERACTIVE BRAND POSTER EXHIBITION ░░ -->
-  <section class="brand-exhibition" id="brand-exhibition" aria-label="Different brands. Same ambition.">
-    <!-- Shared SVG Organic Ink-Diffusion & Gooey Liquid Filter -->
-    <svg class="bp-svg-defs" width="0" height="0" aria-hidden="true">
-      <defs>
-        <filter id="bp-liquid-goo" x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur" />
-          <feColorMatrix in="blur" mode="matrix"
-            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9" result="goo" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.016 0.02" numOctaves="3" seed="7" result="noise" />
-          <feDisplacementMap in="goo" in2="noise" scale="28" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </defs>
-    </svg>
+  <!-- ░░ THE COLLABORATION FILES — PHYSICAL 3D PROJECT FOLDERS ░░ -->
+  <section class="brand-exhibition cf-section" id="brand-exhibition" aria-label="The Collaboration Files — Different businesses. Same obsession.">
+    <div class="bp-shell cf-shell">
+      <div class="cf-heading-wrap">
+        <p class="cf-eyebrow">THE COLLABORATION FILES.</p>
+        <h2 class="cf-heading">
+          <span class="cf-heading-black">Different businesses.</span>
+          <span class="cf-heading-yellow">Same obsession.</span>
+        </h2>
+      </div>
 
-    <div class="bp-shell">
-      <h2 class="bp-heading">
-        <span class="bp-heading-mask">
-          <span class="bp-heading-inner">
-            Different brands. <span class="bp-heading-accent">Same ambition.</span>
-          </span>
-        </span>
-      </h2>
+      <!-- Data-driven 2-Folder Side-by-Side Grid -->
+      <div class="cf-grid" id="bp-grid"></div>
 
-      <!-- Data-driven 2-Poster Grid (Fixed 50:50 Dimensions) -->
-      <div class="bp-grid" id="bp-grid"></div>
+      <p class="cf-snoop-note">Go ahead. Snooping is encouraged.</p>
     </div>
+  </section>
 
-    <!-- Compact Full-Width Yellow Contact CTA Strip -->
-    <div class="bp-cta-strip" id="bp-cta-strip">
-      <div class="bp-cta-inner">
-        <div class="bp-cta-copy">
-          <h3 class="bp-cta-heading">Who's next? Maybe you.</h3>
-          <p class="bp-cta-sub">Let's make something worth talking about.</p>
+  <!-- ░░ THE UNWRITTEN CHAPTER — SCROLL-DRIVEN 3D HARDCOVER BOOK CTA ░░ -->
+  <section class="unwritten-chapter" id="unwritten-chapter" aria-label="The Unwritten Chapter — Start a project with The Appaxle Studio">
+    <div class="uc-sticky" id="uc-sticky">
+      <!-- Oversized Art-Directed Background Editorial Typography (Layered Behind 3D Book) -->
+      <div class="uc-bg-typo" id="uc-bg-typo" aria-hidden="true">
+        <span class="uc-bg-eyebrow" id="uc-bg-eyebrow">THE STORY ISN'T OVER.</span>
+        <div class="uc-bg-headline-top" id="uc-bg-next">THE NEXT</div>
+        <div class="uc-bg-headline-bot" id="uc-bg-chapter">CHAPTER.</div>
+        <p class="uc-bg-twist" id="uc-bg-twist">Plot twist:<br />You might be in it.</p>
+        <span class="uc-bg-scroll" id="uc-bg-scroll">SCROLL TO FIND OUT ↓</span>
+      </div>
+
+      <!-- 3D Three.js Hardcover Book Canvas (Layered In Front of Typography) -->
+      <canvas class="uc-canvas" id="uc-canvas" aria-hidden="true"></canvas>
+
+      <!-- Sharp Accessible HTML Two-Page Spread Overlay (Synced to Opened 3D Book Bounds) -->
+      <div class="uc-spread-overlay" id="uc-spread-overlay" aria-hidden="true">
+        <!-- LEFT PAGE -->
+        <div class="uc-page uc-page--left">
+          <div class="uc-page-top">
+            <span class="uc-label">THE NEXT CHAPTER / 003</span>
+            <span class="uc-page-num">04</span>
+          </div>
+
+          <div class="uc-left-body">
+            <h2 class="uc-heading uc-mag-heading">
+              <span>THIS COULD</span>
+              <span>BE A REALLY</span>
+              <span class="uc-marker-word">
+                <span class="uc-marker-stroke" aria-hidden="true"></span>
+                <span class="uc-marker-text">GOOD STORY.</span>
+              </span>
+            </h2>
+            <p class="uc-copy">We bring the ideas, the tech, and an unreasonable amount of curiosity.</p>
+
+            <!-- Physical Yellow Sticky Note (Peels Up on Hover to Reveal Handwritten Secret Underneath) -->
+            <div class="uc-sticky-wrap" id="uc-sticky-wrap" tabindex="0" aria-label="Sticky note — hover to lift">
+              <span class="uc-sticky-secret" aria-hidden="true">Yes, we have a plan.</span>
+              <div class="uc-sticky-note">
+                <p class="uc-sticky-hand">
+                  <span>You bring the brand.</span>
+                  <span>We'll bring the chaos.</span>
+                  <span class="uc-sticky-sig">— Appaxle.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="uc-page-bottom">
+            <span class="uc-foot"><span class="brand-wordmark">the<span class="brand-wordmark-accent">appaxlestudio.</span></span></span>
+          </div>
         </div>
-        <a href="index.html#contact" class="bp-cta-btn" id="bp-cta-btn">
-          <span>LET'S WORK TOGETHER</span>
-          <span class="bp-cta-arrow" aria-hidden="true">↗</span>
-        </a>
+
+        <!-- RIGHT PAGE -->
+        <div class="uc-page uc-page--right">
+          <div class="uc-page-top">
+            <span class="uc-label">STATUS: UNWRITTEN.</span>
+            <span class="uc-page-num">05</span>
+          </div>
+
+          <!-- Tilted Physical Polaroid Photograph Attached With Translucent Tape -->
+          <div class="uc-polaroid-stage" id="uc-polaroid-stage">
+            <div class="uc-polaroid" id="uc-polaroid">
+              <span class="uc-tape" aria-hidden="true"></span>
+              <div class="uc-polaroid-photo">
+                <span class="uc-polaroid-brand">YOUR BRAND.</span>
+                <span class="uc-polaroid-sub">Imagine the possibilities.</span>
+              </div>
+              <p class="uc-polaroid-caption">A future collaboration, perhaps?</p>
+            </div>
+          </div>
+
+          <div class="uc-cta-block">
+            <p class="uc-cta-lead">
+              <strong>Enough reading.</strong><br />
+              Let's make something worth writing about.
+            </p>
+            <a href="index.html#contact" class="uc-cta-block-btn" id="uc-cta-link">
+              <span class="uc-cta-ink" aria-hidden="true"></span>
+              <span class="uc-cta-inner">LET'S MAKE HISTORY. <span class="uc-cta-arrow" aria-hidden="true">↗</span></span>
+            </a>
+          </div>
+
+          <div class="uc-page-bottom">
+            <span class="uc-foot">TO BE CONTINUED...</span>
+          </div>
+
+          <!-- Interactive Page-Corner Curl -->
+          <div class="uc-corner-curl" id="uc-corner-curl" aria-hidden="true"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -253,33 +182,50 @@
     <div class="footer-inner">
       <div class="footer-top">
         <div class="footer-brand">
-          <a href="index.html#hero" class="logo logo--white" id="footer-logo">The<span class="logo-accent">appaxlestudio.</span></a>
+          <a href="index.html#hero" class="logo logo--white" id="footer-logo">the<span class="logo-accent">appaxlestudio.</span></a>
           <p>Crafting digital products<br/>that make a difference.</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=433G%2BFM3%2C+Neelambur%2C+Coimbatore%2C+Tamil+Nadu%2C+India"
+            target="_blank" rel="noopener noreferrer" class="footer-address">
+            433G+FM3, Neelambur, Coimbatore, Tamil Nadu, India.
+          </a>
         </div>
         <div class="footer-col">
           <h4>Services</h4>
           <a href="services.html">Mobile Apps</a>
           <a href="services.html">Web Development</a>
           <a href="services.html">UI/UX Design</a>
+          <a href="services.html#svc-mobile">Mobile Apps</a>
+          <a href="services.html#svc-web">Web Development</a>
+          <a href="services.html#svc-cta">UI/UX Design</a>
+          <a href="services.html#svc-cta">Branding</a>
+          <a href="services.html#svc-cta">E-Commerce</a>
+          <a href="services.html#svc-crm">CRM</a>
+          <a href="services.html#svc-marketing">AI Automation</a>
         </div>
         <div class="footer-col">
           <h4>Company</h4>
           <a href="about.html">About Us</a>
           <a href="work.html">Our Work</a>
           <a href="team.html">Our Team</a>
+          <a href="clients.html">Clients</a>
+          <a href="method.html">The Method</a>
+          <a href="index.html#contact">Contact</a>
         </div>
         <div class="footer-col">
           <h4>Connect</h4>
+          <h4>Follow Us</h4>
           <a href="#">Twitter / X</a>
           <a href="#">Instagram</a>
+          <a href="#">LinkedIn</a>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2025 Theappaxlestudio. All rights reserved.</p>
+        <p>© 2025 <span class="brand-wordmark brand-wordmark--dark">the<span class="brand-wordmark-accent">appaxlestudio.</span></span> All rights reserved.</p>
       </div>
     </div>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

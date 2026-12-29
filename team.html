@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Our Team – Theappaxlestudio.</title>
+  <title>Our Team – theappaxlestudio.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -15,7 +15,7 @@
   <header id="navbar">
     <div class="nav-inner">
       <a href="index.html#hero" class="logo" id="logo-link">
-        The<span class="logo-accent">appaxlestudio.</span>
+        the<span class="logo-accent">appaxlestudio.</span>
       </a>
       <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -26,223 +26,432 @@
         <a href="work.html" class="nav-item" id="nav-work">Shipped</a>
         <a href="clients.html" class="nav-item" id="nav-clients">Survivors</a>
         <a href="team.html" class="nav-item" id="nav-team" style="color: var(--yellow);">The Crew</a>
+        <a href="method.html" class="nav-item" id="nav-method">The Method</a>
         <a href="index.html#contact" class="nav-item nav-item--cta" id="nav-contact">Slide In DMs</a>
       </nav>
     </div>
   </header>
 
-  <!-- ░░ HERO / HEADER — THE TEAM BEHIND THE TEXT ░░ -->
-  <section class="hero subpage-hero team-text-hero" id="team-text-hero">
-    <!-- Shared SVG Organic Ink-Dissolution & High-Contrast B&W Editorial Filters -->
-    <svg class="tbt-svg-defs" width="0" height="0" aria-hidden="true">
-      <defs>
-        <filter id="tbt-ink-filter" x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="blur" />
-          <feColorMatrix in="blur" mode="matrix"
-            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -8" result="goo" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.032 0.038" numOctaves="3" seed="11" result="noise" />
-          <feDisplacementMap in="goo" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="tbt-bw-editorial">
-          <feColorMatrix type="saturate" values="0" result="gray" />
-          <feComponentTransfer in="gray">
-            <feFuncR type="linear" slope="1.22" intercept="-0.1" />
-            <feFuncG type="linear" slope="1.22" intercept="-0.1" />
-            <feFuncB type="linear" slope="1.22" intercept="-0.1" />
-          </feComponentTransfer>
-        </filter>
-      </defs>
-    </svg>
+  <!-- ░░ HERO / HEADER — INSIDE THE APPAXLE BRAIN ░░ -->
+  <section class="hero subpage-hero team-brain-hero" id="team-text-hero" aria-label="The Crew — Meet the Team">
+    <!-- Smooth Expanding Deep-Black Mask (Originates Behind Team. Typography — Zero Pixels) -->
+    <div class="ib-black-mask" id="ib-black-mask" aria-hidden="true"></div>
 
-    <div class="hero-text tbt-hero-text">
-      <p class="hero-pre tbt-eyebrow">The Crew</p>
-
-      <h1 class="hero-title tbt-title" aria-label="Meet the Team.">
-        <span class="tbt-meet-mask" aria-hidden="true">
-          <span class="tbt-meet-line">Meet the</span>
-        </span>
-
-        <!-- Interactive Photographic Letter-Window Wordmark -->
-        <span class="tbt-word-wrap" id="tbt-word-trigger" role="group"
-          aria-label="Team — hover or tap to reveal the people behind the text">
-
-          <!-- Letter 0: T -->
-          <span class="tbt-letter-slot" data-slot="0" role="button" tabindex="0" aria-label="T — Developer">
-            <svg class="tbt-letter-svg tbt-letter-svg--T" viewBox="0 0 116 146" aria-hidden="true">
-              <defs>
-                <clipPath id="tbt-clip-0">
-                  <text class="tbt-svg-glyph" x="58" y="122" text-anchor="middle">T</text>
-                </clipPath>
-                <mask id="tbt-mask-0">
-                  <rect width="116" height="146" fill="#000000" />
-                  <g class="tbt-mask-blobs" filter="url(#tbt-ink-filter)">
-                    <circle class="tbt-blob" cx="58" cy="70" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="30" cy="36" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="88" cy="38" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="56" cy="112" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="62" cy="24" r="0" fill="#FFFFFF" />
-                  </g>
-                </mask>
-              </defs>
-              <g clip-path="url(#tbt-clip-0)">
-                <rect width="116" height="146" fill="#0D0D0D" />
-                <g mask="url(#tbt-mask-0)">
-                  <g class="tbt-portrait-mover" style="transform-origin: 58px 73px;">
-                    <image class="tbt-portrait-img" x="-14" y="-12" width="144" height="170"
-                      preserveAspectRatio="xMidYMid slice" filter="url(#tbt-bw-editorial)" />
-                  </g>
-                </g>
-              </g>
-            </svg>
-          </span>
-
-          <!-- Letter 1: e -->
-          <span class="tbt-letter-slot" data-slot="1" role="button" tabindex="0" aria-label="e — Designer">
-            <svg class="tbt-letter-svg tbt-letter-svg--e" viewBox="0 0 106 146" aria-hidden="true">
-              <defs>
-                <clipPath id="tbt-clip-1">
-                  <text class="tbt-svg-glyph" x="53" y="122" text-anchor="middle">e</text>
-                </clipPath>
-                <mask id="tbt-mask-1">
-                  <rect width="106" height="146" fill="#000000" />
-                  <g class="tbt-mask-blobs" filter="url(#tbt-ink-filter)">
-                    <circle class="tbt-blob" cx="53" cy="84" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="28" cy="64" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="78" cy="66" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="32" cy="114" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="76" cy="112" r="0" fill="#FFFFFF" />
-                  </g>
-                </mask>
-              </defs>
-              <g clip-path="url(#tbt-clip-1)">
-                <rect width="106" height="146" fill="#0D0D0D" />
-                <g mask="url(#tbt-mask-1)">
-                  <g class="tbt-portrait-mover" style="transform-origin: 53px 73px;">
-                    <image class="tbt-portrait-img" x="-14" y="-12" width="134" height="170"
-                      preserveAspectRatio="xMidYMid slice" filter="url(#tbt-bw-editorial)" />
-                  </g>
-                </g>
-              </g>
-            </svg>
-          </span>
-
-          <!-- Letter 2: a -->
-          <span class="tbt-letter-slot" data-slot="2" role="button" tabindex="0" aria-label="a — Marketing Strategist">
-            <svg class="tbt-letter-svg tbt-letter-svg--a" viewBox="0 0 110 146" aria-hidden="true">
-              <defs>
-                <clipPath id="tbt-clip-2">
-                  <text class="tbt-svg-glyph" x="55" y="122" text-anchor="middle">a</text>
-                </clipPath>
-                <mask id="tbt-mask-2">
-                  <rect width="110" height="146" fill="#000000" />
-                  <g class="tbt-mask-blobs" filter="url(#tbt-ink-filter)">
-                    <circle class="tbt-blob" cx="55" cy="86" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="30" cy="62" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="80" cy="68" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="28" cy="116" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="82" cy="114" r="0" fill="#FFFFFF" />
-                  </g>
-                </mask>
-              </defs>
-              <g clip-path="url(#tbt-clip-2)">
-                <rect width="110" height="146" fill="#0D0D0D" />
-                <g mask="url(#tbt-mask-2)">
-                  <g class="tbt-portrait-mover" style="transform-origin: 55px 73px;">
-                    <image class="tbt-portrait-img" x="-14" y="-12" width="138" height="170"
-                      preserveAspectRatio="xMidYMid slice" filter="url(#tbt-bw-editorial)" />
-                  </g>
-                </g>
-              </g>
-            </svg>
-          </span>
-
-          <!-- Letter 3: m -->
-          <span class="tbt-letter-slot" data-slot="3" role="button" tabindex="0" aria-label="m — Video Editor">
-            <svg class="tbt-letter-svg tbt-letter-svg--m" viewBox="0 0 162 146" aria-hidden="true">
-              <defs>
-                <clipPath id="tbt-clip-3">
-                  <text class="tbt-svg-glyph" x="81" y="122" text-anchor="middle">m</text>
-                </clipPath>
-                <mask id="tbt-mask-3">
-                  <rect width="162" height="146" fill="#000000" />
-                  <g class="tbt-mask-blobs" filter="url(#tbt-ink-filter)">
-                    <circle class="tbt-blob" cx="81" cy="84" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="32" cy="70" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="130" cy="72" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="34" cy="116" r="0" fill="#FFFFFF" />
-                    <circle class="tbt-blob" cx="132" cy="116" r="0" fill="#FFFFFF" />
-                  </g>
-                </mask>
-              </defs>
-              <g clip-path="url(#tbt-clip-3)">
-                <rect width="162" height="146" fill="#0D0D0D" />
-                <g mask="url(#tbt-mask-3)">
-                  <g class="tbt-portrait-mover" style="transform-origin: 81px 73px;">
-                    <image class="tbt-portrait-img" x="-16" y="-12" width="194" height="170"
-                      preserveAspectRatio="xMidYMid slice" filter="url(#tbt-bw-editorial)" />
-                  </g>
-                </g>
-              </g>
-            </svg>
-          </span>
-
-          <!-- Solid Black Period (Subtle Elastic Bounce on Reveal Complete) -->
-          <span class="tbt-period" id="tbt-period" aria-hidden="true">.</span>
-        </span>
+    <!-- LAYER 1: Original Yellow Editorial Heading -->
+    <div class="hero-text ib-heading-layer" id="ib-heading-layer">
+      <p class="hero-pre ib-eyebrow">THE CREW</p>
+      <h1 class="hero-title ib-title">
+        <span class="ib-line-top">Meet the</span>
+        <span class="hero-title--bold ib-team-trigger" id="ib-team-trigger" role="button" tabindex="0"
+          aria-label="Team — hover or tap to step inside the Appaxle brain">Team.</span>
       </h1>
+    </div>
 
-      <!-- Handwritten Editorial Personality Annotation (No Tooltip Box — Only One at a Time) -->
-      <div class="tbt-annotation" id="tbt-annotation" aria-live="polite">
-        <svg class="tbt-note-arrow" viewBox="0 0 38 30" fill="none" aria-hidden="true">
-          <path d="M10 26 C 14 16, 20 10, 28 4 M20 5 L 29 3 L 28 12" stroke="#0D0D0D" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" />
+    <!-- LAYER 2: 3D Industrial Yellow Double Gate + Interactive Creative Mind Interior -->
+    <div class="ib-stage" id="ib-stage" aria-hidden="true">
+      <!-- Matte Black Architectural Interior -->
+      <div class="ib-interior" id="ib-interior">
+        <!-- Clearly Visible Solid Yellow Curved SVG Connections (Clockwise 0..4) -->
+        <svg class="ib-links-svg" id="ib-links-svg" viewBox="0 0 960 360" preserveAspectRatio="none" aria-hidden="true">
+          <!-- 0: Top — CURIOSITY -->
+          <path class="ib-conn-path" data-conn="0" d="M480 132 Q480 102 480 76" />
+          <path class="ib-conn-pulse" data-pulse="0" d="M480 132 Q480 102 480 76" />
+          <circle class="ib-conn-dot" data-dot="0" cx="480" cy="76" r="3.8" />
+
+          <!-- 1: Upper Right — DEBATE -->
+          <path class="ib-conn-path" data-conn="1" d="M585 152 Q640 128 692 108" />
+          <path class="ib-conn-pulse" data-pulse="1" d="M585 152 Q640 128 692 108" />
+          <circle class="ib-conn-dot" data-dot="1" cx="692" cy="108" r="3.8" />
+
+          <!-- 2: Lower Right — EXPERIMENT -->
+          <path class="ib-conn-path" data-conn="2" d="M585 194 Q640 218 688 236" />
+          <path class="ib-conn-pulse" data-pulse="2" d="M585 194 Q640 218 688 236" />
+          <circle class="ib-conn-dot" data-dot="2" cx="688" cy="236" r="3.8" />
+
+          <!-- 3: Lower Left — INNOVATION -->
+          <path class="ib-conn-path" data-conn="3" d="M375 194 Q320 218 272 236" />
+          <path class="ib-conn-pulse" data-pulse="3" d="M375 194 Q320 218 272 236" />
+          <circle class="ib-conn-dot" data-dot="3" cx="272" cy="236" r="3.8" />
+
+          <!-- 4: Upper Left — REFINEMENT -->
+          <path class="ib-conn-path" data-conn="4" d="M375 152 Q320 128 268 108" />
+          <path class="ib-conn-pulse" data-pulse="4" d="M375 152 Q320 128 268 108" />
+          <circle class="ib-conn-dot" data-dot="4" cx="268" cy="108" r="3.8" />
         </svg>
-        <span class="tbt-note-copy">
-          <span class="tbt-note-quote" id="tbt-note-quote">Professional bug negotiator.</span>
-          <span class="tbt-note-role" id="tbt-note-role">Developer</span>
-        </span>
+
+        <!-- Central 3D Thought: WHAT IF? (Hover/Tap Trigger — Subtle Breathing Animation) -->
+        <div class="ib-center-wrap" id="ib-center-wrap">
+          <div class="ib-whatif-btn" id="ib-whatif-btn" role="button" tabindex="0"
+            aria-label="WHAT IF? — hover or tap to reveal Appaxle's creative thought map">
+            <span class="ib-whatif-depth" aria-hidden="true">WHAT IF?</span>
+            <span class="ib-whatif-face">WHAT IF?</span>
+          </div>
+        </div>
+
+        <!-- 5 Clockwise Connected Thoughts (Pure Visual Storytelling Elements — Not Buttons) -->
+        <div class="ib-orbit" id="ib-orbit" aria-label="Appaxle creative thought progression">
+          <div class="ib-node ib-node--curiosity" data-thought-idx="0">
+            <span class="ib-node-title">CURIOSITY.</span>
+            <span class="ib-node-sub">What if we did it differently?</span>
+          </div>
+          <div class="ib-node ib-node--debate" data-thought-idx="1">
+            <span class="ib-node-title">DEBATE.</span>
+            <span class="ib-node-sub">Okay, but why?</span>
+          </div>
+          <div class="ib-node ib-node--experiment" data-thought-idx="2">
+            <span class="ib-node-title">EXPERIMENT.</span>
+            <span class="ib-node-sub">Let's try something weird.</span>
+          </div>
+          <div class="ib-node ib-node--innovation" data-thought-idx="3">
+            <span class="ib-node-title">INNOVATION.</span>
+            <span class="ib-node-sub">Wait. That actually works.</span>
+          </div>
+          <div class="ib-node ib-node--refinement" data-thought-idx="4">
+            <span class="ib-node-title">REFINEMENT.</span>
+            <span class="ib-node-sub">One last change. Allegedly.</span>
+          </div>
+        </div>
+
+        <!-- Integrated Final Brand Statement -->
+        <div class="ib-brand-footer" id="ib-brand-footer">
+          <p class="ib-brand-main">Serious about the work. <span>Unserious about ourselves.</span></p>
+          <p class="ib-brand-sub">There's a method to this madness.</p>
+        </div>
+      </div>
+
+      <!-- 3D Realistic Industrial Yellow Double Gate (Swings Inwards Around Outer Hinges) -->
+      <div class="ib-gate-perspective" id="ib-gate-perspective" aria-hidden="true">
+        <div class="ib-gate-frame" id="ib-gate-frame">
+          <div class="ib-door ib-door--left" id="ib-door-left">
+            <div class="ib-door-face">
+              <div class="ib-door-copy ib-door-copy--left">
+                <div class="ib-gate-title">INSIDE THE<br /><span>APPAXLE BRAIN.</span></div>
+                <span class="ib-gate-sub">Enter at your own curiosity.</span>
+              </div>
+              <span class="ib-door-handle ib-door-handle--left"></span>
+              <div class="ib-door-shade" id="ib-shade-left"></div>
+            </div>
+            <div class="ib-door-edge ib-door-edge--left"></div>
+          </div>
+
+          <div class="ib-door ib-door--right" id="ib-door-right">
+            <div class="ib-door-face">
+              <div class="ib-door-copy ib-door-copy--right">
+                <div class="ib-gate-title">INSIDE THE<br /><span>APPAXLE BRAIN.</span></div>
+                <span class="ib-gate-sub">Enter at your own curiosity.</span>
+              </div>
+              <span class="ib-door-handle ib-door-handle--right"></span>
+              <div class="ib-door-shade" id="ib-shade-right"></div>
+            </div>
+            <div class="ib-door-edge ib-door-edge--right"></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ░░ TEAM GRID ░░ -->
-  <section class="team-section" style="padding: 100px 32px;">
-    <div class="team-inner" style="max-width: 1100px; margin: 0 auto;">
-      <h2 class="section-heading" style="margin-bottom: 48px; text-align: center;">The people behind <span class="yellow-text">the code.</span></h2>
-      
-      <div class="team-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 0;">
-        
-        <div class="team-card" id="team-1">
-          <div class="team-photo team-photo--1"></div>
-          <h3 class="team-name">Aadhithyan</h3>
-          <p class="team-role">Founder & Chief Coffee Drinker</p>
-        </div>
+  <!-- ░░ TEAM SHOWCASE — EDITORIAL CHARACTER POSTERS ░░ -->
+  <section class="crew-showcase" id="crew-showcase" aria-labelledby="crew-showcase-heading">
+    <div class="crew-showcase-inner">
+      <header class="crew-showcase-header">
+        <h2 class="crew-showcase-heading" id="crew-showcase-heading">
+          The humans behind <span class="crew-heading-accent">the chaos.</span>
+        </h2>
+        <p class="crew-showcase-sub">"Surprisingly talented. Occasionally professional."</p>
+      </header>
 
-        <div class="team-card" id="team-2">
-          <div class="team-photo team-photo--2"></div>
-          <h3 class="team-name">Design Lead</h3>
-          <p class="team-role">Pixel Pusher & Dark Mode Evangelist</p>
-        </div>
+      <div class="crew-poster-grid" id="crew-poster-grid">
+        <!-- 01 — Sri Dharsan -->
+        <article class="poster-card poster-card--founder" data-poster-card tabindex="0" role="button" aria-expanded="false"
+          aria-label="Sri Dharsan — Founder and CEO. Hover or press Enter to reveal character poster.">
+          <span class="poster-num">01</span>
 
-        <div class="team-card" id="team-3">
-          <div class="team-photo team-photo--3"></div>
-          <h3 class="team-name">Dev Lead</h3>
-          <p class="team-role">Bug Factory & StackOverflow Copier</p>
-        </div>
+          <!-- Oversized Background Personality Typography -->
+          <div class="poster-bg-type" aria-hidden="true">
+            <span>THE</span>
+            <span>ALL-</span>
+            <span>ROUNDER.</span>
+          </div>
 
-        <div class="team-card" id="team-4">
-          <div class="team-photo team-photo--4"></div>
-          <h3 class="team-name">Strategy Head</h3>
-          <p class="team-role">Buzzword Generator (Synergy, Pivot, etc.)</p>
-        </div>
+          <!-- Bespoke Profession Animation: Connected Strategy Diagram + Lightbulbs -->
+          <svg class="poster-fx poster-fx--founder" viewBox="0 0 340 420" fill="none" aria-hidden="true">
+            <path class="fx-draw fx-draw--1" d="M36 92 L112 62 L232 82 L302 54" stroke="#0D0D0D" stroke-width="1.6" stroke-dasharray="5 5" />
+            <path class="fx-draw fx-draw--2" d="M44 198 L108 150 M242 152 L304 196" stroke="#0D0D0D" stroke-width="1.5" />
+            <circle class="fx-node" cx="36" cy="92" r="4.5" fill="#0D0D0D" />
+            <circle class="fx-node" cx="112" cy="62" r="4.5" fill="#0D0D0D" />
+            <circle class="fx-node" cx="232" cy="82" r="4.5" fill="#0D0D0D" />
+            <circle class="fx-node" cx="302" cy="54" r="4.5" fill="#0D0D0D" />
+            <!-- Minimalist Lightbulb Outlines (Upper Left & Upper Right, Clear of Face) -->
+            <g transform="translate(26, 118)">
+              <g class="fx-bulb fx-bulb--left">
+                <path d="M16 4 C9.5 4 5 9 5 15 C5 19.2 7.5 22 9.8 24.4 C10.8 25.4 11.2 26.8 11.4 28 H20.6 C20.8 26.8 21.2 25.4 22.2 24.4 C24.5 22 27 19.2 27 15 C27 9 22.5 4 16 4 Z" stroke="#0D0D0D" stroke-width="1.8" />
+                <line x1="12" y1="31.5" x2="20" y2="31.5" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="16" y1="-2" x2="16" y2="1" stroke="#0D0D0D" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="1" y1="14" x2="-2" y2="14" stroke="#0D0D0D" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="31" y1="14" x2="34" y2="14" stroke="#0D0D0D" stroke-width="1.6" stroke-linecap="round" />
+              </g>
+            </g>
+            <g transform="translate(280, 96) scale(0.86)">
+              <g class="fx-bulb fx-bulb--right">
+                <path d="M16 4 C9.5 4 5 9 5 15 C5 19.2 7.5 22 9.8 24.4 C10.8 25.4 11.2 26.8 11.4 28 H20.6 C20.8 26.8 21.2 25.4 22.2 24.4 C24.5 22 27 19.2 27 15 C27 9 22.5 4 16 4 Z" stroke="#0D0D0D" stroke-width="1.8" />
+                <line x1="12" y1="31.5" x2="20" y2="31.5" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" />
+              </g>
+            </g>
+            <polyline class="fx-arrow" points="295,48 304,54 297,63" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
 
+          <!-- Transparent Portrait Cutout -->
+          <div class="poster-portrait-wrap">
+            <img src="team-sridharsan-cutout.png" alt="Sri Dharsan — Founder and CEO" class="poster-portrait poster-portrait--sridharsan" loading="eager" decoding="async" />
+          </div>
+
+          <!-- Default Bottom Identity -->
+          <div class="poster-default-foot">
+            <h3 class="poster-name">Sri Dharsan</h3>
+            <p class="poster-role">Founder &amp; CEO</p>
+          </div>
+
+          <!-- Hover Sliding Bio Drawer -->
+          <div class="poster-bio-drawer">
+            <div class="poster-bio-head">
+              <span class="poster-bio-name">Sri Dharsan</span>
+              <span class="poster-bio-role">Founder &amp; CEO</span>
+            </div>
+            <p class="poster-bio-text">Does a little bit of everything. Somehow, that little bit becomes everything. Turns questionable ideas into actual business plans.</p>
+          </div>
+        </article>
+
+        <!-- 02 — Shyam -->
+        <article class="poster-card poster-card--creator" data-poster-card tabindex="0" role="button" aria-expanded="false"
+          aria-label="Shyam — Content Creator. Hover or press Enter to reveal character poster.">
+          <span class="poster-num">02</span>
+
+          <div class="poster-bg-type" aria-hidden="true">
+            <span>IDEA</span>
+            <span>MACHINE.</span>
+          </div>
+
+          <!-- Bespoke Profession Animation: Headlines, Quotes, Script Fragments -->
+          <div class="poster-fx poster-fx--creator" aria-hidden="true">
+            <span class="fx-quote fx-quote--open">“</span>
+            <span class="fx-quote fx-quote--close">”</span>
+            <span class="fx-script-note fx-script-note--1">HOOK / 01</span>
+            <span class="fx-script-note fx-script-note--2">wait—record this</span>
+            <div class="fx-headline-bars">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="poster-portrait-wrap">
+            <img src="team-shyam-cutout.png" alt="Shyam — Content Creator" class="poster-portrait poster-portrait--shyam" loading="eager" decoding="async" />
+          </div>
+
+          <div class="poster-default-foot">
+            <h3 class="poster-name">Shyam</h3>
+            <p class="poster-role">Content Creator</p>
+          </div>
+
+          <div class="poster-bio-drawer">
+            <div class="poster-bio-head">
+              <span class="poster-bio-name">Shyam</span>
+              <span class="poster-bio-role">Content Creator</span>
+            </div>
+            <p class="poster-bio-text">Turns random conversations into content ideas. Probably scripting a reel while you're reading this.</p>
+          </div>
+        </article>
+
+        <!-- 03 — Sarath -->
+        <article class="poster-card poster-card--video" data-poster-card tabindex="0" role="button" aria-expanded="false"
+          aria-label="Sarath — Videographer and Video Editor. Hover or press Enter to reveal character poster.">
+          <span class="poster-num">03</span>
+
+          <div class="poster-bg-type" aria-hidden="true">
+            <span>FRAME</span>
+            <span>BY FRAME.</span>
+          </div>
+
+          <!-- Bespoke Profession Animation: Focus Brackets, REC, Film Strips & Timeline -->
+          <div class="poster-fx poster-fx--video" aria-hidden="true">
+            <span class="fx-rec"><i class="fx-rec-dot"></i>REC 24FPS</span>
+            <span class="fx-bracket fx-bracket--tl"></span>
+            <span class="fx-bracket fx-bracket--tr"></span>
+            <span class="fx-bracket fx-bracket--bl"></span>
+            <span class="fx-bracket fx-bracket--br"></span>
+            <div class="fx-filmstrip fx-filmstrip--left"></div>
+            <div class="fx-filmstrip fx-filmstrip--right"></div>
+            <div class="fx-timeline">
+              <span class="fx-clip fx-clip--1"></span>
+              <span class="fx-clip fx-clip--2"></span>
+              <span class="fx-clip fx-clip--3"></span>
+              <span class="fx-playhead"></span>
+            </div>
+          </div>
+
+          <div class="poster-portrait-wrap">
+            <img src="team-sarath-cutout.png" alt="Sarath — Videographer and Video Editor" class="poster-portrait poster-portrait--sarath" loading="eager" decoding="async" />
+          </div>
+
+          <div class="poster-default-foot">
+            <h3 class="poster-name">Sarath</h3>
+            <p class="poster-role">Videographer &amp; Video Editor</p>
+          </div>
+
+          <div class="poster-bio-drawer">
+            <div class="poster-bio-head">
+              <span class="poster-bio-name">Sarath</span>
+              <span class="poster-bio-role">Videographer &amp; Video Editor</span>
+            </div>
+            <p class="poster-bio-text">Makes ordinary footage look unnecessarily cinematic. Has a complicated relationship with the words “one last revision.”</p>
+          </div>
+        </article>
+
+        <!-- 04 — Roshini -->
+        <article class="poster-card poster-card--frontend" data-poster-card tabindex="0" role="button" aria-expanded="false"
+          aria-label="Roshini — Frontend Developer. Hover or press Enter to reveal character poster.">
+          <span class="poster-num">04</span>
+
+          <div class="poster-bg-type" aria-hidden="true">
+            <span>PIXEL</span>
+            <span>PERFECT.</span>
+          </div>
+
+          <!-- Bespoke Profession Animation: Wireframe-to-UI Assembly, Guides & Cursor -->
+          <div class="poster-fx poster-fx--frontend" aria-hidden="true">
+            <div class="fx-ui-card fx-ui-card--left">
+              <span class="fx-ui-bar"></span>
+              <span class="fx-ui-line"></span>
+              <span class="fx-ui-btn"></span>
+            </div>
+            <div class="fx-ui-card fx-ui-card--right">
+              <span class="fx-ui-pill"></span>
+              <span class="fx-ui-line"></span>
+            </div>
+            <span class="fx-guide fx-guide--v"></span>
+            <span class="fx-guide-badge">2px</span>
+            <svg class="fx-cursor-svg" viewBox="0 0 24 24" fill="none">
+              <path d="M5 3L19 12L12.5 13.8L9.8 20L5 3Z" fill="#0D0D0D" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="poster-portrait-wrap">
+            <img src="team-roshini-cutout.png" alt="Roshini — Frontend Developer" class="poster-portrait poster-portrait--roshini" loading="lazy" decoding="async" />
+          </div>
+
+          <div class="poster-default-foot">
+            <h3 class="poster-name">Roshini</h3>
+            <p class="poster-role">Frontend Developer</p>
+          </div>
+
+          <div class="poster-bio-drawer">
+            <div class="poster-bio-head">
+              <span class="poster-bio-name">Roshini</span>
+              <span class="poster-bio-role">Frontend Developer</span>
+            </div>
+            <p class="poster-bio-text">Makes websites look good and actually work. Notices a misaligned pixel from approximately three kilometres away.</p>
+          </div>
+        </article>
+
+        <!-- 05 — Areya -->
+        <article class="poster-card poster-card--backend" data-poster-card tabindex="0" role="button" aria-expanded="false"
+          aria-label="Areya — Backend Developer. Hover or press Enter to reveal character poster.">
+          <span class="poster-num">05</span>
+
+          <div class="poster-bg-type" aria-hidden="true">
+            <span>BEHIND</span>
+            <span>THE</span>
+            <span>MAGIC.</span>
+          </div>
+
+          <!-- Bespoke Profession Animation: Server Nodes, Flowing Data Paths & 200 OK -->
+          <div class="poster-fx poster-fx--backend" aria-hidden="true">
+            <svg class="fx-backend-svg" viewBox="0 0 340 420" fill="none">
+              <path class="fx-data-path" d="M46 112 H104 V178 H60" stroke="#0D0D0D" stroke-width="1.6" stroke-dasharray="6 6" />
+              <path class="fx-data-path fx-data-path--2" d="M294 114 H238 V186 H286" stroke="#0D0D0D" stroke-width="1.6" stroke-dasharray="6 6" />
+              <rect x="24" y="96" width="26" height="32" rx="4" stroke="#0D0D0D" stroke-width="1.7" />
+              <line x1="30" y1="106" x2="44" y2="106" stroke="#0D0D0D" stroke-width="1.6" />
+              <line x1="30" y1="114" x2="44" y2="114" stroke="#0D0D0D" stroke-width="1.6" />
+              <rect x="290" y="168" width="26" height="32" rx="4" stroke="#0D0D0D" stroke-width="1.7" />
+              <line x1="296" y1="178" x2="310" y2="178" stroke="#0D0D0D" stroke-width="1.6" />
+              <line x1="296" y1="186" x2="310" y2="186" stroke="#0D0D0D" stroke-width="1.6" />
+            </svg>
+            <span class="fx-api-badge">200 OK</span>
+            <span class="fx-code-frag fx-code-frag--1">{ api }</span>
+            <span class="fx-code-frag fx-code-frag--2">POST /v1</span>
+          </div>
+
+          <div class="poster-portrait-wrap">
+            <img src="team-areya-cutout.png" alt="Areya — Backend Developer" class="poster-portrait poster-portrait--areya" loading="lazy" decoding="async" />
+          </div>
+
+          <div class="poster-default-foot">
+            <h3 class="poster-name">Areya</h3>
+            <p class="poster-role">Backend Developer</p>
+          </div>
+
+          <div class="poster-bio-drawer">
+            <div class="poster-bio-head">
+              <span class="poster-bio-name">Areya</span>
+              <span class="poster-bio-role">Backend Developer</span>
+            </div>
+            <p class="poster-bio-text">Handles everything you don't see but definitely need. Makes complicated systems behave like they have their lives together.</p>
+          </div>
+        </article>
+
+        <!-- 06 — Charu -->
+        <article class="poster-card poster-card--marketing" data-poster-card tabindex="0" role="button" aria-expanded="false"
+          aria-label="Charu — Digital Marketer. Hover or press Enter to reveal character poster.">
+          <span class="poster-num">06</span>
+
+          <div class="poster-bg-type" aria-hidden="true">
+            <span>THE</span>
+            <span>GROWTH</span>
+            <span>BRAIN.</span>
+          </div>
+
+          <!-- Bespoke Profession Animation: Decorative Growth Curve, Target Reticle & Ad Frames -->
+          <div class="poster-fx poster-fx--marketing" aria-hidden="true">
+            <svg class="fx-growth-svg" viewBox="0 0 340 420" fill="none">
+              <path class="fx-growth-line" d="M22 214 L78 188 L124 196 L230 132 L310 74" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <polyline class="fx-growth-tip" points="297,72 311,73 306,87" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Audience Target Reticle (Upper Left) -->
+              <g transform="translate(46, 98)">
+                <g class="fx-target">
+                  <circle cx="0" cy="0" r="18" stroke="#0D0D0D" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <circle cx="0" cy="0" r="9" stroke="#0D0D0D" stroke-width="1.5" />
+                  <circle cx="0" cy="0" r="2.5" fill="#0D0D0D" />
+                </g>
+              </g>
+            </svg>
+            <div class="fx-bars">
+              <span style="--bh: 20px; --bd: 0.08s;"></span>
+              <span style="--bh: 32px; --bd: 0.14s;"></span>
+              <span style="--bh: 46px; --bd: 0.2s;"></span>
+            </div>
+            <div class="fx-ad-thumb">
+              <span></span><span></span>
+            </div>
+          </div>
+
+          <div class="poster-portrait-wrap">
+            <img src="team-charu-cutout.png" alt="Charu — Digital Marketer" class="poster-portrait poster-portrait--charu" loading="lazy" decoding="async" />
+          </div>
+
+          <div class="poster-default-foot">
+            <h3 class="poster-name">Charu</h3>
+            <p class="poster-role">Digital Marketer</p>
+          </div>
+
+          <div class="poster-bio-drawer">
+            <div class="poster-bio-head">
+              <span class="poster-bio-name">Charu</span>
+              <span class="poster-bio-role">Digital Marketer</span>
+            </div>
+            <p class="poster-bio-text">Makes algorithms cooperate, ads perform and content make sense. Takes “Who is our target audience?” very personally.</p>
+          </div>
+        </article>
       </div>
 
-      <!-- Placeholder box for content -->
-      <div style="border: 2px dashed var(--black); padding: 40px; border-radius: var(--radius-lg); margin-top: 56px; text-align: center; background: var(--gray);">
-        <h3 style="font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; margin-bottom: 12px;">[Your Team Details Here]</h3>
-        <p style="font-size: 0.9rem; color: var(--text-muted);">Send over your team members' photos, names, bios, and links to place them here!</p>
-      </div>
+      <p class="crew-showcase-caption">"Yes, these are the people you’re trusting with your brand."</p>
     </div>
   </section>
 
@@ -251,29 +460,41 @@
     <div class="footer-inner">
       <div class="footer-top">
         <div class="footer-brand">
-          <a href="index.html#hero" class="logo logo--white" id="footer-logo">The<span class="logo-accent">appaxlestudio.</span></a>
+          <a href="index.html#hero" class="logo logo--white" id="footer-logo">the<span class="logo-accent">appaxlestudio.</span></a>
           <p>Crafting digital products<br/>that make a difference.</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=433G%2BFM3%2C+Neelambur%2C+Coimbatore%2C+Tamil+Nadu%2C+India"
+            target="_blank" rel="noopener noreferrer" class="footer-address">
+            433G+FM3, Neelambur, Coimbatore, Tamil Nadu, India.
+          </a>
         </div>
         <div class="footer-col">
           <h4>Services</h4>
-          <a href="services.html">Mobile Apps</a>
-          <a href="services.html">Web Development</a>
-          <a href="services.html">UI/UX Design</a>
+          <a href="services.html#svc-mobile">Mobile Apps</a>
+          <a href="services.html#svc-web">Web Development</a>
+          <a href="services.html#svc-cta">UI/UX Design</a>
+          <a href="services.html#svc-cta">Branding</a>
+          <a href="services.html#svc-cta">E-Commerce</a>
+          <a href="services.html#svc-crm">CRM</a>
+          <a href="services.html#svc-marketing">AI Automation</a>
         </div>
         <div class="footer-col">
           <h4>Company</h4>
           <a href="about.html">About Us</a>
           <a href="work.html">Our Work</a>
           <a href="team.html">Our Team</a>
+          <a href="clients.html">Clients</a>
+          <a href="method.html">The Method</a>
+          <a href="index.html#contact">Contact</a>
         </div>
         <div class="footer-col">
-          <h4>Connect</h4>
+          <h4>Follow Us</h4>
           <a href="#">Twitter / X</a>
           <a href="#">Instagram</a>
+          <a href="#">LinkedIn</a>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2025 Theappaxlestudio. All rights reserved.</p>
+        <p>© 2025 <span class="brand-wordmark brand-wordmark--dark">the<span class="brand-wordmark-accent">appaxlestudio.</span></span> All rights reserved.</p>
       </div>
     </div>
   </footer>

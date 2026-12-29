@@ -1,0 +1,924 @@
+/* ═══════════════════════════════════════════════════════════════
+   THE METHOD — MINIMAL SCROLL-DRIVEN WORKFLOW (method.css v2)
+   Clean neo-brutalist black, yellow & white editorial storytelling
+   ═══════════════════════════════════════════════════════════════ */
+
+.method-page {
+  background: var(--white);
+  color: var(--black);
+  overflow-x: clip;
+}
+
+/* ── HERO — THE REJECTED IDEA (Matched to .subpage-hero dimensions) ── */
+.m-hero.subpage-hero {
+  position: relative;
+  background: var(--black);
+  color: var(--white);
+  min-height: var(--subpage-hero-min-h, 50vh);
+  padding: 96px 32px 34px;
+  border-bottom: 2px solid var(--black);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.m-hero-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 34% 44% at 50% 62%,
+    rgba(255, 252, 245, 0.095) 0%,
+    rgba(255, 252, 245, 0.03) 44%,
+    transparent 74%
+  );
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m-hero.is-near .m-hero-spotlight {
+  opacity: 0.78;
+}
+
+.m-hero.is-discovered .m-hero-spotlight {
+  opacity: 1;
+}
+
+.m-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 100%);
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.m-hero-kicker {
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin: 0 0 12px;
+}
+
+/* Fixed-Height Dual-State Headline (Zero Layout Shift) */
+.m-headline-stack {
+  display: grid;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.m-headline-state {
+  grid-area: 1 / 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m-headline-state--default {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.m-headline-state--discovered {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.m-hero.is-discovered .m-headline-state--default {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.m-hero.is-discovered .m-headline-state--discovered {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.m-hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(2.1rem, 4.6vw, 3.7rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--white);
+  margin: 0 0 10px;
+}
+
+.m-hero-title span {
+  color: var(--yellow);
+  font-style: italic;
+}
+
+.m-hero-sub {
+  font-size: 0.96rem;
+  color: rgba(255, 255, 255, 0.68);
+  margin: 0;
+}
+
+/* Stable Interaction Boundary For 3D Portrait Paper */
+.m-stage-zone {
+  position: relative;
+  width: min(460px, 100%);
+  height: 274px;
+  margin: 4px auto 4px;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m-stage-zone:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.m-three-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.m-proximity-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translate(-50%, 6px);
+  font-family: 'Caveat', cursive;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--yellow);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m-hero.is-near:not(.is-discovered) .m-proximity-caption {
+  opacity: 0.92;
+  transform: translate(-50%, 0);
+}
+
+.m-scroll-hint {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-head);
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.52);
+  text-decoration: none;
+  margin-top: 2px;
+}
+
+.m-scroll-line {
+  width: 1.5px;
+  height: 22px;
+  background: linear-gradient(to bottom, var(--yellow), transparent);
+}
+
+@media (max-width: 768px) {
+  .m-hero.subpage-hero {
+    padding: 88px 20px 30px;
+  }
+
+  .m-stage-zone {
+    height: 245px;
+  }
+}
+
+/* ── CONTINUOUS TWO-COLUMN SCROLL JOURNEY ── */
+.m-journey {
+  background: #f8f7f2;
+  padding: 72px 28px 92px;
+}
+
+.m-journey-grid {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 64px;
+  align-items: start;
+}
+
+/* Left Column: Thin Yellow Production Line + 6 Editorial Stages */
+.m-steps-col {
+  position: relative;
+  padding-left: 34px;
+}
+
+.m-line-track {
+  position: absolute;
+  left: 6px;
+  top: 20px;
+  bottom: 20px;
+  width: 3px;
+  background: rgba(13, 13, 13, 0.12);
+  border-radius: 2px;
+}
+
+.m-line-fill {
+  width: 100%;
+  height: 16%;
+  background: var(--yellow);
+  border-radius: 2px;
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m-step {
+  position: relative;
+  min-height: 46vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 0;
+  opacity: 0.34;
+  transform: translateY(10px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m-step::before {
+  content: '';
+  position: absolute;
+  left: -33px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #f8f7f2;
+  border: 2.5px solid rgba(13, 13, 13, 0.28);
+  transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+}
+
+.m-step.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.m-step.is-active::before {
+  background: var(--yellow);
+  border-color: var(--black);
+  transform: translateY(-50%) scale(1.2);
+}
+
+.m-step-label {
+  font-family: var(--font-head);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(13, 13, 13, 0.56);
+  margin-bottom: 10px;
+}
+
+.m-step.is-active .m-step-label {
+  color: var(--black);
+}
+
+.m-step-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--black);
+  margin: 0 0 12px;
+}
+
+.m-step-desc {
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: rgba(13, 13, 13, 0.72);
+  margin: 0;
+  max-width: 44ch;
+}
+
+/* Right Column: Sticky Single Dominant Visual Frame */
+.m-visual-col {
+  position: sticky;
+  top: 112px;
+}
+
+.m-stage-frame {
+  background: var(--black);
+  color: var(--white);
+  border: 2.5px solid var(--black);
+  border-radius: 14px;
+  box-shadow: 10px 10px 0 var(--yellow);
+  overflow: hidden;
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+.m-stage-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.m-stage-counter {
+  color: var(--yellow);
+}
+
+.m-stage-name {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.m-canvas {
+  position: relative;
+  height: 410px;
+  overflow: hidden;
+}
+
+/* Individual Visual Scenes (Only ONE Dominant Visual Active At A Time) */
+.m-scene {
+  position: absolute;
+  inset: 0;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(22px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m-scene.is-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* 01: Crumpled Paper Unfolding Into Project Brief */
+.ms-brief-card {
+  width: 100%;
+  max-width: 340px;
+  background: #f8f6ee;
+  color: var(--black);
+  border: 2px solid var(--black);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 6px 6px 0 var(--yellow);
+  transform: scaleX(0.68) scaleY(0.72) rotate(-6deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m-scene.is-active .ms-brief-card {
+  transform: scaleX(1) scaleY(1) rotate(0deg);
+}
+
+.ms-tag {
+  display: inline-block;
+  font-family: var(--font-head);
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  background: var(--black);
+  color: var(--yellow);
+  padding: 4px 8px;
+  border-radius: 3px;
+  margin-bottom: 14px;
+}
+
+.ms-brief-title {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+  font-weight: 900;
+  margin-bottom: 16px;
+}
+
+.ms-brief-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.ms-brief-lines span {
+  display: block;
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(13, 13, 13, 0.16);
+}
+
+.ms-brief-lines span:nth-child(2) { width: 84%; }
+.ms-brief-lines span:nth-child(3) { width: 62%; }
+
+.ms-brief-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ms-brief-meta i {
+  font-style: normal;
+  font-family: var(--font-head);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border: 1.5px solid var(--black);
+  border-radius: 4px;
+}
+
+/* 02: Research Document Stack With Highlighted Findings */
+.ms-research {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 250px;
+}
+
+.ms-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  border: 2px solid var(--black);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-sheet--back {
+  background: #2b2b2b;
+  transform: translate(0, 0) rotate(0deg);
+}
+
+.ms-sheet--mid {
+  background: var(--yellow);
+  transform: translate(0, 0) rotate(0deg);
+}
+
+.ms-sheet--front {
+  background: #f8f6ee;
+  color: var(--black);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.m-scene.is-active .ms-sheet--back {
+  transform: translate(-14px, -12px) rotate(-4deg);
+}
+
+.m-scene.is-active .ms-sheet--mid {
+  transform: translate(12px, -8px) rotate(3deg);
+}
+
+.ms-hl-row {
+  height: 16px;
+  background: rgba(13, 13, 13, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ms-hl {
+  display: block;
+  height: 100%;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+}
+
+.ms-hl--1 { width: 82%; }
+.ms-hl--2 { width: 64%; transition-delay: 0.28s; }
+.ms-hl--3 { width: 90%; transition-delay: 0.38s; }
+
+.m-scene.is-active .ms-hl {
+  transform: scaleX(1);
+}
+
+.ms-research-foot {
+  font-family: var(--font-head);
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+
+/* 03: Scattered Notes Organising Into Structured Roadmap */
+.ms-roadmap {
+  width: 100%;
+  max-width: 370px;
+}
+
+.ms-rm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ms-note {
+  padding: 16px;
+  border-radius: 7px;
+  background: #f8f6ee;
+  color: var(--black);
+  border: 2px solid var(--black);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-note--1 { transform: translate(-24px, -16px) rotate(-9deg); }
+.ms-note--2 { transform: translate(22px, -14px) rotate(8deg); }
+.ms-note--3 { transform: translate(-18px, 18px) rotate(7deg); }
+.ms-note--4 { transform: translate(24px, 16px) rotate(-8deg); background: var(--yellow); }
+
+.m-scene.is-active .ms-note {
+  transform: translate(0, 0) rotate(0deg);
+}
+
+.ms-note span {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+  margin-bottom: 4px;
+}
+
+.ms-note strong {
+  font-family: var(--font-head);
+  font-size: 0.94rem;
+  font-weight: 900;
+}
+
+.ms-rm-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.ms-rm-bar span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+
+.m-scene.is-active .ms-rm-bar span {
+  transform: scaleX(1);
+}
+
+/* 04: Wireframe Resolving Into Polished Digital Deliverable */
+.ms-build {
+  width: 100%;
+  max-width: 390px;
+}
+
+.ms-ui-shell {
+  border-radius: 8px;
+  border: 2px dashed rgba(255, 255, 255, 0.42);
+  background: #141414;
+  overflow: hidden;
+  transition: background-color 0.65s ease 0.15s, border-color 0.5s ease 0.15s, border-style 0.1s ease 0.3s;
+}
+
+.m-scene.is-active .ms-ui-shell {
+  background: var(--white);
+  border-style: solid;
+  border-color: var(--yellow);
+}
+
+.ms-ui-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #191919;
+}
+
+.ms-ui-bar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.ms-ui-body {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 14px;
+}
+
+.ms-ui-pill {
+  display: inline-block;
+  font-family: var(--font-head);
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--yellow);
+  color: var(--black);
+  margin-bottom: 10px;
+}
+
+.ms-ui-headline {
+  height: 18px;
+  width: 90%;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  margin-bottom: 8px;
+  transition: background-color 0.6s ease 0.22s;
+}
+
+.m-scene.is-active .ms-ui-headline {
+  background: var(--black);
+}
+
+.ms-ui-sub {
+  height: 8px;
+  width: 72%;
+  border-radius: 3px;
+  background: rgba(13, 13, 13, 0.22);
+  margin-bottom: 16px;
+}
+
+.ms-ui-cta {
+  height: 26px;
+  width: 96px;
+  border-radius: 4px;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  transition: background-color 0.55s ease 0.3s, border-color 0.55s ease 0.3s;
+}
+
+.m-scene.is-active .ms-ui-cta {
+  background: var(--yellow);
+  border-style: solid;
+  border-color: var(--black);
+}
+
+.ms-ui-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-ui-box {
+  height: 54px;
+  border-radius: 5px;
+  border: 1.5px dashed rgba(128, 128, 128, 0.5);
+  transition: background-color 0.55s ease 0.26s, border-color 0.55s ease 0.26s;
+}
+
+.m-scene.is-active .ms-ui-box {
+  border-style: solid;
+  border-color: var(--black);
+  background: #f3f2ec;
+}
+
+.m-scene.is-active .ms-ui-box--accent {
+  background: var(--yellow);
+}
+
+/* 05: Review Document + Yellow APPROVED Stamp */
+.ms-rev-doc {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  background: #f8f6ee;
+  color: var(--black);
+  border: 2px solid var(--black);
+  border-radius: 8px;
+  padding: 26px 24px;
+}
+
+.ms-rev-file {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.ms-rev-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: rgba(13, 13, 13, 0.78);
+}
+
+.ms-stamp {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  padding: 8px 14px;
+  background: var(--yellow);
+  color: var(--black);
+  border: 3px solid var(--black);
+  border-radius: 5px;
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  transform: rotate(-10deg) scale(1.65);
+  transition: opacity 0.35s ease 0.25s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+
+.m-scene.is-active .ms-stamp {
+  opacity: 1;
+  transform: rotate(-10deg) scale(1);
+}
+
+/* 06: Shipped Digital Deliverables Presentation */
+.ms-launch {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 270px;
+}
+
+.ms-showcase-main {
+  width: 84%;
+  height: 205px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid var(--yellow);
+  background: #141414;
+  transform: translateY(14px);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m-scene.is-active .ms-showcase-main {
+  transform: translateY(0);
+}
+
+.ms-showcase-main img,
+.ms-showcase-sub img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ms-showcase-sub {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 148px;
+  height: 148px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2.5px solid var(--black);
+  box-shadow: 5px 5px 0 var(--yellow);
+  transform: translateY(22px);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.m-scene.is-active .ms-showcase-sub {
+  transform: translateY(0);
+}
+
+.ms-shipped-pill {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: var(--yellow);
+  color: var(--black);
+  border: 2px solid var(--black);
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+/* ── COMPACT YELLOW FINAL CTA ── */
+.m-cta {
+  background: var(--yellow);
+  color: var(--black);
+  padding: 76px 28px;
+  text-align: center;
+  border-top: 2px solid var(--black);
+}
+
+.m-cta-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.m-cta-title {
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 4.4vw, 3.3rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+}
+
+.m-cta-title span {
+  font-style: italic;
+}
+
+.m-cta-sub {
+  font-size: 1rem;
+  font-weight: 500;
+  color: rgba(13, 13, 13, 0.76);
+  margin: 0 0 26px;
+}
+
+.m-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 30px;
+  background: var(--black);
+  color: var(--yellow);
+  border: 2px solid var(--black);
+  border-radius: 6px;
+  font-family: var(--font-head);
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.m-cta-btn:hover {
+  transform: translateY(-2px);
+  background: var(--white);
+  color: var(--black);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .m-journey {
+    padding: 48px 20px 68px;
+  }
+
+  .m-journey-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .m-visual-col {
+    order: -1;
+    position: sticky;
+    top: 68px;
+    z-index: 20;
+    background: #f8f7f2;
+    padding: 10px 0 16px;
+  }
+
+  .m-canvas {
+    height: 245px;
+  }
+
+  .m-scene {
+    padding: 20px;
+  }
+
+  .m-step {
+    min-height: 36vh;
+    padding: 22px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-step,
+  .m-scene,
+  .m-line-fill,
+  .m-stage-frame,
+  .ms-brief-card,
+  .ms-sheet,
+  .ms-hl,
+  .ms-note,
+  .ms-rm-bar span,
+  .ms-ui-shell,
+  .ms-stamp,
+  .ms-showcase-main,
+  .ms-showcase-sub {
+    transition: none !important;
+  }
+}
