@@ -11,8 +11,14 @@ class LiquidSimulation {
     
     this.frame = 0;
     this.time = 0;
-    this.mouse = new THREE.Vector2(0, 0);
-    this.targetMouse = new THREE.Vector2(0, 0);
+    this.mouse = new THREE.Vector2(-1, -1);
+    this.targetMouse = new THREE.Vector2(-1, -1);
+    this.isPointerInside = false;
+    this.isScrolling = false;
+    this.scrollClearTimer = null;
+    this.lastMoveTime = 0;
+    this.lastClientX = null;
+    this.lastClientY = null;
     
     this.init();
   }
@@ -62,6 +68,7 @@ class LiquidSimulation {
       uniforms: {
         textureA: { value: null },
         mouse: { value: this.mouse },
+        uPointerActive: { value: 0.0 },
         resolution: { value: new THREE.Vector2(this.width, this.height) },
         time: { value: 0 },
         frame: { value: 0 }
@@ -76,6 +83,7 @@ class LiquidSimulation {
       fragmentShader: `
         uniform sampler2D textureA;
         uniform vec2 mouse;
+        uniform float uPointerActive;
         uniform vec2 resolution;
         uniform float time;
         uniform int frame;
@@ -116,9 +124,9 @@ class LiquidSimulation {
             pVel *= 1.0 - 0.002 * delta;
             pressure *= 0.999;
             
-            // Mouse interaction
-            vec2 mouseUV = mouse / resolution;
-            if (mouse.x > 0.0) {
+            // Mouse interaction (explicitly gated by active pointer — never defaults to 0,0)
+            if (uPointerActive > 0.5) {
+                vec2 mouseUV = mouse / resolution;
                 float dist = distance(uv, mouseUV);
                 if (dist <= 0.02) {
                     pressure += 2.0 * (1.0 - dist / 0.02);
@@ -256,73 +264,156 @@ class LiquidSimulation {
   
   setupEvents() {
     const canvasEl = this.renderer.domElement;
-    
-    const handleMouseMove = (e) => {
+
+    const getCanvasCoords = (clientX, clientY) => {
       const rect = canvasEl.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      
-      const dpr = Math.min(window.devicePixelRatio, 2);
-      this.targetMouse.x = x * dpr;
-      this.targetMouse.y = (rect.height - y) * dpr;
+      if (!rect.width || !rect.height) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      return {
+        x: x * dpr,
+        y: (rect.height - y) * dpr
+      };
     };
-    
-    const handleMouseLeave = () => {
-      this.targetMouse.set(0, 0);
+
+    const snapPointer = (clientX, clientY) => {
+      const pt = getCanvasCoords(clientX, clientY);
+      if (!pt) return;
+      this.mouse.set(pt.x, pt.y);
+      this.targetMouse.set(pt.x, pt.y);
+      this.lastClientX = clientX;
+      this.lastClientY = clientY;
     };
-    
-    canvasEl.addEventListener("mousemove", handleMouseMove);
-    canvasEl.addEventListener("mouseleave", handleMouseLeave);
-    
-    // Setup touches for mobile compatibility
-    const handleTouchMove = (e) => {
+
+    const deactivatePointer = () => {
+      // Stop injecting immediately while retaining the last valid pointer position
+      this.isPointerInside = false;
+      this.targetMouse.copy(this.mouse);
+      this.simMaterial.uniforms.uPointerActive.value = 0.0;
+    };
+
+    const handlePointerEnter = (e) => {
+      if (this.isScrolling) return;
+      snapPointer(e.clientX, e.clientY);
+      this.isPointerInside = true;
+      this.lastMoveTime = 0;
+      this.simMaterial.uniforms.uPointerActive.value = 0.0;
+    };
+
+    const handlePointerMove = (e) => {
+      if (this.isScrolling) {
+        snapPointer(e.clientX, e.clientY);
+        return;
+      }
+
+      // Ignore synthetic moves when client coordinates did not actually change
+      if (this.lastClientX === e.clientX && this.lastClientY === e.clientY) return;
+
+      const pt = getCanvasCoords(e.clientX, e.clientY);
+      if (!pt) return;
+
+      if (!this.isPointerInside) {
+        // First movement after entry or scroll-back: initialize both positions with zero stale trail
+        this.mouse.set(pt.x, pt.y);
+        this.targetMouse.set(pt.x, pt.y);
+        this.isPointerInside = true;
+      } else {
+        this.targetMouse.set(pt.x, pt.y);
+      }
+
+      this.lastClientX = e.clientX;
+      this.lastClientY = e.clientY;
+      this.lastMoveTime = performance.now();
+    };
+
+    const handleTouchStart = (e) => {
       if (e.touches.length > 0) {
-        const rect = canvasEl.getBoundingClientRect();
-        const x = e.touches[0].clientX - rect.left;
-        const y = e.touches[0].clientY - rect.top;
-        
-        const dpr = Math.min(window.devicePixelRatio, 2);
-        this.targetMouse.x = x * dpr;
-        this.targetMouse.y = (rect.height - y) * dpr;
+        snapPointer(e.touches[0].clientX, e.touches[0].clientY);
+        this.isPointerInside = true;
+        this.lastMoveTime = performance.now();
       }
     };
-    
+
+    const handleTouchMove = (e) => {
+      if (e.touches.length > 0) {
+        const pt = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+        if (!pt) return;
+        if (!this.isPointerInside) {
+          this.mouse.set(pt.x, pt.y);
+          this.targetMouse.set(pt.x, pt.y);
+          this.isPointerInside = true;
+        } else {
+          this.targetMouse.set(pt.x, pt.y);
+        }
+        this.lastMoveTime = performance.now();
+      }
+    };
+
+    canvasEl.addEventListener("pointerenter", handlePointerEnter);
+    canvasEl.addEventListener("pointermove", handlePointerMove);
+    canvasEl.addEventListener("pointerleave", deactivatePointer);
+    canvasEl.addEventListener("pointercancel", deactivatePointer);
+    canvasEl.addEventListener("touchstart", handleTouchStart, { passive: true });
     canvasEl.addEventListener("touchmove", handleTouchMove, { passive: true });
-    canvasEl.addEventListener("touchend", handleMouseLeave);
-    
+    canvasEl.addEventListener("touchend", deactivatePointer);
+    canvasEl.addEventListener("touchcancel", deactivatePointer);
+
+    // Prevent scrolling from injecting artificial pointer trails or corner disturbances
+    this.scrollHandler = () => {
+      this.isScrolling = true;
+      deactivatePointer();
+      clearTimeout(this.scrollClearTimer);
+      this.scrollClearTimer = setTimeout(() => {
+        this.isScrolling = false;
+      }, 140);
+    };
+    window.addEventListener("scroll", this.scrollHandler, { passive: true });
+
+    this.blurHandler = deactivatePointer;
+    window.addEventListener("blur", this.blurHandler);
+
     // Resize simulation surfaces & redraw offscreen canvas contents
     this.resizeHandler = () => {
-      const dpr = Math.min(window.devicePixelRatio, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = this.container.clientWidth;
       const height = this.container.clientHeight;
-      
+      if (!width || !height) return;
+
+      this.renderer.setPixelRatio(dpr);
       this.renderer.setSize(width, height);
-      
-      this.width = width * dpr;
-      this.height = height * dpr;
-      
+
+      this.width = Math.max(1, Math.round(width * dpr));
+      this.height = Math.max(1, Math.round(height * dpr));
+
       this.rtA.setSize(this.width, this.height);
       this.rtB.setSize(this.width, this.height);
-      
+
       this.simMaterial.uniforms.resolution.value.set(this.width, this.height);
-      
+
       this.offscreenCanvas.width = this.width;
       this.offscreenCanvas.height = this.height;
-      
+
+      deactivatePointer();
       this.drawOffscreenContent();
     };
-    
+
     window.addEventListener("resize", this.resizeHandler);
   }
   
   animate() {
     this.animationFrameId = requestAnimationFrame(() => this.animate());
     
-    // Smooth mouse coordinates interpolation
-    this.mouse.lerp(this.targetMouse, 0.12);
-    
+    const now = performance.now();
+    const isActivelyMoving = this.isPointerInside && !this.isScrolling && (now - this.lastMoveTime) < 120;
+
+    if (this.isPointerInside && !this.isScrolling) {
+      this.mouse.lerp(this.targetMouse, 0.22);
+    }
+
+    this.simMaterial.uniforms.uPointerActive.value = isActivelyMoving ? 1.0 : 0.0;
     this.simMaterial.uniforms.frame.value = this.frame++;
-    this.simMaterial.uniforms.time.value = performance.now() / 1000;
+    this.simMaterial.uniforms.time.value = now / 1000;
     this.simMaterial.uniforms.textureA.value = this.rtA.texture;
     
     // 1. Calculate wave equation into target B
@@ -344,7 +435,10 @@ class LiquidSimulation {
   
   destroy() {
     cancelAnimationFrame(this.animationFrameId);
+    clearTimeout(this.scrollClearTimer);
     window.removeEventListener("resize", this.resizeHandler);
+    window.removeEventListener("scroll", this.scrollHandler);
+    window.removeEventListener("blur", this.blurHandler);
     
     this.renderer.domElement.remove();
     this.renderer.dispose();

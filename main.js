@@ -158,12 +158,14 @@ function animateCounters() {
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const BATMAN_LINES = {
-    serious: "I'm Batman. Not your marketing strategy.",
+    serious: 'Finally. Someone with good taste.',
     happy: 'Finally. Someone with good taste.',
-    curious: "Tell me everything. I'm good at keeping secrets.",
-    excited: 'Do it. Gotham can wait.',
-    proud: 'Consider the signal received.',
-    sad: 'Not even a goodbye?'
+    hover: 'I fight crime. They fight boring brands.',
+    curious: 'A little chaos never hurt a good brand.',
+    service: 'Good choice. Alfred would approve.',
+    excited: 'Hit send. Even Gotham can wait.',
+    proud: 'The signal is out. Expect reinforcements.',
+    sad: 'Not even a Single GoodBye?'
   };
 
   let isLaunching = false;
@@ -177,28 +179,55 @@ function animateCounters() {
   let lastTypeReactAt = 0;
   let hasEnteredOnce = false;
   let isBunnySad = false;
+  let speechTypeTimer = null;
+  let activeDialogueText = speechTextEl ? speechTextEl.textContent : '';
+  let lastDialogueAt = 0;
+  const DIALOGUE_COOLDOWN_MS = 1100;
 
   function clearStageTimers() {
     stageTimers.forEach(id => clearTimeout(id));
     stageTimers = [];
   }
 
-  function setBatmanSpeech(text) {
-    if (!speechTextEl || !text || speechTextEl.textContent === text) return;
-    speechTextEl.classList.add('is-swapping');
-    setTimeout(() => {
+  function setBatmanSpeech(text, { priority = false } = {}) {
+    if (!speechTextEl || !text) return;
+    if (activeDialogueText === text) return;
+
+    const now = performance.now();
+    if (!priority && now - lastDialogueAt < DIALOGUE_COOLDOWN_MS) return;
+
+    activeDialogueText = text;
+    lastDialogueAt = now;
+
+    if (speechTypeTimer) {
+      clearInterval(speechTypeTimer);
+      speechTypeTimer = null;
+    }
+
+    if (prefersReducedMotion) {
       speechTextEl.textContent = text;
-      speechTextEl.classList.remove('is-swapping');
-    }, 170);
+      return;
+    }
+
+    let idx = 0;
+    speechTextEl.textContent = '';
+    speechTypeTimer = setInterval(() => {
+      idx++;
+      speechTextEl.textContent = text.slice(0, idx);
+      if (idx >= text.length) {
+        clearInterval(speechTypeTimer);
+        speechTypeTimer = null;
+      }
+    }, 24);
   }
 
-  function setMascotState(state, customLine) {
+  function setMascotState(state, customLine, { priority = true } = {}) {
     if (!bunnyEl) return;
     bunnyEl.setAttribute('data-state', state);
     if (customLine) {
-      setBatmanSpeech(customLine);
+      setBatmanSpeech(customLine, { priority });
     } else if (BATMAN_LINES[state]) {
-      setBatmanSpeech(BATMAN_LINES[state]);
+      setBatmanSpeech(BATMAN_LINES[state], { priority });
     }
   }
 
@@ -235,7 +264,7 @@ function animateCounters() {
   function setBunnyIdle() {
     if (!bunnyEl || isClickReacting) return;
     bunnyEl.classList.remove('is-concerned', 'is-nodding', 'is-winking');
-    setMascotState('serious');
+    bunnyEl.setAttribute('data-state', 'serious');
   }
 
   function triggerMascotWelcome() {
@@ -358,6 +387,12 @@ function animateCounters() {
   }
 
   if (bunnyEl) {
+    bunnyEl.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch' || isLaunching || isClickReacting) return;
+      clearTimeout(stateTimer);
+      isBunnySad = false;
+      setMascotState('happy', BATMAN_LINES.hover, { priority: true });
+    });
     bunnyEl.addEventListener('click', e => {
       e.stopPropagation();
       triggerBatmanClickReaction();
@@ -505,7 +540,11 @@ function animateCounters() {
     field.addEventListener('focus', () => {
       if (isLaunching) return;
       if (isBunnySad) setBunnySad(false);
-      setMascotState('curious');
+      if (id === 'cf-service') {
+        setMascotState('curious', field.value ? BATMAN_LINES.service : BATMAN_LINES.curious, { priority: true });
+      } else {
+        setMascotState('curious', BATMAN_LINES.curious, { priority: true });
+      }
       setBunnyGaze(x, y, tilt);
     });
 
@@ -520,9 +559,14 @@ function animateCounters() {
 
     const onEngage = () => {
       hideErrorBanner();
-      if (!bunnyEl || prefersReducedMotion || isLaunching || isBunnySad) return;
+      if (!bunnyEl || isLaunching || isBunnySad) return;
+      if (id === 'cf-service' && field.value) {
+        setMascotState('happy', BATMAN_LINES.service, { priority: true });
+        triggerBatmanNod();
+        return;
+      }
       if (bunnyEl.getAttribute('data-state') !== 'curious') {
-        setMascotState('curious');
+        setMascotState('curious', BATMAN_LINES.curious, { priority: false });
       }
 
       const now = performance.now();
@@ -1973,6 +2017,9 @@ if (processSteps.length > 0) {
       card.classList.toggle('is-active', isCurrent);
       if (!isCurrent) resetCardTransforms(card);
     });
+    if (typeof onCardActivated === 'function') {
+      onCardActivated(currentActiveCard);
+    }
   }
 
   function scheduleActiveCard(nextCard, delayMs) {
@@ -2129,6 +2176,8 @@ if (processSteps.length > 0) {
       if (nextExpanded) {
         card.classList.add('is-expanded');
         onCardActivated(card);
+      } else {
+        onCardActivated(null);
       }
     });
   });
@@ -2214,38 +2263,41 @@ if (processSteps.length > 0) {
       if (phoneCompileBar) phoneCompileBar.style.width = '78%';
       if (phoneBatFill) phoneBatFill.style.width = '76%';
       if (phoneBatPct) phoneBatPct.textContent = '76%';
-    }, 420));
+    }, 280));
 
     phoneCompileTimers.push(setTimeout(() => {
       if (phoneCompileStep) phoneCompileStep.textContent = 'BUILD SUCCESSFUL';
       if (phoneCompileBar) phoneCompileBar.style.width = '100%';
       if (phoneBatFill) phoneBatFill.style.width = '100%';
       if (phoneBatPct) phoneBatPct.textContent = '100%';
-    }, 860));
+    }, 580));
 
     phoneCompileTimers.push(setTimeout(() => {
       phoneDevice.classList.remove('is-compiling');
       if (phoneBuildBtn) phoneBuildBtn.textContent = 'BATTERY APPROVED';
       isPhoneCompiling = false;
-    }, 1300));
+    }, 920));
   }
 
   if (phoneDevice) {
     phoneDevice.querySelectorAll('.sp-app-tile').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
+        pauseAutoplayTemporarily('svc-mobile');
         openPhoneApp(btn.getAttribute('data-app'));
       });
     });
     if (phoneBackBtn) {
       phoneBackBtn.addEventListener('click', e => {
         e.stopPropagation();
+        pauseAutoplayTemporarily('svc-mobile');
         closePhoneApp();
       });
     }
     if (phoneBuildBtn) {
       phoneBuildBtn.addEventListener('click', e => {
         e.stopPropagation();
+        pauseAutoplayTemporarily('svc-mobile');
         runPhoneBuild();
       });
     }
@@ -2256,60 +2308,25 @@ if (processSteps.length > 0) {
   const browserStatus = document.getElementById('sp-browser-status');
   const browserLoader = document.getElementById('sp-browser-loader-bar');
   const deviceBtns = browserDemo ? Array.from(browserDemo.querySelectorAll('.sp-dev-btn')) : [];
-  let webIntroTimers = [];
-  let webManual = false;
 
   function setBrowserDevice(dev) {
     if (!browserDemo) return;
     browserDemo.setAttribute('data-device', dev);
     deviceBtns.forEach(b => b.classList.toggle('is-selected', b.getAttribute('data-device') === dev));
-  }
-
-  function runWebIntro() {
-    if (!browserDemo || webManual) return;
-    webIntroTimers.forEach(clearTimeout);
-    webIntroTimers = [];
-    setBrowserDevice('desktop');
-    if (browserStatus) browserStatus.textContent = 'Building...';
-    if (browserLoader) {
-      browserLoader.style.transition = 'none';
-      browserLoader.style.transform = 'scaleX(0.15)';
-      void browserLoader.offsetWidth;
-      browserLoader.style.transition = 'transform 0.42s ease';
-      browserLoader.style.transform = 'scaleX(0.55)';
+    if (browserStatus) {
+      browserStatus.textContent = dev === 'mobile' ? 'Mobile ready.' : (dev === 'tablet' ? 'Tablet smooth.' : 'Desktop live.');
     }
-
-    webIntroTimers.push(setTimeout(() => {
-      if (webManual) return;
-      if (browserStatus) browserStatus.textContent = 'Optimizing...';
-      if (browserLoader) browserLoader.style.transform = 'scaleX(0.85)';
-      setBrowserDevice('tablet');
-    }, 460));
-
-    webIntroTimers.push(setTimeout(() => {
-      if (webManual) return;
-      if (browserStatus) browserStatus.textContent = 'Looking good.';
-      if (browserLoader) browserLoader.style.transform = 'scaleX(1)';
-      setBrowserDevice('mobile');
-    }, 960));
-
-    webIntroTimers.push(setTimeout(() => {
-      if (webManual) return;
-      if (browserStatus) browserStatus.textContent = 'Shipped.';
-      setBrowserDevice('desktop');
-    }, 1500));
+    if (browserLoader) {
+      browserLoader.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+      browserLoader.style.transform = dev === 'desktop' ? 'scaleX(1)' : (dev === 'tablet' ? 'scaleX(0.74)' : 'scaleX(0.48)');
+    }
   }
 
   deviceBtns.forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      webManual = true;
-      webIntroTimers.forEach(clearTimeout);
-      const dev = btn.getAttribute('data-device');
-      setBrowserDevice(dev);
-      if (browserStatus) {
-        browserStatus.textContent = dev === 'mobile' ? 'Mobile ready.' : (dev === 'tablet' ? 'Tablet smooth.' : 'Shipped.');
-      }
+      pauseAutoplayTemporarily('svc-web');
+      setBrowserDevice(btn.getAttribute('data-device'));
     });
   });
 
@@ -2317,8 +2334,6 @@ if (processSteps.length > 0) {
   const uxWorkspace = document.getElementById('sp-ux-workspace');
   const uxCursor = document.getElementById('sp-ux-cursor');
   const uxTabs = uxWorkspace ? Array.from(uxWorkspace.querySelectorAll('.sp-ux-tab')) : [];
-  let uxIntroTimers = [];
-  let uxManual = false;
 
   function moveUxCursor(x, y, visible) {
     if (!uxCursor || prefersReducedMotion) return;
@@ -2333,57 +2348,148 @@ if (processSteps.length > 0) {
     if (animateCursor && !prefersReducedMotion) {
       const coords = stage === 'prototype' ? [132, 68] : (stage === 'final' ? [48, 86] : [96, 46]);
       moveUxCursor(coords[0], coords[1], true);
-      setTimeout(() => moveUxCursor(coords[0], coords[1], false), 540);
+      setTimeout(() => moveUxCursor(coords[0], coords[1], false), 620);
     }
-  }
-
-  function runUxIntro() {
-    if (!uxWorkspace || uxManual) return;
-    uxIntroTimers.forEach(clearTimeout);
-    uxIntroTimers = [];
-    setUxStage('wireframe', false);
-    if (prefersReducedMotion) return;
-
-    uxIntroTimers.push(setTimeout(() => {
-      if (!uxManual) setUxStage('prototype', true);
-    }, 520));
-
-    uxIntroTimers.push(setTimeout(() => {
-      if (!uxManual) setUxStage('final', true);
-    }, 1180));
   }
 
   uxTabs.forEach(tab => {
     tab.addEventListener('click', e => {
       e.stopPropagation();
-      uxManual = true;
-      uxIntroTimers.forEach(clearTimeout);
+      pauseAutoplayTemporarily('svc-cta');
       setUxStage(tab.getAttribute('data-stage'), true);
     });
   });
 
-  // Trigger brief intro animation once when a Row-2 card becomes active
-  const introPlayed = new Set();
-  function onCardActivated(card) {
-    if (!card) return;
-    if (card.id === 'svc-mobile' && !introPlayed.has('svc-mobile')) {
-      introPlayed.add('svc-mobile');
+  // ── Self-Running Autoplay Sequencer for Row-2 Cards (04, 05, 06) ──
+  const ROW2_IDS = ['svc-mobile', 'svc-web', 'svc-cta'];
+  const autoplayState = {
+    'svc-mobile': { timer: null, resumeTimer: null, step: 0, running: false },
+    'svc-web': { timer: null, resumeTimer: null, step: 0, running: false },
+    'svc-cta': { timer: null, resumeTimer: null, step: 0, running: false }
+  };
+  let activeRow2Id = null;
+  let sectionInViewport = true;
+
+  function stopAutoplay(cardId) {
+    const st = autoplayState[cardId];
+    if (!st) return;
+    clearTimeout(st.timer);
+    clearTimeout(st.resumeTimer);
+    st.timer = null;
+    st.resumeTimer = null;
+    st.running = false;
+    if (cardId === 'svc-mobile') clearPhoneCompile();
+  }
+
+  function stopAllRow2Autoplay() {
+    ROW2_IDS.forEach(stopAutoplay);
+  }
+
+  function scheduleNextStep(cardId, delayMs, fn) {
+    const st = autoplayState[cardId];
+    if (!st) return;
+    clearTimeout(st.timer);
+    st.timer = setTimeout(() => {
+      if (!st.running || activeRow2Id !== cardId || !sectionInViewport || prefersReducedMotion) return;
+      fn();
+    }, delayMs);
+  }
+
+  function tickMobileDemo() {
+    const st = autoplayState['svc-mobile'];
+    if (!st.running || !phoneDevice) return;
+    const step = st.step % 4;
+    st.step++;
+
+    if (step === 0) {
+      openPhoneApp('messages');
+      scheduleNextStep('svc-mobile', 1150, tickMobileDemo);
+    } else if (step === 1) {
+      openPhoneApp('music');
+      scheduleNextStep('svc-mobile', 1150, tickMobileDemo);
+    } else if (step === 2) {
       runPhoneBuild();
-    } else if (card.id === 'svc-web' && !introPlayed.has('svc-web')) {
-      introPlayed.add('svc-web');
-      runWebIntro();
-    } else if (card.id === 'svc-cta' && !introPlayed.has('svc-cta')) {
-      introPlayed.add('svc-cta');
-      runUxIntro();
+      scheduleNextStep('svc-mobile', 1550, tickMobileDemo);
+    } else {
+      closePhoneApp();
+      if (phoneBuildBtn) phoneBuildBtn.textContent = 'BUILD APP';
+      scheduleNextStep('svc-mobile', 950, tickMobileDemo);
     }
   }
 
-  // Hook desktop card activation cleanly into onCardActivated without changing hover state logic
-  const _origSetDesktopActive = setDesktopActiveCard;
-  setDesktopActiveCard = function (activeCard) {
-    _origSetDesktopActive(activeCard);
-    if (activeCard) onCardActivated(activeCard);
-  };
+  function tickWebDemo() {
+    const st = autoplayState['svc-web'];
+    if (!st.running || !browserDemo) return;
+    const devices = ['desktop', 'tablet', 'mobile'];
+    const dev = devices[st.step % devices.length];
+    const isFirstFrame = st.step === 0;
+    st.step++;
+    setBrowserDevice(dev);
+    scheduleNextStep('svc-web', isFirstFrame ? 750 : 1150, tickWebDemo);
+  }
+
+  function tickUxDemo() {
+    const st = autoplayState['svc-cta'];
+    if (!st.running || !uxWorkspace) return;
+    const stages = ['wireframe', 'prototype', 'final'];
+    const stage = stages[st.step % stages.length];
+    st.step++;
+    setUxStage(stage, st.step > 1);
+    const delay = stage === 'wireframe' ? 950 : (stage === 'prototype' ? 1150 : 1500);
+    scheduleNextStep('svc-cta', delay, tickUxDemo);
+  }
+
+  function startAutoplay(cardId, resetStep = true) {
+    if (prefersReducedMotion || !sectionInViewport || !autoplayState[cardId]) return;
+    stopAllRow2Autoplay();
+    const st = autoplayState[cardId];
+    if (resetStep) st.step = 0;
+    st.running = true;
+
+    if (cardId === 'svc-mobile') tickMobileDemo();
+    else if (cardId === 'svc-web') tickWebDemo();
+    else if (cardId === 'svc-cta') tickUxDemo();
+  }
+
+  function pauseAutoplayTemporarily(cardId) {
+    const st = autoplayState[cardId];
+    if (!st) return;
+    clearTimeout(st.timer);
+    clearTimeout(st.resumeTimer);
+    st.timer = null;
+    st.running = false;
+    if (prefersReducedMotion) return;
+    st.resumeTimer = setTimeout(() => {
+      if (activeRow2Id === cardId && sectionInViewport) {
+        startAutoplay(cardId, false);
+      }
+    }, 3200);
+  }
+
+  function onCardActivated(card) {
+    const nextId = card && ROW2_IDS.includes(card.id) ? card.id : null;
+    if (nextId === activeRow2Id && nextId && autoplayState[nextId].running) return;
+    stopAllRow2Autoplay();
+    activeRow2Id = nextId;
+    if (activeRow2Id) {
+      startAutoplay(activeRow2Id, true);
+    }
+  }
+
+  // Pause autoplay when Superpowers section scrolls outside the viewport
+  if ('IntersectionObserver' in window && spSection) {
+    const spViewportIO = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        sectionInViewport = entry.isIntersecting;
+        if (!sectionInViewport) {
+          stopAllRow2Autoplay();
+        } else if (activeRow2Id) {
+          startAutoplay(activeRow2Id, false);
+        }
+      });
+    }, { threshold: 0.05 });
+    spViewportIO.observe(spSection);
+  }
 
   // ── 3C. THE APPAXLE DM TYPEWRITER (Card 06 Button Only — Isolated From Card Hover) ──
   const dmBackdrop = document.getElementById('dm-modal-backdrop');
@@ -2418,76 +2524,245 @@ if (processSteps.length > 0) {
   if (magneticCta && dmBackdrop && dmModal) {
     let dmOpen = false;
     let dmSubmitting = false;
-    let soundEnabled = false;
+    let soundEnabled = true;
+    let userMutedSound = false;
     let audioCtx = null;
+    let masterBus = null;
+    let noiseBuffer = null;
     let rollerPos = 0;
     let lastFocusedField = dmName;
+    let lastMsgLineCount = 1;
+    const keyFlashTimers = new Map();
 
-    // Optional Lightweight Web Audio Synthesizer (Muted by default; enabled only on user click)
+    function syncSoundToggleUI() {
+      if (!twSoundBtn) return;
+      twSoundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+      if (twSoundLabel) twSoundLabel.textContent = soundEnabled ? 'SOUND: ON' : 'SOUND: OFF';
+    }
+
+    // Authentic Mechanical Typewriter Web Audio Engine (Compressor-protected, high-impact, zero latency)
     function getAudioCtx() {
       if (!soundEnabled) return null;
-      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        // Master bus with dynamics compressor so sounds are loud & crisp without clipping
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -10;
+        comp.knee.value = 12;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.08;
+        const outGain = audioCtx.createGain();
+        outGain.gain.value = 1.35;
+        comp.connect(outGain);
+        outGain.connect(audioCtx.destination);
+        masterBus = comp;
+
+        // Pre-bake 0.3s white noise buffer for zero-GC mechanical bursts
+        const len = Math.floor(audioCtx.sampleRate * 0.3);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
       return audioCtx;
     }
 
+    // Regular character: crisp metallic typebar strike + platen thump with pitch/gain variation
     function playKeySound() {
       const ac = getAudioCtx();
-      if (!ac) return;
+      if (!ac || !masterBus || !noiseBuffer) return;
       const now = ac.currentTime;
+      const pitchJitter = 0.92 + Math.random() * 0.16;
+      const gainJitter = 0.88 + Math.random() * 0.24;
+
+      // Layer 1: Sharp metallic key strike burst
+      const noise = ac.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2650 * pitchJitter, now);
+      bp.Q.value = 1.8;
+      const nGain = ac.createGain();
+      nGain.gain.setValueAtTime(0.42 * gainJitter, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+      noise.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(masterBus);
+      noise.start(now);
+      noise.stop(now + 0.026);
+
+      // Layer 2: Solid platen impact thump
       const osc = ac.createOscillator();
-      const gain = ac.createGain();
+      const oGain = ac.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(160 + Math.random() * 45, now);
-      osc.frequency.exponentialRampToValueAtTime(55, now + 0.028);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
-      osc.connect(gain);
-      gain.connect(ac.destination);
+      osc.frequency.setValueAtTime(190 * pitchJitter, now);
+      osc.frequency.exponentialRampToValueAtTime(58, now + 0.032);
+      oGain.gain.setValueAtTime(0.32 * gainJitter, now);
+      oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+      osc.connect(oGain);
+      oGain.connect(masterBus);
       osc.start(now);
-      osc.stop(now + 0.032);
+      osc.stop(now + 0.04);
     }
 
+    // Spacebar: slightly deeper, broader mechanical escapement click
+    function playSpaceSound() {
+      const ac = getAudioCtx();
+      if (!ac || !masterBus || !noiseBuffer) return;
+      const now = ac.currentTime;
+      const jitter = 0.95 + Math.random() * 0.1;
+
+      const noise = ac.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1150 * jitter, now);
+      bp.Q.value = 1.2;
+      const nGain = ac.createGain();
+      nGain.gain.setValueAtTime(0.36, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
+      noise.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(masterBus);
+      noise.start(now);
+      noise.stop(now + 0.038);
+
+      const osc = ac.createOscillator();
+      const oGain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(125 * jitter, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.048);
+      oGain.gain.setValueAtTime(0.42, now);
+      oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.052);
+      osc.connect(oGain);
+      oGain.connect(masterBus);
+      osc.start(now);
+      osc.stop(now + 0.056);
+    }
+
+    // Backspace: short mechanical reverse ratchet click
+    function playBackspaceSound() {
+      const ac = getAudioCtx();
+      if (!ac || !masterBus || !noiseBuffer) return;
+      const now = ac.currentTime;
+      [0, 0.016].forEach((offset, idx) => {
+        const noise = ac.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const hp = ac.createBiquadFilter();
+        hp.type = 'bandpass';
+        hp.frequency.setValueAtTime(idx === 0 ? 1950 : 1420, now + offset);
+        hp.Q.value = 2.4;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(idx === 0 ? 0.28 : 0.22, now + offset);
+        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.016);
+        noise.connect(hp);
+        hp.connect(g);
+        g.connect(masterBus);
+        noise.start(now + offset);
+        noise.stop(now + offset + 0.02);
+      });
+    }
+
+    // Classic vintage metallic typewriter margin bell
     function playBellSound() {
       const ac = getAudioCtx();
-      if (!ac) return;
+      if (!ac || !masterBus) return;
       const now = ac.currentTime;
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(1760, now);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
-      osc.connect(gain);
-      gain.connect(ac.destination);
-      osc.start(now);
-      osc.stop(now + 0.3);
+      const partials = [
+        { freq: 2340, gain: 0.24, dur: 0.52 },
+        { freq: 4720, gain: 0.12, dur: 0.34 },
+        { freq: 6990, gain: 0.06, dur: 0.18 }
+      ];
+      partials.forEach(p => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.freq, now);
+        g.gain.setValueAtTime(p.gain, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + p.dur);
+        osc.connect(g);
+        g.connect(masterBus);
+        osc.start(now);
+        osc.stop(now + p.dur + 0.02);
+      });
+    }
+
+    // Enter / Carriage return: mechanical lever zip + platen clunk
+    function playCarriageReturnSound(withBell) {
+      const ac = getAudioCtx();
+      if (!ac || !masterBus || !noiseBuffer) return;
+      const now = ac.currentTime;
+
+      // Zip slide noise
+      const zip = ac.createBufferSource();
+      zip.buffer = noiseBuffer;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1650, now);
+      bp.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+      bp.Q.value = 1.6;
+      const zGain = ac.createGain();
+      zGain.gain.setValueAtTime(0.001, now);
+      zGain.gain.linearRampToValueAtTime(0.28, now + 0.025);
+      zGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      zip.connect(bp);
+      bp.connect(zGain);
+      zGain.connect(masterBus);
+      zip.start(now);
+      zip.stop(now + 0.16);
+
+      // End-stop platen clunk
+      const clunk = ac.createOscillator();
+      const cGain = ac.createGain();
+      clunk.type = 'triangle';
+      clunk.frequency.setValueAtTime(150, now + 0.11);
+      clunk.frequency.exponentialRampToValueAtTime(48, now + 0.17);
+      cGain.gain.setValueAtTime(0.38, now + 0.11);
+      cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      clunk.connect(cGain);
+      cGain.connect(masterBus);
+      clunk.start(now + 0.11);
+      clunk.stop(now + 0.19);
+
+      if (withBell) playBellSound();
     }
 
     function playStampSound() {
       const ac = getAudioCtx();
-      if (!ac) return;
+      if (!ac || !masterBus) return;
       const now = ac.currentTime;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(110, now);
-      osc.frequency.exponentialRampToValueAtTime(42, now + 0.06);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.frequency.setValueAtTime(125, now);
+      osc.frequency.exponentialRampToValueAtTime(44, now + 0.065);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
       osc.connect(gain);
-      gain.connect(ac.destination);
+      gain.connect(masterBus);
       osc.start(now);
-      osc.stop(now + 0.075);
+      osc.stop(now + 0.08);
+    }
+
+    function playSoundForKey(key) {
+      if (key === ' ') playSpaceSound();
+      else if (key === 'Backspace') playBackspaceSound();
+      else if (key === 'Enter') playCarriageReturnSound(false);
+      else if (key && key.length === 1) playKeySound();
     }
 
     if (twSoundBtn) {
       twSoundBtn.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
-        twSoundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
-        if (twSoundLabel) twSoundLabel.textContent = soundEnabled ? 'SOUND: ON' : 'SOUND: OFF';
+        userMutedSound = !soundEnabled;
+        syncSoundToggleUI();
         if (soundEnabled) playKeySound();
       });
     }
@@ -2503,16 +2778,66 @@ if (processSteps.length > 0) {
       twPaper.classList.remove('is-ink-pulse');
       void twPaper.offsetWidth;
       twPaper.classList.add('is-ink-pulse');
+      if (dmMessage && document.activeElement === dmMessage) {
+        dmMessage.classList.add('is-strike');
+        setTimeout(() => dmMessage.classList.remove('is-strike'), 65);
+      }
     }
 
-    function carriageReturnAnim() {
+    // Estimate visual wrapped lines & current column in the message textarea
+    function measureMessageCarriage() {
+      if (!dmMessage) return { lines: 1, colRatio: 0 };
+      const val = dmMessage.value || '';
+      const caret = dmMessage.selectionStart ?? val.length;
+      const beforeCaret = val.slice(0, caret);
+      const innerW = Math.max(180, dmMessage.clientWidth - 16);
+      const charsPerLine = Math.max(22, Math.floor(innerW / 8.1));
+
+      const rawLines = val.split('\n');
+      let totalLines = 0;
+      rawLines.forEach(line => {
+        totalLines += Math.max(1, Math.ceil(Math.max(1, line.length) / charsPerLine));
+      });
+
+      const currentParagraph = beforeCaret.split('\n').pop() || '';
+      const colInWrappedLine = currentParagraph.length % charsPerLine;
+      const colRatio = Math.min(1, colInWrappedLine / charsPerLine);
+      return { lines: totalLines, colRatio };
+    }
+
+    function updateMessageCarriage(triggerReturnOnWrap) {
+      if (!dmMessage || prefersReducedMotion) return;
+      const { lines, colRatio } = measureMessageCarriage();
+
+      // Subtle vertical paper advance through roller as lines grow (clamped safely to keep layout intact)
+      if (twPaper) {
+        const extraLines = Math.max(0, lines - 1);
+        const shiftPx = -Math.min(14, 4 + extraLines * 2.5);
+        twPaper.style.setProperty('--paper-shift', `${shiftPx.toFixed(1)}px`);
+      }
+
+      if (triggerReturnOnWrap && lines > lastMsgLineCount) {
+        // Reached end of line -> classic bell + mechanical carriage return snap
+        carriageReturnAnim(true);
+      } else if (twCarriage) {
+        twCarriage.classList.remove('is-returning');
+        const cx = -(colRatio * 10);
+        twCarriage.style.setProperty('--carriage-x', `${cx.toFixed(1)}px`);
+      }
+      lastMsgLineCount = lines;
+    }
+
+    function carriageReturnAnim(isEndOfLineWrap = false) {
+      if (isEndOfLineWrap) {
+        playBellSound();
+      }
+      advanceRoller(12);
       if (!twCarriage || prefersReducedMotion) return;
-      twCarriage.style.setProperty('--carriage-x', '-14px');
-      advanceRoller(10);
-      playBellSound();
+      twCarriage.classList.add('is-returning');
+      twCarriage.style.setProperty('--carriage-x', '0px');
       setTimeout(() => {
-        twCarriage.style.setProperty('--carriage-x', '0px');
-      }, 150);
+        twCarriage.classList.remove('is-returning');
+      }, 240);
     }
 
     function flashVirtualKey(keyChar) {
@@ -2521,7 +2846,14 @@ if (processSteps.length > 0) {
       const keyBtn = twKeyboard.querySelector(`.tw-key[data-key="${CSS.escape(norm)}"]`);
       if (!keyBtn) return;
       keyBtn.classList.add('is-pressed');
-      setTimeout(() => keyBtn.classList.remove('is-pressed'), 120);
+      if (keyFlashTimers.has(keyBtn)) clearTimeout(keyFlashTimers.get(keyBtn));
+      keyFlashTimers.set(
+        keyBtn,
+        setTimeout(() => {
+          keyBtn.classList.remove('is-pressed');
+          keyFlashTimers.delete(keyBtn);
+        }, 95)
+      );
     }
 
     function showDmError(msg, showMailto) {
@@ -2563,6 +2895,13 @@ if (processSteps.length > 0) {
     function openDmModal() {
       if (dmOpen) return;
       dmOpen = true;
+      if (!userMutedSound) {
+        soundEnabled = true;
+      }
+      syncSoundToggleUI();
+      // Unlock Web Audio cleanly inside the user click gesture
+      getAudioCtx();
+      lastMsgLineCount = measureMessageCarriage().lines;
       computeModalOrigin();
       dmBackdrop.classList.add('is-open');
       dmBackdrop.setAttribute('aria-hidden', 'false');
@@ -2595,6 +2934,8 @@ if (processSteps.length > 0) {
         closeDmModal();
         if (dmForm && twPaper && dmSuccessView) {
           dmForm.reset();
+          lastMsgLineCount = 1;
+          if (twCarriage) twCarriage.style.setProperty('--carriage-x', '0px');
           if (dmServiceInput) dmServiceInput.value = '';
           dmChips.forEach(c => {
             c.classList.remove('is-selected');
@@ -2617,18 +2958,25 @@ if (processSteps.length > 0) {
       if (e.target === dmBackdrop) closeDmModal();
     });
 
-    // Track active field + subtle roller shift between fields
+    // Track active field + subtle roller shift & mechanical carriage sync
     [dmName, dmEmail, dmMessage].forEach((field, idx) => {
       if (!field) return;
       field.addEventListener('focus', () => {
         lastFocusedField = field;
         advanceRoller(6);
-        if (twPaper) twPaper.style.setProperty('--paper-shift', `${-idx * 2}px`);
+        if (field === dmMessage) {
+          updateMessageCarriage(false);
+        } else if (twPaper) {
+          twPaper.style.setProperty('--paper-shift', `${-idx * 2}px`);
+          if (twCarriage) twCarriage.style.setProperty('--carriage-x', '0px');
+        }
       });
       field.addEventListener('input', () => {
         hideDmError();
         nudgePaperInk();
-        if (field === dmName && twSignature) {
+        if (field === dmMessage) {
+          updateMessageCarriage(true);
+        } else if (field === dmName && twSignature) {
           const val = dmName.value.trim();
           twSignature.textContent = val || 'A future legend';
           twSignature.classList.remove('is-writing');
@@ -2638,7 +2986,7 @@ if (processSteps.length > 0) {
       });
     });
 
-    // Synchronize physical keyboard presses with illustrated keys + carriage return
+    // Synchronize physical keyboard presses with illustrated keys, ink impact & authentic sound
     document.addEventListener('keydown', e => {
       if (!dmOpen) return;
       if (e.key === 'Escape') {
@@ -2667,9 +3015,10 @@ if (processSteps.length > 0) {
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         flashVirtualKey(e.key);
         if (e.key === 'Enter' && document.activeElement === dmMessage) {
-          carriageReturnAnim();
-        } else if (e.key.length === 1 || e.key === 'Backspace') {
-          playKeySound();
+          playCarriageReturnSound(true);
+          carriageReturnAnim(false);
+        } else {
+          playSoundForKey(e.key);
         }
       }
     });
@@ -2683,6 +3032,7 @@ if (processSteps.length > 0) {
         const target = lastFocusedField || dmName;
         if (!target || k === null) return;
 
+        flashVirtualKey(k);
         target.focus();
         const start = target.selectionStart ?? target.value.length;
         const end = target.selectionEnd ?? target.value.length;
@@ -2695,41 +3045,44 @@ if (processSteps.length > 0) {
             target.value = target.value.slice(0, start - 1) + target.value.slice(end);
             target.setSelectionRange(start - 1, start - 1);
           }
-          playKeySound();
+          playBackspaceSound();
         } else if (k === 'Enter') {
           if (target === dmMessage) {
             target.value = target.value.slice(0, start) + '\n' + target.value.slice(end);
             target.setSelectionRange(start + 1, start + 1);
-            carriageReturnAnim();
+            playCarriageReturnSound(true);
+            carriageReturnAnim(false);
           } else if (target === dmName && dmEmail) {
+            playKeySound();
             dmEmail.focus();
           } else if (target === dmEmail && dmMessage) {
+            playKeySound();
             dmMessage.focus();
           }
         } else {
           target.value = target.value.slice(0, start) + k + target.value.slice(end);
           target.setSelectionRange(start + k.length, start + k.length);
-          playKeySound();
+          playSoundForKey(k);
         }
 
         target.dispatchEvent(new Event('input', { bubbles: true }));
       });
     }
 
-    // Mechanical Stamp Selection for Services
+    // Mechanical Stamp Multi-Selection for Services (visitors can choose multiple)
     dmChips.forEach(chip => {
       chip.addEventListener('click', () => {
-        const val = chip.getAttribute('data-service') || '';
-        const already = chip.classList.contains('is-selected');
-        if (dmServiceInput) dmServiceInput.value = already ? '' : val;
+        const willSelect = !chip.classList.contains('is-selected');
+        chip.classList.toggle('is-selected', willSelect);
+        chip.setAttribute('aria-checked', willSelect ? 'true' : 'false');
 
-        dmChips.forEach(c => {
-          const sel = !already && c === chip;
-          c.classList.toggle('is-selected', sel);
-          c.setAttribute('aria-checked', sel ? 'true' : 'false');
-        });
+        const selectedServices = dmChips
+          .filter(c => c.classList.contains('is-selected'))
+          .map(c => c.getAttribute('data-service') || '')
+          .filter(Boolean);
+        if (dmServiceInput) dmServiceInput.value = selectedServices.join(', ');
 
-        if (!already) {
+        if (willSelect) {
           playStampSound();
           if (twStampHead && !prefersReducedMotion) {
             const left = chip.offsetLeft + chip.offsetWidth / 2 - 12;
@@ -2744,6 +3097,8 @@ if (processSteps.length > 0) {
           chip.classList.remove('is-impact');
           void chip.offsetWidth;
           chip.classList.add('is-impact');
+        } else {
+          playBackspaceSound();
         }
         hideDmError();
       });
@@ -3700,7 +4055,8 @@ if (processSteps.length > 0) {
   }
 
   // ── 2. THE 7 KINETIC TYPOGRAPHY STATEMENTS ──
-  const SLIDE_HOLD_MS = 3800; // ~3.5-4s full readability after entrance
+  const SLIDE_TRANSITION_MS = 250; // smooth 250ms exit/enter transition
+  const SLIDE_HOLD_MS = 1550;      // 1550ms hold + 250ms transition = 1800ms interval
   const TOTAL_SLIDES = 7;
 
   let currentSlideIdx = 0;
@@ -4000,7 +4356,7 @@ if (processSteps.length > 0) {
     setTimeout(() => {
       if (isEngaged) mountSlide(nextIdx);
       else slideTransitioning = false;
-    }, 300);
+    }, SLIDE_TRANSITION_MS);
   }
 
   // ── 3. UNIFIED SINGLE ANIMATION LOOP ──
@@ -4368,7 +4724,11 @@ if (processSteps.length > 0) {
       logoAlt: 'Arc Opus logo',
       services: [
         'Responsive website development.',
-        'Inventory management system.'
+        'Inventory management system.',
+        'SEO optimization.',
+        'Keyword research & analysis.',
+        'E-commerce storefront design.',
+        'UI/UX design & optimization.'
       ],
       remark: 'Less paperwork. More possibilities.',
       href: 'work.html'
@@ -5355,18 +5715,19 @@ if (processSteps.length > 0) {
   let mapProgress = 0;       // 0 = only WHAT IF?, 1 = all 5 clockwise thoughts + lines settled
   let mapTarget = 0;
   let thoughtsTriggered = false; // triggers once per entrance
+  let autoThoughtTimer = null;
 
   let rafId = null;
   let lastTime = performance.now();
   let tiltX = 0, tiltY = 0, tTiltX = 0, tTiltY = 0;
 
   function renderThoughtMap(mp) {
-    // 0.00 - 0.11 (~0-200ms): WHAT IF? subtly enlarges
-    const scaleBoost = 1 + easeOutCubic(clamp01(mp / 0.12)) * 0.065;
+    // 0.00 - 0.14: WHAT IF? subtly enlarges
+    const scaleBoost = 1 + easeOutCubic(clamp01(mp / 0.14)) * 0.065;
 
-    // 5 clockwise thoughts: 200-500, 500-800, 800-1100, 1100-1400, 1400-1700ms (out of 1900ms total)
-    const starts = [0.105, 0.263, 0.421, 0.579, 0.737];
-    const dur = 0.165;
+    // 5 clockwise thoughts spaced cleanly at ~200ms intervals (0.16 * 1250ms = 200ms)
+    const starts = [0.04, 0.20, 0.36, 0.52, 0.68];
+    const dur = 0.22;
 
     for (let i = 0; i < 5; i++) {
       const u = clamp01((mp - starts[i]) / dur);
@@ -5390,9 +5751,9 @@ if (processSteps.length > 0) {
       }
 
       // Yellow circular endpoint + corresponding thought heading & subtitle
-      const dotReady = u >= 0.52;
+      const dotReady = u >= 0.40;
       if (connDots[i]) connDots[i].classList.toggle('is-visible', dotReady);
-      if (nodes[i]) nodes[i].classList.toggle('is-shown', u >= 0.58);
+      if (nodes[i]) nodes[i].classList.toggle('is-shown', u >= 0.45);
     }
 
     // Apply WHAT IF? subtle scale + cursor 3D perspective tilt
@@ -5469,10 +5830,18 @@ if (processSteps.length > 0) {
         progress = targetProgress > progress ? Math.min(1, progress + delta) : Math.max(0, progress - delta);
       }
       if (mapProgress !== mapTarget) {
-        const mdur = mapTarget > mapProgress ? 1900 : 680;
+        const mdur = mapTarget > mapProgress ? 1250 : 620;
         const mdelta = dt / mdur;
         mapProgress = mapTarget > mapProgress ? Math.min(1, mapProgress + mdelta) : Math.max(0, mapProgress - mdelta);
       }
+    }
+
+    // Automatically reveal the 5 clockwise thoughts 300ms after the doors finish opening (once per entrance)
+    if (isEngaged && targetProgress === 1 && progress >= 0.999 && !thoughtsTriggered && !autoThoughtTimer) {
+      autoThoughtTimer = setTimeout(() => {
+        autoThoughtTimer = null;
+        triggerThoughtSequence();
+      }, 300);
     }
 
     renderTimeline(progress);
@@ -5531,6 +5900,10 @@ if (processSteps.length > 0) {
   }
 
   function deactivateBrain() {
+    if (autoThoughtTimer) {
+      clearTimeout(autoThoughtTimer);
+      autoThoughtTimer = null;
+    }
     if (!isEngaged && targetProgress === 0) return;
     isEngaged = false;
     targetProgress = 0;
@@ -5568,21 +5941,12 @@ if (processSteps.length > 0) {
     });
   }
 
-  // Hovering WHAT IF? automatically triggers the clockwise thought map ONCE per entrance
-  if (whatIfBtn) {
-    if (isFinePointer) {
-      whatIfBtn.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'touch') triggerThoughtSequence();
-      });
-    }
-    whatIfBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      triggerThoughtSequence();
-    });
-    whatIfBtn.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        triggerThoughtSequence();
+  // Allow touch devices to tap the open dark stage to exit and reset cleanly
+  if (stage) {
+    stage.addEventListener('click', e => {
+      if (!isEngaged) return;
+      if (!isFinePointer && progress >= 0.95) {
+        deactivateBrain();
       }
     });
   }
@@ -5595,13 +5959,6 @@ if (processSteps.length > 0) {
       const ny = clamp((e.clientY - (r.top + r.height * 0.5)) / (r.height * 0.45), -1, 1);
       tTiltY = nx * 12;
       tTiltX = -ny * 9;
-      // If cursor is already resting over WHAT IF? as the gate finishes opening, trigger smoothly
-      if (!thoughtsTriggered && progress >= 0.86 && whatIfBtn) {
-        const wr = whatIfBtn.getBoundingClientRect();
-        if (e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom) {
-          triggerThoughtSequence();
-        }
-      }
       ensureRaf();
     });
 

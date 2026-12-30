@@ -649,6 +649,7 @@
     'SHIPPED'
   ];
 
+  const journeyEl = document.getElementById('m-journey');
   const steps = Array.from(document.querySelectorAll('.m-step'));
   const scenes = Array.from(document.querySelectorAll('.m-scene'));
   const lineFill = document.getElementById('m-line-fill');
@@ -658,6 +659,266 @@
 
   let activeStep = -1;
   let scrollTicking = false;
+  let inViewport = true;
+  let runToken = 0;
+  const activeTimers = [];
+
+  function clearStageTimers() {
+    runToken++;
+    while (activeTimers.length) {
+      clearTimeout(activeTimers.pop());
+    }
+  }
+
+  function schedule(token, delay, fn) {
+    const id = setTimeout(() => {
+      if (token !== runToken || !inViewport || document.hidden) return;
+      fn();
+    }, delay);
+    activeTimers.push(id);
+  }
+
+  function typeText(token, el, text, startDelay, charDelay) {
+    if (!el) return;
+    schedule(token, startDelay, () => {
+      el.textContent = '';
+      for (let i = 0; i < text.length; i++) {
+        schedule(token, i * charDelay, () => {
+          el.textContent = text.slice(0, i + 1);
+        });
+      }
+    });
+  }
+
+  // ── Reset & Completed-State Helpers for All 6 Miniature Workspaces ──
+  function resetScene(idx) {
+    const sc = scenes[idx];
+    if (!sc) return;
+    const stage = sc.querySelector('.mw-stage');
+    if (stage) stage.classList.remove('is-resetting');
+    const cap = sc.querySelector('.mw-caption');
+    if (cap) cap.classList.remove('is-visible');
+
+    if (idx === 0) {
+      stage.classList.remove('s1-in', 's1-stamped');
+      const t = sc.querySelector('[data-s1-title]');
+      if (t) t.textContent = '';
+      sc.querySelectorAll('[data-s1-row]').forEach(r => r.classList.remove('is-shown', 'is-checked'));
+      sc.querySelector('[data-s1-stamp]')?.classList.remove('is-stamped');
+    } else if (idx === 1) {
+      const q = sc.querySelector('[data-s2-query]');
+      if (q) q.textContent = '';
+      sc.querySelectorAll('[data-s2-card]').forEach(c => c.classList.remove('is-shown'));
+      sc.querySelectorAll('[data-s2-hl]').forEach(h => h.classList.remove('is-lit'));
+      sc.querySelector('[data-s2-chart]')?.classList.remove('is-shown', 'is-bars-up');
+      sc.querySelector('[data-s2-opp]')?.classList.remove('is-shown');
+      sc.querySelector('[data-s2-loupe]')?.classList.remove('pos-1', 'pos-2', 'pos-3', 'pos-4');
+    } else if (idx === 2) {
+      stage.classList.remove('s3-aligned');
+      sc.querySelectorAll('[data-s3-path]').forEach(p => p.classList.remove('is-drawn'));
+      sc.querySelectorAll('[data-s3-note]').forEach(n => n.classList.remove('is-prio'));
+      sc.querySelector('[data-s3-rail]')?.classList.remove('is-filled');
+      sc.querySelector('[data-s3-lock]')?.classList.remove('is-shown');
+    } else if (idx === 3) {
+      stage.classList.remove('s4-polished', 's4-mobile', 's4-campaign');
+      const code = sc.querySelector('[data-s4-code]');
+      if (code) code.textContent = '';
+      const mode = sc.querySelector('[data-s4-mode]');
+      if (mode) mode.textContent = 'WIREFRAME';
+    } else if (idx === 4) {
+      sc.querySelector('[data-s5-beam]')?.classList.remove('is-scanning');
+      sc.querySelectorAll('[data-s5-issue]').forEach(t => {
+        t.classList.remove('is-warn', 'is-fixed');
+        const b = t.querySelector('.mw-qa-badge');
+        if (b) b.textContent = '!';
+      });
+      sc.querySelectorAll('[data-s5-check]').forEach(c => c.classList.remove('is-shown', 'is-ok'));
+      sc.querySelector('[data-s5-passed]')?.classList.remove('is-shown');
+    } else if (idx === 5) {
+      const st = sc.querySelector('[data-s6-status]');
+      if (st) { st.textContent = 'DEPLOYING…'; st.classList.remove('is-live'); }
+      sc.querySelector('[data-s6-bar]')?.classList.remove('is-full');
+      sc.querySelector('[data-s6-product]')?.classList.remove('is-shown');
+      sc.querySelector('[data-s6-analytics]')?.classList.remove('is-shown', 'is-drawn');
+      sc.querySelector('[data-s6-shipped]')?.classList.remove('is-shown');
+    }
+  }
+
+  function applyCompletedState(idx) {
+    const sc = scenes[idx];
+    if (!sc) return;
+    const stage = sc.querySelector('.mw-stage');
+    sc.querySelector('.mw-caption')?.classList.add('is-visible');
+
+    if (idx === 0) {
+      stage.classList.add('s1-in', 's1-stamped');
+      const t = sc.querySelector('[data-s1-title]');
+      if (t) t.textContent = 'Brand & Digital Overhaul';
+      sc.querySelectorAll('[data-s1-row]').forEach(r => r.classList.add('is-shown', 'is-checked'));
+      sc.querySelector('[data-s1-stamp]')?.classList.add('is-stamped');
+    } else if (idx === 1) {
+      const q = sc.querySelector('[data-s2-query]');
+      if (q) q.textContent = 'category gaps & audience intent';
+      sc.querySelectorAll('[data-s2-card]').forEach(c => c.classList.add('is-shown'));
+      sc.querySelectorAll('[data-s2-hl]').forEach(h => h.classList.add('is-lit'));
+      sc.querySelector('[data-s2-chart]')?.classList.add('is-shown', 'is-bars-up');
+      sc.querySelector('[data-s2-opp]')?.classList.add('is-shown');
+      sc.querySelector('[data-s2-loupe]')?.classList.add('pos-4');
+    } else if (idx === 2) {
+      stage.classList.add('s3-aligned');
+      sc.querySelectorAll('[data-s3-path]').forEach(p => p.classList.add('is-drawn'));
+      sc.querySelectorAll('[data-s3-note]').forEach(n => n.classList.add('is-prio'));
+      sc.querySelector('[data-s3-rail]')?.classList.add('is-filled');
+      sc.querySelector('[data-s3-lock]')?.classList.add('is-shown');
+    } else if (idx === 3) {
+      stage.classList.add('s4-polished', 's4-mobile', 's4-campaign');
+      const mode = sc.querySelector('[data-s4-mode]');
+      if (mode) mode.textContent = 'MOBILE UI';
+    } else if (idx === 4) {
+      sc.querySelectorAll('[data-s5-issue]').forEach(t => {
+        t.classList.add('is-fixed');
+        const b = t.querySelector('.mw-qa-badge');
+        if (b) b.textContent = '✓';
+      });
+      sc.querySelectorAll('[data-s5-check]').forEach(c => c.classList.add('is-shown', 'is-ok'));
+      sc.querySelector('[data-s5-passed]')?.classList.add('is-shown');
+    } else if (idx === 5) {
+      const st = sc.querySelector('[data-s6-status]');
+      if (st) { st.textContent = 'LIVE ●'; st.classList.add('is-live'); }
+      sc.querySelector('[data-s6-bar]')?.classList.add('is-full');
+      sc.querySelector('[data-s6-product]')?.classList.add('is-shown');
+      sc.querySelector('[data-s6-analytics]')?.classList.add('is-shown', 'is-drawn');
+      sc.querySelector('[data-s6-shipped]')?.classList.add('is-shown');
+    }
+  }
+
+  function runStageAnimation(idx) {
+    clearStageTimers();
+    scenes.forEach((_, i) => resetScene(i));
+
+    if (prefersReducedMotion) {
+      applyCompletedState(idx);
+      return;
+    }
+    if (!inViewport || document.hidden) return;
+
+    const sc = scenes[idx];
+    if (!sc) return;
+    const stage = sc.querySelector('.mw-stage');
+    const token = runToken;
+
+    const scheduleReplay = (finishAtMs) => {
+      // Hold completed state for ~1.8s, fade cleanly, then replay while active
+      schedule(token, finishAtMs + 1850, () => {
+        stage?.classList.add('is-resetting');
+      });
+      schedule(token, finishAtMs + 2280, () => {
+        if (activeStep === idx) runStageAnimation(idx);
+      });
+    };
+
+    if (idx === 0) {
+      // STAGE 01: Animated Project Brief (~5.3s)
+      schedule(token, 180, () => stage.classList.add('s1-in'));
+      typeText(token, sc.querySelector('[data-s1-title]'), 'Brand & Digital Overhaul', 650, 34);
+      const rows = sc.querySelectorAll('[data-s1-row]');
+      rows.forEach((row, i) => {
+        schedule(token, 1650 + i * 480, () => row.classList.add('is-shown'));
+        schedule(token, 1920 + i * 480, () => row.classList.add('is-checked'));
+      });
+      schedule(token, 3950, () => {
+        sc.querySelector('[data-s1-stamp]')?.classList.add('is-stamped');
+        stage.classList.add('s1-stamped');
+      });
+      schedule(token, 4650, () => sc.querySelector('[data-s1-caption]')?.classList.add('is-visible'));
+      scheduleReplay(5200);
+    } else if (idx === 1) {
+      // STAGE 02: Miniature Research Workspace (~5.6s)
+      typeText(token, sc.querySelector('[data-s2-query]'), 'category gaps & audience intent', 200, 32);
+      const cards = sc.querySelectorAll('[data-s2-card]');
+      cards.forEach((c, i) => schedule(token, 1250 + i * 320, () => c.classList.add('is-shown')));
+      const chart = sc.querySelector('[data-s2-chart]');
+      schedule(token, 2100, () => chart?.classList.add('is-shown'));
+
+      const loupe = sc.querySelector('[data-s2-loupe]');
+      const hls = sc.querySelectorAll('[data-s2-hl]');
+      schedule(token, 2450, () => { loupe?.classList.add('pos-1'); hls[0]?.classList.add('is-lit'); });
+      schedule(token, 3100, () => { loupe?.classList.remove('pos-1'); loupe?.classList.add('pos-2'); hls[1]?.classList.add('is-lit'); });
+      schedule(token, 3750, () => { loupe?.classList.remove('pos-2'); loupe?.classList.add('pos-3'); hls[2]?.classList.add('is-lit'); chart?.classList.add('is-bars-up'); });
+      schedule(token, 4450, () => {
+        loupe?.classList.remove('pos-3');
+        loupe?.classList.add('pos-4');
+        sc.querySelector('[data-s2-opp]')?.classList.add('is-shown');
+      });
+      schedule(token, 5050, () => sc.querySelector('[data-s2-caption]')?.classList.add('is-visible'));
+      scheduleReplay(5600);
+    } else if (idx === 2) {
+      // STAGE 03: Chaos-to-Clarity Strategy Board (~5.2s)
+      schedule(token, 720, () => stage.classList.add('s3-aligned'));
+      const paths = sc.querySelectorAll('[data-s3-path]');
+      paths.forEach((p, i) => schedule(token, 1550 + i * 420, () => p.classList.add('is-drawn')));
+      const notes = sc.querySelectorAll('[data-s3-note]');
+      notes.forEach((n, i) => schedule(token, 2750 + i * 260, () => n.classList.add('is-prio')));
+      schedule(token, 3650, () => sc.querySelector('[data-s3-rail]')?.classList.add('is-filled'));
+      schedule(token, 4200, () => sc.querySelector('[data-s3-lock]')?.classList.add('is-shown'));
+      schedule(token, 4700, () => sc.querySelector('[data-s3-caption]')?.classList.add('is-visible'));
+      scheduleReplay(5250);
+    } else if (idx === 3) {
+      // STAGE 04: Product-Building Workspace (~6.1s)
+      const snippet = '<Hero theme="appaxle" />\nlayout: grid-editorial;\naccent: #F5C518;\nbuild() => ready ✓';
+      typeText(token, sc.querySelector('[data-s4-code]'), snippet, 220, 24);
+      const modeEl = sc.querySelector('[data-s4-mode]');
+      schedule(token, 2250, () => {
+        stage.classList.add('s4-polished');
+        if (modeEl) modeEl.textContent = 'DESKTOP UI';
+      });
+      schedule(token, 3650, () => {
+        stage.classList.add('s4-mobile');
+        if (modeEl) modeEl.textContent = 'MOBILE UI';
+      });
+      schedule(token, 4350, () => stage.classList.add('s4-campaign'));
+      schedule(token, 5250, () => sc.querySelector('[data-s4-caption]')?.classList.add('is-visible'));
+      scheduleReplay(5950);
+    } else if (idx === 4) {
+      // STAGE 05: QA & Refinement Workspace (~5.6s)
+      const beam = sc.querySelector('[data-s5-beam]');
+      const issues = sc.querySelectorAll('[data-s5-issue]');
+      schedule(token, 220, () => beam?.classList.add('is-scanning'));
+      schedule(token, 720, () => issues[0]?.classList.add('is-warn'));
+      schedule(token, 1100, () => issues[1]?.classList.add('is-warn'));
+      schedule(token, 1850, () => {
+        issues.forEach((tile, i) => {
+          schedule(token, i * 380, () => {
+            tile.classList.remove('is-warn');
+            tile.classList.add('is-fixed');
+            const b = tile.querySelector('.mw-qa-badge');
+            if (b) b.textContent = '✓';
+          });
+        });
+      });
+      const checks = sc.querySelectorAll('[data-s5-check]');
+      checks.forEach((c, i) => {
+        schedule(token, 2550 + i * 420, () => c.classList.add('is-shown'));
+        schedule(token, 2760 + i * 420, () => c.classList.add('is-ok'));
+      });
+      schedule(token, 4550, () => sc.querySelector('[data-s5-passed]')?.classList.add('is-shown'));
+      schedule(token, 5050, () => sc.querySelector('[data-s5-caption]')?.classList.add('is-visible'));
+      scheduleReplay(5600);
+    } else if (idx === 5) {
+      // STAGE 06: Deployment & Growth Workspace (~5.6s)
+      schedule(token, 220, () => sc.querySelector('[data-s6-bar]')?.classList.add('is-full'));
+      schedule(token, 1550, () => {
+        const st = sc.querySelector('[data-s6-status]');
+        if (st) { st.textContent = 'LIVE ●'; st.classList.add('is-live'); }
+        sc.querySelector('[data-s6-product]')?.classList.add('is-shown');
+      });
+      schedule(token, 2450, () => sc.querySelector('[data-s6-analytics]')?.classList.add('is-shown'));
+      schedule(token, 2850, () => sc.querySelector('[data-s6-analytics]')?.classList.add('is-drawn'));
+      schedule(token, 4350, () => sc.querySelector('[data-s6-shipped]')?.classList.add('is-shown'));
+      schedule(token, 4950, () => sc.querySelector('[data-s6-caption]')?.classList.add('is-visible'));
+      scheduleReplay(5600);
+    }
+  }
 
   function setActiveStage(idx) {
     if (idx === activeStep || idx < 0 || idx >= steps.length) return;
@@ -672,7 +933,36 @@
       const pct = ((idx + 1) / steps.length) * 100;
       lineFill.style.height = `${pct.toFixed(1)}%`;
     }
+
+    runStageAnimation(idx);
   }
+
+  // Pause when workflow section leaves viewport; resume cleanly when visible
+  if ('IntersectionObserver' in window && journeyEl) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const visible = entry.isIntersecting;
+        if (visible !== inViewport) {
+          inViewport = visible;
+          if (!inViewport) {
+            clearStageTimers();
+          } else if (activeStep >= 0) {
+            runStageAnimation(activeStep);
+          }
+        }
+      });
+    }, { threshold: 0.05 });
+    io.observe(journeyEl);
+  }
+
+  // Pause when browser tab is inactive; resume cleanly when active again
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearStageTimers();
+    } else if (inViewport && activeStep >= 0) {
+      runStageAnimation(activeStep);
+    }
+  });
 
   function updateOnScroll() {
     scrollTicking = false;

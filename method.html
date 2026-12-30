@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:ital,wght@0,400;0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=2.6" />
-  <link rel="stylesheet" href="method.css?v=3.0" />
+  <link rel="stylesheet" href="method.css?v=3.1" />
 </head>
 <body class="method-page">
 
@@ -133,100 +133,254 @@
 
           <div class="m-canvas" id="m-canvas">
 
-            <!-- VISUAL 01: Crumpled Paper Unfolding Into Structured Brief -->
+            <!-- VISUAL 01: Animated Project Brief -->
             <div class="m-scene is-active" data-scene="0">
-              <div class="ms-unfold">
-                <div class="ms-brief-card">
-                  <span class="ms-tag">PROJECT BRIEF</span>
-                  <div class="ms-brief-title">Objectives &amp; Scope</div>
-                  <div class="ms-brief-lines">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+              <div class="mw-stage mw-s1">
+                <div class="mw-paper">
+                  <div class="mw-paper-top">
+                    <span class="mw-chip">PROJECT BRIEF // 01</span>
+                    <span class="mw-paper-id">DOC-01</span>
                   </div>
-                  <div class="ms-brief-meta">
-                    <i>GOALS</i>
-                    <i>AUDIENCE</i>
-                    <i>TIMELINE</i>
+                  <div class="mw-typed-title"><span data-s1-title></span><i class="mw-caret" aria-hidden="true"></i></div>
+                  <div class="mw-brief-list">
+                    <div class="mw-brief-row" data-s1-row="0">
+                      <span class="mw-chk">✓</span>
+                      <span class="mw-row-k">GOALS</span>
+                      <span class="mw-row-v">Clear positioning &amp; conversion</span>
+                    </div>
+                    <div class="mw-brief-row" data-s1-row="1">
+                      <span class="mw-chk">✓</span>
+                      <span class="mw-row-k">AUDIENCE</span>
+                      <span class="mw-row-v">High-intent decision makers</span>
+                    </div>
+                    <div class="mw-brief-row" data-s1-row="2">
+                      <span class="mw-chk">✓</span>
+                      <span class="mw-row-k">SCOPE</span>
+                      <span class="mw-row-v">Web, brand &amp; content system</span>
+                    </div>
+                    <div class="mw-brief-row" data-s1-row="3">
+                      <span class="mw-chk">✓</span>
+                      <span class="mw-row-k">TIMELINE</span>
+                      <span class="mw-row-v">Focused sprint schedule</span>
+                    </div>
                   </div>
+                  <div class="mw-s1-stamp" data-s1-stamp>BRIEF LOCKED.</div>
                 </div>
+                <p class="mw-caption" data-s1-caption>Chaos officially received.</p>
               </div>
             </div>
 
-            <!-- VISUAL 02: Minimal Research Stack With Yellow Highlights -->
+            <!-- VISUAL 02: Miniature Animated Research Workspace -->
             <div class="m-scene" data-scene="1">
-              <div class="ms-research">
-                <div class="ms-sheet ms-sheet--back"></div>
-                <div class="ms-sheet ms-sheet--mid"></div>
-                <div class="ms-sheet ms-sheet--front">
-                  <span class="ms-tag">RESEARCH FINDINGS</span>
-                  <div class="ms-hl-row"><span class="ms-hl ms-hl--1"></span></div>
-                  <div class="ms-hl-row"><span class="ms-hl ms-hl--2"></span></div>
-                  <div class="ms-hl-row"><span class="ms-hl ms-hl--3"></span></div>
-                  <div class="ms-research-foot">MARKET · AUDIENCE · COMPETITORS</div>
+              <div class="mw-stage mw-s2">
+                <div class="mw-r-board">
+                  <div class="mw-searchbar">
+                    <span class="mw-search-ico" aria-hidden="true">⌕</span>
+                    <span class="mw-search-text" data-s2-query></span><i class="mw-caret mw-caret--light" aria-hidden="true"></i>
+                  </div>
+                  <div class="mw-r-grid">
+                    <div class="mw-r-col">
+                      <div class="mw-r-card" data-s2-card="0">
+                        <span class="mw-r-lbl">COMPETITOR A</span>
+                        <span class="mw-r-copy">Template layout · <mark class="mw-hl" data-s2-hl="0">Generic voice</mark></span>
+                      </div>
+                      <div class="mw-r-card" data-s2-card="1">
+                        <span class="mw-r-lbl">COMPETITOR B</span>
+                        <span class="mw-r-copy">Heavy pages · <mark class="mw-hl" data-s2-hl="1">Slow mobile UX</mark></span>
+                      </div>
+                      <div class="mw-r-card" data-s2-card="2">
+                        <span class="mw-r-lbl">AUDIENCE SIGNAL</span>
+                        <span class="mw-r-copy">Wants clarity · <mark class="mw-hl" data-s2-hl="2">Unclaimed niche</mark></span>
+                      </div>
+                    </div>
+                    <div class="mw-r-chart-panel" data-s2-chart>
+                      <span class="mw-r-lbl">GAP INDEX</span>
+                      <div class="mw-r-bars">
+                        <span style="--h: 34%"></span>
+                        <span style="--h: 52%"></span>
+                        <span style="--h: 44%"></span>
+                        <span class="is-peak" style="--h: 88%"></span>
+                      </div>
+                      <div class="mw-r-opp" data-s2-opp>
+                        <span>OPPORTUNITY</span>
+                        <strong>Bold UX + Clear Story</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Smooth Scanning Magnifying Glass -->
+                  <svg class="mw-loupe" data-s2-loupe viewBox="0 0 44 44" fill="none" aria-hidden="true">
+                    <circle cx="19" cy="19" r="12" fill="rgba(245,197,24,0.16)" stroke="#F5C518" stroke-width="2.6" />
+                    <line x1="28" y1="28" x2="39" y2="39" stroke="#F5C518" stroke-width="3.2" stroke-linecap="round" />
+                  </svg>
                 </div>
+                <p class="mw-caption" data-s2-caption>Professional overthinkers at work.</p>
               </div>
             </div>
 
-            <!-- VISUAL 03: Scattered Notes Organising Into Structured Roadmap -->
+            <!-- VISUAL 03: Chaos-to-Clarity Strategy Board -->
             <div class="m-scene" data-scene="2">
-              <div class="ms-roadmap">
-                <div class="ms-rm-grid">
-                  <div class="ms-note ms-note--1"><span>01</span><strong>Strategy</strong></div>
-                  <div class="ms-note ms-note--2"><span>02</span><strong>Direction</strong></div>
-                  <div class="ms-note ms-note--3"><span>03</span><strong>Deliverables</strong></div>
-                  <div class="ms-note ms-note--4"><span>04</span><strong>Timeline</strong></div>
+              <div class="mw-stage mw-s3">
+                <div class="mw-s3-board">
+                  <svg class="mw-s3-links" viewBox="0 0 420 220" fill="none" aria-hidden="true">
+                    <path class="mw-s3-path" data-s3-path="0" d="M104 62 L210 62" />
+                    <path class="mw-s3-path" data-s3-path="1" d="M316 62 L316 146" />
+                    <path class="mw-s3-path" data-s3-path="2" d="M210 156 L104 156" />
+                  </svg>
+                  <div class="mw-s3-grid">
+                    <div class="mw-sticky mw-sticky--1" data-s3-note="0">
+                      <div class="mw-sticky-top"><span>01</span><em class="mw-prio">P1</em></div>
+                      <strong>Positioning</strong>
+                      <small>Core narrative</small>
+                    </div>
+                    <div class="mw-sticky mw-sticky--2" data-s3-note="1">
+                      <div class="mw-sticky-top"><span>02</span><em class="mw-prio">P1</em></div>
+                      <strong>UX &amp; Flows</strong>
+                      <small>Site architecture</small>
+                    </div>
+                    <div class="mw-sticky mw-sticky--3" data-s3-note="2">
+                      <div class="mw-sticky-top"><span>04</span><em class="mw-prio">SHIP</em></div>
+                      <strong>Launch Plan</strong>
+                      <small>Sprint milestones</small>
+                    </div>
+                    <div class="mw-sticky mw-sticky--4" data-s3-note="3">
+                      <div class="mw-sticky-top"><span>03</span><em class="mw-prio">P2</em></div>
+                      <strong>Creative System</strong>
+                      <small>Visuals &amp; reels</small>
+                    </div>
+                  </div>
+                  <div class="mw-s3-foot">
+                    <div class="mw-s3-rail"><span data-s3-rail></span></div>
+                    <span class="mw-s3-lock" data-s3-lock>STRATEGY LOCKED</span>
+                  </div>
                 </div>
-                <div class="ms-rm-bar" aria-hidden="true"><span></span></div>
+                <p class="mw-caption" data-s3-caption>Random thoughts. Surprisingly organized.</p>
               </div>
             </div>
 
-            <!-- VISUAL 04: Rough Wireframe Morphing Into Polished Digital Deliverable -->
+            <!-- VISUAL 04: Product-Building Workspace (Wireframe -> Code -> Polished -> Mobile + Campaign Asset) -->
             <div class="m-scene" data-scene="3">
-              <div class="ms-build">
-                <div class="ms-ui-shell">
-                  <div class="ms-ui-bar"><i></i><i></i><i></i></div>
-                  <div class="ms-ui-body">
-                    <div class="ms-ui-hero">
-                      <span class="ms-ui-pill">DESIGN &amp; CODE</span>
-                      <div class="ms-ui-headline"></div>
-                      <div class="ms-ui-sub"></div>
-                      <div class="ms-ui-cta"></div>
-                    </div>
-                    <div class="ms-ui-side">
-                      <div class="ms-ui-box"></div>
-                      <div class="ms-ui-box ms-ui-box--accent"></div>
+              <div class="mw-stage mw-s4">
+                <div class="mw-s4-studio">
+                  <!-- Compact Code Editor -->
+                  <div class="mw-code-pane" data-s4-codepane>
+                    <div class="mw-pane-bar"><i></i><i></i><i></i><span>app.tsx</span></div>
+                    <pre class="mw-code-lines" data-s4-code></pre>
+                  </div>
+
+                  <!-- Live Morphing Viewport (Wireframe -> Polished Desktop -> Mobile) -->
+                  <div class="mw-preview-pane" data-s4-viewport>
+                    <div class="mw-pane-bar"><i></i><i></i><i></i><span data-s4-mode>WIREFRAME</span></div>
+                    <div class="mw-site">
+                      <div class="mw-site-nav">
+                        <span class="mw-site-logo"></span>
+                        <span class="mw-site-links"><i></i><i></i></span>
+                      </div>
+                      <div class="mw-site-hero">
+                        <div class="mw-site-copy">
+                          <span class="mw-site-kicker">BRAND SYSTEM</span>
+                          <div class="mw-site-h1"></div>
+                          <div class="mw-site-p"></div>
+                          <span class="mw-site-btn">LAUNCH ↗</span>
+                        </div>
+                        <div class="mw-site-visual">
+                          <span class="mw-site-card"></span>
+                          <span class="mw-site-card mw-site-card--accent"></span>
+                        </div>
+                      </div>
                     </div>
                   </div>
+
+                  <!-- Creative Campaign Asset Card (Appears alongside Mobile View) -->
+                  <div class="mw-campaign-card" data-s4-campaign>
+                    <span class="mw-camp-tag">CAMPAIGN ASSET</span>
+                    <div class="mw-camp-frame">
+                      <span class="mw-camp-play">▶</span>
+                      <span class="mw-camp-hl">BOLD IDEAS.</span>
+                    </div>
+                    <div class="mw-camp-bars"><span></span><span></span></div>
+                  </div>
                 </div>
+                <p class="mw-caption" data-s4-caption>Making the impossible look intentional.</p>
               </div>
             </div>
 
-            <!-- VISUAL 05: Project Document Receiving Yellow APPROVED Stamp -->
+            <!-- VISUAL 05: Quality Assurance & Refinement Workspace -->
             <div class="m-scene" data-scene="4">
-              <div class="ms-review">
-                <div class="ms-rev-doc">
-                  <span class="ms-rev-file">Final_final_v3.pdf</span>
-                  <div class="ms-rev-checks">
-                    <span>✓ QA &amp; Testing</span>
-                    <span>✓ Client Review</span>
-                    <span>✓ Final Polish</span>
+              <div class="mw-stage mw-s5">
+                <div class="mw-s5-grid">
+                  <!-- Completed Interface Under QA Scan -->
+                  <div class="mw-qa-screen" data-s5-screen>
+                    <div class="mw-pane-bar"><i></i><i></i><i></i><span>QA_BUILD_V3</span></div>
+                    <div class="mw-qa-ui">
+                      <div class="mw-qa-block mw-qa-block--head"></div>
+                      <div class="mw-qa-row">
+                        <div class="mw-qa-tile" data-s5-issue="0">
+                          <span class="mw-qa-badge">!</span>
+                        </div>
+                        <div class="mw-qa-tile mw-qa-tile--alt" data-s5-issue="1">
+                          <span class="mw-qa-badge">!</span>
+                        </div>
+                      </div>
+                      <div class="mw-qa-cta-bar"></div>
+                    </div>
+                    <div class="mw-scan-beam" data-s5-beam></div>
                   </div>
-                  <div class="ms-stamp">APPROVED</div>
+
+                  <!-- Sequential QA Checks -->
+                  <div class="mw-qa-panel">
+                    <div class="mw-qa-check" data-s5-check="0"><i>✓</i><span>Performance</span></div>
+                    <div class="mw-qa-check" data-s5-check="1"><i>✓</i><span>Responsiveness</span></div>
+                    <div class="mw-qa-check" data-s5-check="2"><i>✓</i><span>Functionality</span></div>
+                    <div class="mw-qa-check" data-s5-check="3"><i>✓</i><span>Visual Consistency</span></div>
+                    <div class="mw-qa-passed" data-s5-passed>ALL CHECKS PASSED.</div>
+                  </div>
                 </div>
+                <p class="mw-caption" data-s5-caption>Because ‘probably works’ isn't good enough.</p>
               </div>
             </div>
 
-            <!-- VISUAL 06: Completed Digital Deliverables Presentation -->
+            <!-- VISUAL 06: Deployment & Growth Workspace -->
             <div class="m-scene" data-scene="5">
-              <div class="ms-launch">
-                <div class="ms-showcase-main">
-                  <img src="arcopus-storefront.jpg" alt="Shipped website deliverable" loading="lazy" decoding="async" />
+              <div class="mw-stage mw-s6">
+                <div class="mw-s6-console">
+                  <div class="mw-deploy-top">
+                    <span class="mw-deploy-ver">RELEASE v1.0</span>
+                    <span class="mw-deploy-status" data-s6-status>DEPLOYING…</span>
+                  </div>
+                  <div class="mw-deploy-bar"><span data-s6-bar></span></div>
+
+                  <div class="mw-s6-body">
+                    <!-- Shipped Product Card -->
+                    <div class="mw-live-card" data-s6-product>
+                      <div class="mw-live-mini-ui">
+                        <span class="mw-live-dot"></span>
+                        <div class="mw-live-lines"><i></i><i></i></div>
+                        <span class="mw-live-cta"></span>
+                      </div>
+                      <span class="mw-live-label">PRODUCTION</span>
+                    </div>
+
+                    <!-- Illustrative Activity & Monitoring Panel -->
+                    <div class="mw-analytics-card" data-s6-analytics>
+                      <div class="mw-an-head">
+                        <span>ACTIVITY PULSE</span>
+                        <em class="mw-an-monitor">MONITORING</em>
+                      </div>
+                      <svg class="mw-an-svg" viewBox="0 0 180 68" fill="none" aria-hidden="true">
+                        <path class="mw-an-grid" d="M0 54 H180 M0 34 H180 M0 14 H180" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                        <path class="mw-an-line" data-s6-curve d="M6 54 L42 46 L76 48 L114 28 L146 22 L174 10" stroke="#F5C518" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle class="mw-an-dot" cx="174" cy="10" r="4" fill="#F5C518" />
+                      </svg>
+                      <div class="mw-an-pills">
+                        <span>UPTIME ●</span>
+                        <span>ENGAGEMENT ↑</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mw-s6-shipped" data-s6-shipped>SHIPPED SUCCESSFULLY</div>
                 </div>
-                <div class="ms-showcase-sub">
-                  <img src="dwaragaa-poster.jpg" alt="Shipped creative deliverable" loading="lazy" decoding="async" />
-                </div>
-                <span class="ms-shipped-pill">SHIPPED ↗</span>
+                <p class="mw-caption" data-s6-caption>Shipped. Not abandoned.</p>
               </div>
             </div>
 
@@ -294,6 +448,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="main.js"></script>
-  <script src="method.js?v=3.0"></script>
+  <script src="method.js?v=3.1"></script>
 </body>
 </html>

@@ -43,8 +43,14 @@
       <h1 class="hero-title ib-title">
         <span class="ib-line-top">Meet the</span>
         <span class="hero-title--bold ib-team-trigger" id="ib-team-trigger" role="button" tabindex="0"
-          aria-label="Team — hover or tap to step inside the Appaxle brain">Team.</span>
+          aria-label="Team — hover or click to enter">
+          <span class="ib-team-word">Team.</span>
+          <svg class="ib-team-underline" viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true">
+            <path class="ib-team-underline-path" d="M4 12.5 C48 6.5, 118 5.2, 214 10.2" />
+          </svg>
+        </span>
       </h1>
+      <span class="ib-enter-hint" id="ib-enter-hint" aria-hidden="true">Click to enter</span>
     </div>
 
     <!-- LAYER 2: 3D Industrial Yellow Double Gate + Interactive Creative Mind Interior -->
@@ -79,10 +85,9 @@
           <circle class="ib-conn-dot" data-dot="4" cx="268" cy="108" r="3.8" />
         </svg>
 
-        <!-- Central 3D Thought: WHAT IF? (Hover/Tap Trigger — Subtle Breathing Animation) -->
+        <!-- Central 3D Thought: WHAT IF? (Subtle Breathing Animation) -->
         <div class="ib-center-wrap" id="ib-center-wrap">
-          <div class="ib-whatif-btn" id="ib-whatif-btn" role="button" tabindex="0"
-            aria-label="WHAT IF? — hover or tap to reveal Appaxle's creative thought map">
+          <div class="ib-whatif-btn" id="ib-whatif-btn">
             <span class="ib-whatif-depth" aria-hidden="true">WHAT IF?</span>
             <span class="ib-whatif-face">WHAT IF?</span>
           </div>
@@ -167,10 +172,9 @@
           <span class="poster-num">01</span>
 
           <!-- Oversized Background Personality Typography -->
-          <div class="poster-bg-type" aria-hidden="true">
-            <span>THE</span>
-            <span>ALL-</span>
-            <span>ROUNDER.</span>
+          <div class="poster-bg-type poster-bg-type--founder" aria-hidden="true">
+            <span class="bg-line bg-line--1">THE</span>
+            <span class="bg-line bg-line--2">ALL-ROUNDER.</span>
           </div>
 
           <!-- Bespoke Profession Animation: Connected Strategy Diagram + Lightbulbs -->
@@ -223,12 +227,12 @@
 
         <!-- 02 — Shyam -->
         <article class="poster-card poster-card--creator" data-poster-card tabindex="0" role="button" aria-expanded="false"
-          aria-label="Shyam — Content Creator. Hover or press Enter to reveal character poster.">
+          aria-label="Shyam — Co-Founder and Content Creator. Hover or press Enter to reveal character poster.">
           <span class="poster-num">02</span>
 
-          <div class="poster-bg-type" aria-hidden="true">
-            <span>IDEA</span>
-            <span>MACHINE.</span>
+          <div class="poster-bg-type poster-bg-type--creator" aria-hidden="true">
+            <span class="bg-line bg-line--1">IDEA</span>
+            <span class="bg-line bg-line--2">MACHINE.</span>
           </div>
 
           <!-- Bespoke Profession Animation: Headlines, Quotes, Script Fragments -->
@@ -243,18 +247,18 @@
           </div>
 
           <div class="poster-portrait-wrap">
-            <img src="team-shyam-cutout.png" alt="Shyam — Content Creator" class="poster-portrait poster-portrait--shyam" loading="eager" decoding="async" />
+            <img src="team-shyam-cutout.png" alt="Shyam — Co-Founder and Content Creator" class="poster-portrait poster-portrait--shyam" loading="eager" decoding="async" />
           </div>
 
           <div class="poster-default-foot">
             <h3 class="poster-name">Shyam</h3>
-            <p class="poster-role">Content Creator</p>
+            <p class="poster-role">Co-Founder &amp; Content Creator</p>
           </div>
 
           <div class="poster-bio-drawer">
             <div class="poster-bio-head">
               <span class="poster-bio-name">Shyam</span>
-              <span class="poster-bio-role">Content Creator</span>
+              <span class="poster-bio-role">Co-Founder &amp; Content Creator</span>
             </div>
             <p class="poster-bio-text">Turns random conversations into content ideas. Probably scripting a reel while you're reading this.</p>
           </div>
@@ -265,9 +269,9 @@
           aria-label="Sarath — Videographer and Video Editor. Hover or press Enter to reveal character poster.">
           <span class="poster-num">03</span>
 
-          <div class="poster-bg-type" aria-hidden="true">
-            <span>FRAME</span>
-            <span>BY FRAME.</span>
+          <div class="poster-bg-type poster-bg-type--video" aria-hidden="true">
+            <span class="bg-line bg-line--1">FRAME BY</span>
+            <span class="bg-line bg-line--2">FRAME.</span>
           </div>
 
           <!-- Bespoke Profession Animation: Focus Brackets, REC, Film Strips & Timeline -->
@@ -310,9 +314,9 @@
           aria-label="Roshini — Frontend Developer. Hover or press Enter to reveal character poster.">
           <span class="poster-num">04</span>
 
-          <div class="poster-bg-type" aria-hidden="true">
-            <span>PIXEL</span>
-            <span>PERFECT.</span>
+          <div class="poster-bg-type poster-bg-type--frontend" aria-hidden="true">
+            <span class="bg-line bg-line--1">PIXEL</span>
+            <span class="bg-line bg-line--2">PERFECT.</span>
           </div>
 
           <!-- Bespoke Profession Animation: Wireframe-to-UI Assembly, Guides & Cursor -->
@@ -356,10 +360,9 @@
           aria-label="Areya — Backend Developer. Hover or press Enter to reveal character poster.">
           <span class="poster-num">05</span>
 
-          <div class="poster-bg-type" aria-hidden="true">
-            <span>BEHIND</span>
-            <span>THE</span>
-            <span>MAGIC.</span>
+          <div class="poster-bg-type poster-bg-type--backend" aria-hidden="true">
+            <span class="bg-line bg-line--1">BEHIND THE</span>
+            <span class="bg-line bg-line--2">MAGIC.</span>
           </div>
 
           <!-- Bespoke Profession Animation: Server Nodes, Flowing Data Paths & 200 OK -->
@@ -399,13 +402,12 @@
 
         <!-- 06 — Charu -->
         <article class="poster-card poster-card--marketing" data-poster-card tabindex="0" role="button" aria-expanded="false"
-          aria-label="Charu — Digital Marketer. Hover or press Enter to reveal character poster.">
+          aria-label="Charu — Performance Marketer. Hover or press Enter to reveal character poster.">
           <span class="poster-num">06</span>
 
-          <div class="poster-bg-type" aria-hidden="true">
-            <span>THE</span>
-            <span>GROWTH</span>
-            <span>BRAIN.</span>
+          <div class="poster-bg-type poster-bg-type--marketing" aria-hidden="true">
+            <span class="bg-line bg-line--1">THE GROWTH</span>
+            <span class="bg-line bg-line--2">BRAIN.</span>
           </div>
 
           <!-- Bespoke Profession Animation: Decorative Growth Curve, Target Reticle & Ad Frames -->
@@ -433,20 +435,20 @@
           </div>
 
           <div class="poster-portrait-wrap">
-            <img src="team-charu-cutout.png" alt="Charu — Digital Marketer" class="poster-portrait poster-portrait--charu" loading="lazy" decoding="async" />
+            <img src="team-charu-cutout.png" alt="Charu — Performance Marketer" class="poster-portrait poster-portrait--charu" loading="lazy" decoding="async" />
           </div>
 
           <div class="poster-default-foot">
             <h3 class="poster-name">Charu</h3>
-            <p class="poster-role">Digital Marketer</p>
+            <p class="poster-role">Performance Marketer</p>
           </div>
 
           <div class="poster-bio-drawer">
             <div class="poster-bio-head">
               <span class="poster-bio-name">Charu</span>
-              <span class="poster-bio-role">Digital Marketer</span>
+              <span class="poster-bio-role">Performance Marketer</span>
             </div>
-            <p class="poster-bio-text">Makes algorithms cooperate, ads perform and content make sense. Takes “Who is our target audience?” very personally.</p>
+            <p class="poster-bio-text">Makes Meta Ads perform, campaigns scale and content strategy make sense. Takes “Who is our target audience?” very personally.</p>
           </div>
         </article>
       </div>
