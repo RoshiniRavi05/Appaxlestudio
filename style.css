@@ -271,6 +271,12 @@ img {
 
 .brand-wordmark-accent {
   color: var(--yellow);
+  transition: color 0.2s ease;
+}
+
+.i-word:hover .brand-wordmark-accent,
+.i-word:focus-visible .brand-wordmark-accent {
+  color: var(--black);
 }
 
 .footer-address {

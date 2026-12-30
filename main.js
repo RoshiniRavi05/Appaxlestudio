@@ -1,24 +1,28 @@
 'use strict';
 
-// Pre-decode hero images to prevent lag on first hover
-const preloadHeroImages = ['hero-portrait-trans.png', 'hero-builder2-trans.png'];
-preloadHeroImages.forEach(src => {
-  const img = new Image();
-  img.src = src;
-  if (img.decode) {
-    img.decode().catch(err => console.warn('Hero image pre-decode warning:', err));
-  }
-});
+// Pre-decode hero images ONLY on pages that actually render the hero stickers (index.html)
+if (document.getElementById('sticker-wrap-right')) {
+  const preloadHeroImages = ['hero-portrait-trans.png', 'hero-builder2-trans.png'];
+  preloadHeroImages.forEach(src => {
+    const img = new Image();
+    img.src = src;
+    if (img.decode) {
+      img.decode().catch(err => console.warn('Hero image pre-decode warning:', err));
+    }
+  });
+}
 
-// Pre-decode interactive about stickers to make first hovers lag-free
-const preloadStickers = ['under-ctrl.png', 'think-outside.png', 'brain-tabs.png', 'spidey-sense.png', 'mission-passed.png', 'social-megaphone.png', 'fast-code.png', 'pure-gold.png', 'the-office.png'];
-preloadStickers.forEach(src => {
-  const img = new Image();
-  img.src = src;
-  if (img.decode) {
-    img.decode().catch(err => console.warn('Sticker pre-decode warning:', err));
-  }
-});
+// Pre-decode interactive about stickers ONLY on pages that actually use them
+if (document.querySelector('[data-sticker]')) {
+  const preloadStickers = ['under-ctrl.png', 'think-outside.png', 'brain-tabs.png', 'spidey-sense.png', 'mission-passed.png', 'social-megaphone.png', 'fast-code.png', 'pure-gold.png', 'the-office.png'];
+  preloadStickers.forEach(src => {
+    const img = new Image();
+    img.src = src;
+    if (img.decode) {
+      img.decode().catch(err => console.warn('Sticker pre-decode warning:', err));
+    }
+  });
+}
 
 // ░░ NAVBAR SCROLL ░░
 const navbar = document.getElementById('navbar');
@@ -3925,12 +3929,10 @@ if (processSteps.length > 0) {
 
     if (cooldown <= 0) {
       if (shouldSetTexts) {
-        const current = combinations[comboIndex % combinations.length];
-        const next = combinations[(comboIndex + 1) % combinations.length];
-        line1T1.textContent = current.top;
-        line1T2.textContent = next.top;
-        line2T1.textContent = current.bottom;
-        line2T2.textContent = next.bottom;
+        const current = phrases[comboIndex % phrases.length];
+        const next = phrases[(comboIndex + 1) % phrases.length];
+        line2T1.textContent = current;
+        line2T2.textContent = next;
       }
       doMorph();
     } else {
